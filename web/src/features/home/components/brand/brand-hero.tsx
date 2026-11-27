@@ -176,19 +176,36 @@ export function BrandHero(props: BrandHeroProps) {
             <Button
               size='lg'
               variant='outline'
-              className='bg-background/60 h-11 px-6'
-              render={<Link to='/docs' />}
-            >
-              {t('Documentation')}
-            </Button>
-            <Button
-              size='lg'
-              variant='outline'
-              className='bg-background/60 h-11 px-6'
+              className='bg-card/70 h-11 px-6 backdrop-blur-sm'
               render={<Link to='/pricing' />}
             >
               {t('View Pricing')}
             </Button>
+            {status?.docs_link ? (
+              <Button
+                size='lg'
+                variant='outline'
+                className='bg-card/70 h-11 px-6 backdrop-blur-sm'
+                render={
+                  <a
+                    href={status.docs_link}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                  />
+                }
+              >
+                {t('Docs')}
+              </Button>
+            ) : (
+              <Button
+                size='lg'
+                variant='outline'
+                className='bg-card/70 h-11 px-6 backdrop-blur-sm'
+                render={<Link to='/docs' />}
+              >
+                {t('Documentation')}
+              </Button>
+            )}
           </div>
         </div>
       </div>

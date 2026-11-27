@@ -19,14 +19,11 @@ For commercial licensing, please contact support@quantumnous.com
 import {
   Activity,
   Box,
-  ClipboardList,
   CreditCard,
   FileText,
-  FlaskConical,
   Key,
   LayoutDashboard,
   ListTodo,
-  MessageSquare,
   PlugZap,
   Radio,
   ServerCog,
@@ -66,9 +63,6 @@ export function useSidebarData(badges: SidebarBadges = {}): SidebarData {
             title: t('Dashboard'),
             url: '/dashboard/models',
             icon: LayoutDashboard,
-            // Customers get everything they need on the overview; the
-            // platform-wide analytics are for operators.
-            requiredRole: ROLE.ADMIN,
           },
           {
             title: t('API Keys'),
@@ -79,11 +73,6 @@ export function useSidebarData(badges: SidebarBadges = {}): SidebarData {
             title: t('Usage Logs'),
             url: '/usage-logs/common',
             icon: FileText,
-          },
-          {
-            title: t('Audit Logs'),
-            url: '/usage-logs/audit',
-            icon: ClipboardList,
           },
           {
             title: t('Task Logs'),
@@ -112,6 +101,7 @@ export function useSidebarData(badges: SidebarBadges = {}): SidebarData {
             title: t('Security & Access'),
             url: '/security',
             icon: ShieldCheck,
+            requiredRole: ROLE.ADMIN,
           },
         ],
       },

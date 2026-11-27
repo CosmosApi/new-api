@@ -16,18 +16,21 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { Book, Code2, Coins, Database, HelpCircle } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Book, Code2, Coins, Database, HelpCircle } from 'lucide-react'
 
 import { PublicLayout } from '@/components/layout'
+import { Footer } from '@/components/layout/components/footer'
+import { PageTransition } from '@/components/page-transition'
+import { cn } from '@/lib/utils'
 
 import './docs.css'
-import { QuickStartContent } from './sections/quick-start'
 import { ApiReferenceContent } from './sections/api-reference'
-import { ModelsContent } from './sections/models'
 import { BillingContent } from './sections/billing'
 import { FaqContent } from './sections/faq'
+import { ModelsContent } from './sections/models'
+import { QuickStartContent } from './sections/quick-start'
 
 type DocSection = 'quick-start' | 'api-reference' | 'models' | 'billing' | 'faq'
 
@@ -60,32 +63,46 @@ export function Docs() {
 
   return (
     <PublicLayout showMainContainer={false}>
-      <div className="docs-container">
-        {/* 左侧导航 */}
-        <aside className="docs-sidebar">
-          <div className="docs-sidebar-header">
-            <h2 className="font-serif text-xl">{t('Documentation')}</h2>
-          </div>
-          <nav className="docs-nav">
-            {DOC_SECTIONS.map(({ id, icon: Icon, labelKey }) => (
-              <button
-                key={id}
-                onClick={() => setActiveSection(id)}
-                className={`docs-nav-item ${activeSection === id ? 'active' : ''}`}
-                aria-current={activeSection === id ? 'page' : undefined}
-              >
-                <Icon className="docs-nav-icon" />
-                <span>{t(labelKey)}</span>
-              </button>
-            ))}
-          </nav>
-        </aside>
+      <PageTransition className='mx-auto w-full max-w-[1320px] px-4 pt-20 pb-16 sm:px-6 sm:pt-24 lg:px-8'>
+        <div className='docs-container'>
+          {/* Desktop sticky sidebar / mobile horizontal bar */}
+          <aside className='docs-sidebar pico-surface-panel rounded-2xl'>
+            <div className='docs-sidebar-header'>
+              <p className='text-muted-foreground font-mono text-[10px] tracking-[0.18em] uppercase'>
+                PicoAPI
+              </p>
+              <h2 className='mt-1 font-serif text-xl font-medium tracking-tight'>
+                {t('Documentation')}
+              </h2>
+            </div>
+            <nav className='docs-nav' aria-label={t('Documentation')}>
+              {DOC_SECTIONS.map(({ id, icon: Icon, labelKey }) => {
+                const isActive = activeSection === id
+                return (
+                  <button
+                    key={id}
+                    type='button'
+                    onClick={() => setActiveSection(id)}
+                    className={cn('docs-nav-item', isActive && 'active')}
+                    aria-current={isActive ? 'page' : undefined}
+                  >
+                    <Icon className='docs-nav-icon' aria-hidden='true' />
+                    <span>{t(labelKey)}</span>
+                  </button>
+                )
+              })}
+            </nav>
+          </aside>
 
-        {/* 右侧内容区 */}
-        <main className="docs-content">
-          <div className="docs-content-inner">{renderContent()}</div>
-        </main>
-      </div>
+          {/* Main editorial reading canvas */}
+          <main className='docs-content pico-surface-panel rounded-2xl'>
+            <div key={activeSection} className='docs-content-inner'>
+              {renderContent()}
+            </div>
+          </main>
+        </div>
+      </PageTransition>
+      <Footer />
     </PublicLayout>
   )
 }

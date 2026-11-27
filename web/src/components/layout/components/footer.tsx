@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useStatus } from '@/hooks/use-status'
 import { useSystemConfig } from '@/hooks/use-system-config'
+import { normalizeSystemName } from '@/lib/constants'
 import { cn } from '@/lib/utils'
 
 interface FooterLink {
@@ -125,7 +126,7 @@ export function Footer(props: FooterProps) {
   } = useSystemConfig()
 
   const displayLogo = systemLogo || props.logo || '/pico-mark.svg'
-  const displayName = systemName || props.name || 'PicoAPI'
+  const displayName = normalizeSystemName(systemName || props.name)
   const isDemoSiteMode = Boolean(demoSiteEnabled)
   const [currentYear] = useState(() => new Date().getFullYear())
 
@@ -156,7 +157,10 @@ export function Footer(props: FooterProps) {
 
   return (
     <footer
-      className={cn('border-border/40 relative z-10 border-t', props.className)}
+      className={cn(
+        'border-border/60 bg-card/45 relative z-10 border-t backdrop-blur-sm',
+        props.className
+      )}
     >
       <div className='mx-auto max-w-6xl px-6 py-12 md:py-16'>
         <div className='flex flex-col justify-between gap-10 md:flex-row md:gap-16'>
@@ -166,13 +170,13 @@ export function Footer(props: FooterProps) {
               <img
                 src={displayLogo}
                 alt={displayName}
-                className='size-7 rounded-lg object-contain'
+                className='size-7 rounded-lg object-contain transition-transform duration-300 group-hover:scale-105'
               />
               <span className='font-serif text-base font-medium tracking-tight'>
                 {displayName}
               </span>
             </Link>
-            <p className='text-muted-foreground/60 mt-3 max-w-[200px] text-xs leading-relaxed'>
+            <p className='text-muted-foreground/75 mt-3 max-w-[240px] text-xs leading-relaxed'>
               {t('Powerful API Management Platform')}
             </p>
           </div>

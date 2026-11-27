@@ -60,10 +60,14 @@ interface Ripple {
 }
 
 interface FlowParticle {
-  progress: number // 0–1 沿轨迹的进度
+  progress: number
   speed: number
-  trail: Path2D // 预生成的轨迹路径
-  trailLength: number // 轨迹总长度
+  x0: number
+  y0: number
+  cx: number
+  cy: number
+  x1: number
+  y1: number
 }
 
 interface NetworkFieldProps {
@@ -108,31 +112,26 @@ export function NetworkField(props: NetworkFieldProps) {
       initFlowParticles()
     }
 
-    // 生成几条弧形/直线轨迹
+    // Generate subtle curved signal paths across the hero field.
     const initFlowParticles = () => {
       flowParticles.length = 0
       const count = FLOW_PARTICLE_COUNT
       for (let i = 0; i < count; i++) {
-        const trail = new Path2D()
-        const startX = Math.random() * width
-        const startY = Math.random() < 0.5 ? 0 : height
-        const endX = Math.random() * width
-        const endY = startY === 0 ? height : 0
-        const ctrlX = (startX + endX) / 2 + (Math.random() - 0.5) * width * 0.3
-        const ctrlY = height / 2 + (Math.random() - 0.5) * height * 0.2
-        trail.moveTo(startX, startY)
-        trail.quadraticCurveTo(ctrlX, ctrlY, endX, endY)
-        // 估算轨迹长度（粗略）
-        const dx1 = ctrlX - startX
-        const dy1 = ctrlY - startY
-        const dx2 = endX - ctrlX
-        const dy2 = endY - ctrlY
-        const len = Math.sqrt(dx1 * dx1 + dy1 * dy1) + Math.sqrt(dx2 * dx2 + dy2 * dy2)
+        const x0 = Math.random() * width
+        const y0 = Math.random() < 0.5 ? 0 : height
+        const x1 = Math.random() * width
+        const y1 = y0 === 0 ? height : 0
+        const cx = (x0 + x1) / 2 + (Math.random() - 0.5) * width * 0.35
+        const cy = height / 2 + (Math.random() - 0.5) * height * 0.25
         flowParticles.push({
           progress: Math.random(),
-          speed: FLOW_SPEED * (0.8 + Math.random() * 0.4),
-          trail,
-          trailLength: len,
+          speed: (FLOW_SPEED * (0.65 + Math.random() * 0.45)) / 1000,
+          x0,
+          y0,
+          cx,
+          cy,
+          x1,
+          y1,
         })
       }
     }
@@ -203,22 +202,24 @@ export function NetworkField(props: NetworkFieldProps) {
         )
       }
 
-      // 4. 数据流粒子（沿预生成轨迹移动）
+      // 4. Subtle data pulses travelling along quadratic arcs
       if (!reduced) {
         ctx.fillStyle = pal.flowTrail
         for (const p of flowParticles) {
-          p.progress += p.speed / p.trailLength
+          p.progress += p.speed
           if (p.progress > 1) p.progress = 0
-          // 简化：直接用 progress 估算位置（实际应沿 Path2D 采样）
-          // 这里用占位逻辑，实际需要存储轨迹参数重新计算
-          const t = p.progress
-          // 假设轨迹是从 (startX, startY) 到 (endX, endY) 的二次贝塞尔
-          // 为了演示，这里用简化的线性插值，实际应保存轨迹参数
-          const x = width / 2 + Math.sin(t * Math.PI * 2) * width * 0.3
-          const y = height * t
-          ctx.globalAlpha = 0.6
+          const pt = quadraticPoint(
+            p.progress,
+            p.x0,
+            p.y0,
+            p.cx,
+            p.cy,
+            p.x1,
+            p.y1
+          )
+          ctx.globalAlpha = Math.sin(p.progress * Math.PI) * 0.45
           ctx.beginPath()
-          ctx.arc(x, y, 2, 0, Math.PI * 2)
+          ctx.arc(pt.x, pt.y, 1.6, 0, Math.PI * 2)
           ctx.fill()
         }
         ctx.globalAlpha = 1
@@ -231,6 +232,7 @@ export function NetworkField(props: NetworkFieldProps) {
         for (let i = ripples.length - 1; i >= 0; i--) {
           const r = ripples[i]
           const elapsed = now - r.startTime
+          if (elapsed <= 0) continue
           if (elapsed > RIPPLE_DURATION) {
             ripples.splice(i, 1)
             continue

@@ -18,6 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { Link, useLocation } from '@tanstack/react-router'
 import { ChevronRight } from 'lucide-react'
+import { motion, useReducedMotion } from 'motion/react'
 import { type ReactNode, useState, useEffect } from 'react'
 
 import { Badge } from '@/components/ui/badge'
@@ -122,10 +123,12 @@ function NavBadge({ children }: { children: ReactNode }) {
  */
 function SidebarMenuLink({ item, href }: { item: NavLink; href: string }) {
   const { isMobile, setOpenMobile } = useSidebar()
+  const reduceMotion = useReducedMotion()
+  const isActive = checkIsActive(href, item)
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
-        isActive={checkIsActive(href, item)}
+        isActive={isActive}
         tooltip={item.title}
         render={
           <Link
@@ -135,6 +138,16 @@ function SidebarMenuLink({ item, href }: { item: NavLink; href: string }) {
           />
         }
       >
+        {isActive && (
+          <motion.span
+            layoutId={
+              reduceMotion ? undefined : 'pico-sidebar-active-indicator'
+            }
+            aria-hidden='true'
+            transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+            className='bg-primary pointer-events-none absolute top-1/2 left-0 h-4 w-[3px] -translate-y-1/2 rounded-r-full shadow-[0_0_10px_color-mix(in_oklch,var(--primary)_65%,transparent)]'
+          />
+        )}
         {item.icon && <item.icon className='shrink-0' />}
         <span className='min-w-0 flex-1 truncate'>{item.title}</span>
         {item.badge && <NavBadge>{item.badge}</NavBadge>}

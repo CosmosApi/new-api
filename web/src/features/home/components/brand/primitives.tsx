@@ -40,7 +40,7 @@ export function SpotlightCard(props: SpotlightCardProps) {
     <div
       onPointerMove={trackPointer}
       className={cn(
-        'group/spot brand-card border-border/60 hover:border-primary/40 relative overflow-hidden rounded-2xl border transition-colors',
+        'group/spot brand-card border-border/70 hover:border-primary/40 relative overflow-hidden rounded-2xl border shadow-[0_1px_2px_rgba(13,22,39,0.04),0_10px_28px_-20px_rgba(13,22,39,0.16)] backdrop-blur-sm transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:shadow-[0_14px_34px_-20px_rgba(13,22,39,0.22)]',
         props.className
       )}
     >

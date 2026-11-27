@@ -110,8 +110,8 @@ export const ModelCardGrid = memo(function ModelCardGrid(
       </div>
 
       {totalPages > 1 && (
-        <div className='text-muted-foreground flex flex-col items-center justify-between gap-3 border-t px-4 py-3 text-sm sm:flex-row'>
-          <p className='text-muted-foreground'>
+        <div className='pico-surface-panel text-muted-foreground flex flex-col items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm sm:flex-row'>
+          <p className='text-muted-foreground font-mono text-xs tabular-nums'>
             {t('Page {{current}} of {{total}}', {
               current: currentPage,
               total: totalPages,
@@ -124,7 +124,7 @@ export const ModelCardGrid = memo(function ModelCardGrid(
               size='sm'
               onClick={() => setPage((current) => Math.max(1, current - 1))}
               disabled={currentPage <= 1}
-              className='gap-1.5'
+              className='gap-1.5 rounded-xl'
             >
               <ChevronLeft className='size-4' />
               {t('Previous page')}
@@ -137,7 +137,7 @@ export const ModelCardGrid = memo(function ModelCardGrid(
                 setPage((current) => Math.min(totalPages, current + 1))
               }
               disabled={currentPage >= totalPages}
-              className='gap-1.5'
+              className='gap-1.5 rounded-xl'
             >
               {t('Next page')}
               <ChevronRight className='size-4' />

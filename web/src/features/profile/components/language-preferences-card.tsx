@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Languages, Loader2 } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
@@ -26,6 +26,7 @@ import { TitledCard } from '@/components/ui/titled-card'
 import {
   INTERFACE_LANGUAGE_OPTIONS,
   normalizeInterfaceLanguage,
+  type InterfaceLanguage,
 } from '@/i18n/languages'
 import { handleServerError } from '@/lib/handle-server-error'
 import { createServerError } from '@/lib/server-error-message'
@@ -38,6 +39,7 @@ import type { UserProfile } from '../types'
 type LanguagePreferencesCardProps = {
   profile: UserProfile | null
   onProfileUpdate: () => void
+  embedded?: boolean
 }
 
 export function LanguagePreferencesCard(props: LanguagePreferencesCardProps) {
@@ -50,11 +52,9 @@ export function LanguagePreferencesCard(props: LanguagePreferencesCardProps) {
     return normalizeInterfaceLanguage(settings.language || i18n.language)
   }, [props.profile?.setting, i18n.language])
 
-  const [currentLanguage, setCurrentLanguage] = useState(savedLanguage)
-
-  useEffect(() => {
-    setCurrentLanguage(savedLanguage)
-  }, [savedLanguage])
+  const [pendingLanguage, setPendingLanguage] =
+    useState<InterfaceLanguage | null>(null)
+  const currentLanguage = pendingLanguage ?? savedLanguage
 
   const handleLanguageChange = async (language: string | null) => {
     if (!language) return
@@ -62,7 +62,7 @@ export function LanguagePreferencesCard(props: LanguagePreferencesCardProps) {
     if (nextLanguage === currentLanguage) return
 
     const previousLanguage = currentLanguage
-    setCurrentLanguage(nextLanguage)
+    setPendingLanguage(nextLanguage)
     setSaving(true)
     await i18n.changeLanguage(nextLanguage)
 
@@ -89,12 +89,52 @@ export function LanguagePreferencesCard(props: LanguagePreferencesCardProps) {
       props.onProfileUpdate()
       toast.success(t('Language preference saved'))
     } catch (error) {
-      setCurrentLanguage(previousLanguage)
       await i18n.changeLanguage(previousLanguage)
       handleServerError(error, t('Failed to update settings'))
     } finally {
+      setPendingLanguage(null)
       setSaving(false)
     }
+  }
+
+  const content = (
+    <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4'>
+      <div className='space-y-1'>
+        <div className='text-sm font-medium'>{t('Interface Language')}</div>
+        <p className='text-muted-foreground line-clamp-2 text-xs sm:text-sm'>
+          {t(
+            'Language preferences sync across your signed-in devices and affect API error messages.'
+          )}
+        </p>
+      </div>
+      <div className='flex items-center gap-2 sm:min-w-48'>
+        <Combobox
+          options={INTERFACE_LANGUAGE_OPTIONS.map((language) => ({
+            value: language.code,
+            // The endonym identifies the language; the English name is the
+            // secondary line for users who cannot read it.
+            label: language.native,
+            description: language.english,
+          }))}
+          value={currentLanguage}
+          onValueChange={handleLanguageChange}
+          disabled={saving}
+          className='w-full sm:w-48'
+          placeholder={t('Select language')}
+        />
+        {saving && (
+          <Loader2 className='text-muted-foreground size-4 animate-spin' />
+        )}
+      </div>
+    </div>
+  )
+
+  if (props.embedded) {
+    return (
+      <div className='border-border/70 bg-muted/20 rounded-xl border p-3.5 sm:p-4'>
+        {content}
+      </div>
+    )
   }
 
   return (
@@ -105,35 +145,7 @@ export function LanguagePreferencesCard(props: LanguagePreferencesCardProps) {
       iconTone='chart-4'
       disableHoverEffect
     >
-      <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4'>
-        <div className='space-y-1'>
-          <div className='text-sm font-medium'>{t('Interface Language')}</div>
-          <p className='text-muted-foreground line-clamp-2 text-xs sm:text-sm'>
-            {t(
-              'Language preferences sync across your signed-in devices and affect API error messages.'
-            )}
-          </p>
-        </div>
-        <div className='flex items-center gap-2 sm:min-w-48'>
-          <Combobox
-            options={INTERFACE_LANGUAGE_OPTIONS.map((language) => ({
-              value: language.code,
-              // The endonym identifies the language; the English name is the
-              // secondary line for users who cannot read it.
-              label: language.native,
-              description: language.english,
-            }))}
-            value={currentLanguage}
-            onValueChange={handleLanguageChange}
-            disabled={saving}
-            className='w-full sm:w-48'
-            placeholder={t('Select language')}
-          />
-          {saving && (
-            <Loader2 className='text-muted-foreground size-4 animate-spin' />
-          )}
-        </div>
-      </div>
+      {content}
     </TitledCard>
   )
 }

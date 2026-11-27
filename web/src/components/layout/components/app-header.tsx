@@ -117,13 +117,17 @@ export function AppHeader({
 
   return (
     <Header className='pico-console-header'>
-      <div className='@container/system-brand flex min-w-0 flex-1 items-center gap-1'>
+      <div className='@container/system-brand flex min-w-0 flex-1 items-center gap-1.5'>
         <SystemBrand variant='inline' />
         <span
           aria-hidden='true'
           className='pico-header-divider hidden sm:block'
         />
-        <span className='text-muted-foreground hidden shrink-0 font-mono text-[10px] tracking-[0.12em] uppercase sm:block'>
+        <span className='border-border/70 bg-card/75 text-muted-foreground hidden shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] tracking-[0.1em] uppercase sm:inline-flex'>
+          <span
+            aria-hidden='true'
+            className='size-1.5 rounded-full bg-emerald-500 shadow-[0_0_0_2px_rgb(16_185_129_/_0.2)]'
+          />
           {t('Console')}
         </span>
         <SystemUpdateAction presentation='version' />

@@ -50,8 +50,8 @@ export function SearchBar(props: SearchBarProps) {
   }, [])
 
   return (
-    <div className={cn('relative', props.className)}>
-      <Search className='text-muted-foreground/60 pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2' />
+    <div className={cn('group relative', props.className)}>
+      <Search className='text-muted-foreground/65 group-focus-within:text-primary pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 transition-colors duration-200' />
       <input
         ref={inputRef}
         type='text'
@@ -59,26 +59,26 @@ export function SearchBar(props: SearchBarProps) {
         value={props.value}
         onChange={(e) => props.onChange(e.target.value)}
         className={cn(
-          'border-border/60 bg-background placeholder:text-muted-foreground/50',
-          'hover:border-border',
-          'focus:border-primary/50 focus:ring-primary/20 focus:ring-2',
-          'h-10 w-full rounded-lg border pr-16 pl-10 text-sm transition-all outline-none'
+          'border-border/80 bg-card/90 placeholder:text-muted-foreground/55 text-foreground backdrop-blur-md',
+          'hover:border-primary/35',
+          'focus:border-primary/60 focus:ring-primary/18 focus:bg-card focus:ring-4',
+          'h-12 w-full rounded-2xl border pr-16 pl-11 text-sm shadow-[0_2px_12px_-6px_rgba(13,22,39,0.12)] transition-all duration-200 outline-none'
         )}
         aria-label={t('Search models')}
       />
-      <div className='absolute top-1/2 right-2.5 flex -translate-y-1/2 items-center gap-1'>
+      <div className='absolute top-1/2 right-3 flex -translate-y-1/2 items-center gap-1'>
         {props.value ? (
           <Button
             variant='ghost'
             size='icon'
             onClick={props.onClear}
-            className='text-muted-foreground/60 hover:text-foreground size-7'
+            className='text-muted-foreground/70 hover:text-foreground size-7 rounded-lg'
             aria-label={t('Clear search')}
           >
             <X className='size-4' />
           </Button>
         ) : (
-          <kbd className='bg-muted text-muted-foreground pointer-events-none hidden rounded border px-1.5 py-0.5 font-mono text-[10px] sm:inline-block'>
+          <kbd className='border-border/80 bg-muted/70 text-muted-foreground pointer-events-none hidden rounded-md border px-2 py-0.5 font-mono text-[11px] sm:inline-block'>
             ⌘K
           </kbd>
         )}

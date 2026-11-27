@@ -17,6 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
+import { motion, useReducedMotion, useScroll, useSpring } from 'motion/react'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -31,6 +32,7 @@ import { SystemUpdateAction } from '@/features/system-update/system-update-actio
 import { useNotifications } from '@/hooks/use-notifications'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { useTopNavLinks } from '@/hooks/use-top-nav-links'
+import { normalizeSystemName } from '@/lib/constants'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
 
@@ -96,8 +98,15 @@ export function PublicHeader(props: PublicHeaderProps) {
 
   const user = auth.user
   const isAuthenticated = !!user
-  const displaySiteName = customSiteName || systemName
+  const displaySiteName = normalizeSystemName(customSiteName || systemName)
   const links = dynamicLinks.length > 0 ? dynamicLinks : navLinks
+  const shouldReduceMotion = useReducedMotion()
+  const { scrollYProgress } = useScroll()
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 240,
+    damping: 32,
+    restDelta: 0.001,
+  })
 
   let logoContent: ReactNode = (
     <HeaderLogo
@@ -199,7 +208,14 @@ export function PublicHeader(props: PublicHeaderProps) {
 
   return (
     <>
-      <header className='pico-public-header'>
+      {!shouldReduceMotion && (
+        <motion.div
+          aria-hidden='true'
+          className='pointer-events-none fixed inset-x-0 top-0 z-[60] h-[2px] origin-left bg-linear-to-r from-primary via-[var(--pico-cyan)] to-primary/70'
+          style={{ scaleX: smoothProgress }}
+        />
+      )}
+      <header className='pico-public-header' data-scrolled={scrolled}>
         <nav
           data-scrolled={scrolled}
           className='pico-public-nav flex items-center justify-between gap-4'
@@ -243,8 +259,7 @@ export function PublicHeader(props: PublicHeaderProps) {
                       tabIndex={link.disabled ? -1 : undefined}
                       onClick={(event) => handleNavLinkClick(event, link)}
                       className={cn(
-                        'text-foreground/75 hover:text-foreground whitespace-nowrap rounded-lg px-3 py-1.5 font-medium transition-colors duration-200',
-                        scrolled ? 'text-[13px]' : 'text-sm',
+                        'text-foreground/75 hover:text-foreground whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors duration-200',
                         link.disabled && 'pointer-events-none opacity-50'
                       )}
                     >
@@ -260,11 +275,10 @@ export function PublicHeader(props: PublicHeaderProps) {
                     disabled={link.disabled}
                     onClick={(event) => handleNavLinkClick(event, link)}
                     className={cn(
-                      'whitespace-nowrap rounded-lg px-3 py-1.5 font-medium transition-colors duration-200',
-                      scrolled ? 'text-[13px]' : 'text-sm',
+                      'relative whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-all duration-200',
                       isActive
-                        ? 'bg-primary/8 text-foreground'
-                        : 'text-foreground/75 hover:bg-primary/5 hover:text-foreground/95',
+                        ? 'bg-primary/12 text-foreground shadow-[inset_0_0_0_1px_color-mix(in_oklch,var(--primary)_22%,transparent)]'
+                        : 'text-foreground/72 hover:bg-muted/70 hover:text-foreground',
                       link.disabled && 'pointer-events-none opacity-50'
                     )}
                   >

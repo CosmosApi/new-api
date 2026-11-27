@@ -23,9 +23,11 @@ import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
+import { PicoMark } from '@/components/brand/pico-mark'
 import { ErrorState } from '@/components/error-state'
 import { LanguageSwitcher } from '@/components/language-switcher'
 import { LoadingState } from '@/components/loading-state'
+import { ThemeSwitch } from '@/components/theme-switch'
 import {
   Card,
   CardContent,
@@ -37,6 +39,7 @@ import {
 import { Form } from '@/components/ui/form'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSystemConfig } from '@/hooks/use-system-config'
+import { normalizeSystemName } from '@/lib/constants'
 import { handleServerError } from '@/lib/handle-server-error'
 import { accountPasswordSchema } from '@/lib/password-policy'
 import { requireServerSuccess } from '@/lib/server-error-message'
@@ -80,7 +83,8 @@ export function SetupWizard() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const { systemName, logo, loading: systemConfigLoading } = useSystemConfig()
+  const { systemName, loading: systemConfigLoading } = useSystemConfig()
+  const displaySystemName = normalizeSystemName(systemName)
 
   const [currentStep, setCurrentStep] = useState(0)
   const [setupStatus, setSetupStatus] = useState<SetupStatus | undefined>()
@@ -283,40 +287,43 @@ export function SetupWizard() {
   }
 
   return (
-    <div className='bg-muted/40 relative min-h-svh py-10'>
-      <div className='absolute top-4 right-4 sm:top-6 sm:right-6'>
+    <div className='pico-public bg-background relative min-h-svh overflow-x-clip py-12 sm:py-16'>
+      <div aria-hidden='true' className='pico-ambient-backdrop' />
+      <div className='pico-surface-panel fixed top-4 right-4 z-20 flex items-center gap-1 rounded-2xl p-1 sm:top-6 sm:right-6'>
         <LanguageSwitcher />
+        <ThemeSwitch />
       </div>
-      <div className='container mx-auto flex max-w-5xl flex-col gap-8 px-4 sm:px-6'>
-        <div className='flex flex-col items-center gap-3'>
-          <div className='relative h-12 w-12'>
+      <div className='relative z-10 container mx-auto flex max-w-5xl flex-col gap-8 px-4 sm:px-6'>
+        <div className='flex flex-col items-center gap-3 text-center'>
+          <div className='pico-eyebrow inline-flex items-center gap-2 rounded-full border px-3 py-1'>
+            <span className='pico-eyebrow-dot size-1.5 rounded-full' />
+            <span className='font-mono text-[10px] tracking-[0.14em]'>
+              {displaySystemName} · SETUP
+            </span>
+          </div>
+          <div className='mt-2 flex items-center gap-3'>
+            <PicoMark className='size-11 shrink-0' />
             {systemConfigLoading ? (
-              <Skeleton className='absolute inset-0 rounded-full' />
+              <Skeleton className='h-9 w-48 rounded-lg' />
             ) : (
-              <img
-                src={logo}
-                alt={t('System logo')}
-                className='h-12 w-12 rounded-full object-cover shadow-sm'
-              />
+              <h1 className='font-serif text-3xl font-medium tracking-[-0.025em] sm:text-4xl'>
+                {t('Initialize')} {displaySystemName}
+              </h1>
             )}
           </div>
-          {systemConfigLoading ? (
-            <Skeleton className='h-7 w-40' />
-          ) : (
-            <h1 className='text-2xl font-semibold tracking-tight'>
-              {t('Initialize')} {systemName}
-            </h1>
-          )}
-          <p className='text-muted-foreground text-center text-sm sm:text-base'>
+          <p className='text-muted-foreground max-w-xl text-sm leading-relaxed sm:text-base'>
             {t(
               'Follow the guided steps to prepare your workspace before the first login.'
             )}
           </p>
         </div>
 
-        <Card className='shadow-lg'>
-          <CardHeader className='space-y-2'>
-            <CardTitle className='text-xl font-semibold'>
+        <Card
+          data-card-hover='false'
+          className='pico-surface-panel overflow-hidden rounded-3xl py-0'
+        >
+          <CardHeader className='border-border/60 space-y-1.5 border-b px-6 pt-6 pb-5'>
+            <CardTitle className='font-serif text-xl font-medium tracking-tight'>
               {t('System setup wizard')}
             </CardTitle>
             <CardDescription>
@@ -324,7 +331,7 @@ export function SetupWizard() {
             </CardDescription>
           </CardHeader>
 
-          <CardContent className='space-y-6'>
+          <CardContent className='space-y-6 px-6 py-6'>
             <ol className='grid gap-3 sm:grid-cols-4'>
               {STEPS.map((step, index) => {
                 const isActive = currentStep === index
@@ -332,29 +339,34 @@ export function SetupWizard() {
                 return (
                   <li
                     key={step.titleKey}
-                    className={cn('rounded-xl border p-3', {
-                      'border-primary ring-primary/20 ring-2': isActive,
-                      'border-primary/40 bg-primary/5':
-                        !isActive && isCompleted,
-                      'border-muted bg-card': !isActive && !isCompleted,
-                    })}
+                    className={cn(
+                      'rounded-2xl border p-3.5 transition-all duration-200',
+                      {
+                        'border-primary/60 bg-primary/8 ring-primary/20 shadow-xs ring-2':
+                          isActive,
+                        'border-primary/35 bg-primary/4':
+                          !isActive && isCompleted,
+                        'border-border/65 bg-background/55':
+                          !isActive && !isCompleted,
+                      }
+                    )}
                   >
                     <div className='flex items-start gap-3'>
                       <span
                         className={cn(
-                          'flex size-6 items-center justify-center rounded-md border text-xs font-semibold',
+                          'flex size-6 shrink-0 items-center justify-center rounded-lg border font-mono text-xs font-semibold',
                           isActive || isCompleted
                             ? 'border-primary bg-primary text-primary-foreground'
-                            : 'border-muted-foreground/40 text-muted-foreground'
+                            : 'border-border text-muted-foreground bg-card'
                         )}
                       >
                         {index + 1}
                       </span>
-                      <div className='space-y-1'>
+                      <div className='space-y-0.5'>
                         <p className='text-sm font-semibold'>
                           {t(step.titleKey)}
                         </p>
-                        <p className='text-muted-foreground text-xs'>
+                        <p className='text-muted-foreground text-xs leading-relaxed'>
                           {t(step.descriptionKey)}
                         </p>
                       </div>
@@ -384,7 +396,7 @@ export function SetupWizard() {
           </CardContent>
 
           {!isLoading && !isError && (
-            <CardFooter className='w-full justify-end border-t'>
+            <CardFooter className='border-border/60 bg-muted/25 w-full justify-end border-t px-6 py-4'>
               <StepNavigation
                 currentStep={currentStep}
                 totalSteps={STEPS.length}

@@ -21,64 +21,73 @@ import { useEffect, useRef } from 'react'
 import { cn } from '@/lib/utils'
 
 const ARMS = 3
-const TWIST = 3.4
-const TILT = (64 * Math.PI) / 180
+const TWIST = 3.45
+const TILT = (63 * Math.PI) / 180
 const ROLL = (-10 * Math.PI) / 180
-const PATTERN_SPEED = 0.05
-const RIPPLE_SPEED = 0.55
-const RIPPLE_WIDTH = 0.08
+const PATTERN_SPEED = 0.055
+const RIPPLE_SPEED = 0.56
+const RIPPLE_WIDTH = 0.085
 
 interface Palette {
-  /** One colour per band, outer arms → core, then the sparkles. */
+  /** One colour per band: outer rim → warm arms → mid → core → sparkles. */
   buckets: readonly (readonly [number, number, number])[]
   /** Per-band opacity, same order. */
   alpha: readonly number[]
   /** Core glow, from the centre outwards: colour, then opacity. */
   core: readonly (readonly [string, number])[]
-  /** Radius of that glow, as a share of the disc radius. */
+  /** Outer nebula halo: colour, then opacity. */
+  halo: readonly [string, number]
+  /** Ripple wave ring RGB string. */
+  rippleRgb: string
+  /** Radius of core glow, as a share of the disc radius. */
   coreSize: number
   blend: GlobalCompositeOperation
   /** Dot size of the sparkles. */
   sparkle: number
 }
 
-// Dark theme: a deep-space disc — clay arms burning out to a white core.
+// Dark theme: deep-space spiral disc — cool cyan outer rim into molten amber
+// arms burning to an incandescent cream-white core.
 const DARK_GALAXY: Palette = {
   buckets: [
-    [232, 120, 64],
-    [255, 196, 150],
-    [255, 238, 218],
+    [118, 202, 224],
+    [236, 124, 64],
+    [255, 202, 152],
+    [255, 242, 224],
     [255, 255, 255],
   ],
-  alpha: [0.55, 0.65, 0.8, 1],
+  alpha: [0.46, 0.58, 0.72, 0.86, 1],
   core: [
-    ['255, 214, 170', 0.5],
-    ['248, 118, 43', 0.2],
+    ['255, 222, 182', 0.52],
+    ['248, 120, 48', 0.22],
   ],
-  coreSize: 0.32,
+  halo: ['88, 184, 204', 0.09],
+  rippleRgb: '255, 176, 112',
+  coreSize: 0.34,
   blend: 'lighter',
-  sparkle: 1.9,
+  sparkle: 2.0,
 }
-// Light theme: the same disc printed as a star chart — ink dots on paper.
-// Additive blending would wash out on cream, and the mass has to come from
-// the dots themselves, so the bands run darker and denser than the dark
-// theme's. The core stays small: a wide warm haze behind the copy reads as a
-// stain rather than a glow.
+
+// Light theme: copperplate celestial star chart — deep Prussian indigo and
+// subtle teal-slate ink arms accented with warm terracotta starlight sparks.
 const LIGHT_GALAXY: Palette = {
   buckets: [
-    [84, 96, 124],
-    [44, 55, 84],
-    [20, 26, 48],
-    [186, 78, 40],
+    [54, 122, 138],
+    [76, 94, 132],
+    [40, 54, 88],
+    [20, 28, 54],
+    [204, 86, 42],
   ],
-  alpha: [0.85, 0.9, 0.95, 1],
+  alpha: [0.68, 0.78, 0.88, 0.94, 1],
   core: [
-    ['246, 232, 210', 0.65],
-    ['206, 132, 82', 0.12],
+    ['246, 232, 210', 0.62],
+    ['204, 116, 64', 0.14],
   ],
-  coreSize: 0.18,
+  halo: ['43, 143, 154', 0.06],
+  rippleRgb: '198, 92, 46',
+  coreSize: 0.2,
   blend: 'source-over',
-  sparkle: 1.6,
+  sparkle: 1.75,
 }
 
 interface GalaxyFieldProps {
@@ -138,7 +147,7 @@ export function GalaxyField(props: GalaxyFieldProps) {
     const pointer = { x: 0, y: 0, inside: false }
 
     const build = () => {
-      count = Math.round(Math.min(14000, Math.max(5000, (width * height) / 36)))
+      count = Math.round(Math.min(13000, Math.max(5000, (width * height) / 38)))
       r = new Float32Array(count)
       theta = new Float32Array(count)
       z = new Float32Array(count)
@@ -148,41 +157,34 @@ export function GalaxyField(props: GalaxyFieldProps) {
         let rr: number
         let th: number
         if (Math.random() < 0.16) {
-          // Central bulge.
           rr = Math.abs(gauss()) * 0.11
           th = Math.random() * Math.PI * 2
           z[i] = gauss() * 0.05
         } else {
-          rr = 0.05 + Math.pow(Math.random(), 0.75) * 0.95
+          rr = 0.05 + Math.pow(Math.random(), 0.76) * 0.95
           const arm = (Math.floor(Math.random() * ARMS) / ARMS) * Math.PI * 2
-          th = arm + TWIST * Math.log(1 + rr * 3) + gauss() * (0.22 + rr * 0.35)
-          z[i] = gauss() * 0.02 * (1 - rr)
+          th = arm + TWIST * Math.log(1 + rr * 3) + gauss() * (0.21 + rr * 0.34)
+          z[i] = gauss() * 0.022 * (1 - rr)
         }
         r[i] = rr
         theta[i] = th
         phase[i] = Math.random() * Math.PI * 2
-        if (Math.random() < 0.05) {
+        if (Math.random() < 0.055) {
+          bucket[i] = 4
+        } else if (rr < 0.13) {
           bucket[i] = 3
-        } else if (rr < 0.12) {
+        } else if (rr < 0.38) {
           bucket[i] = 2
+        } else if (rr < 0.72) {
+          bucket[i] = 1
         } else {
-          bucket[i] = rr < 0.4 ? 1 : 0
+          bucket[i] = 0
         }
       }
     }
 
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect()
-      if (rect.width === 0 || rect.height === 0) return
-      width = rect.width
-      height = rect.height
-      canvas.width = Math.round(width * dpr)
-      canvas.height = Math.round(height * dpr)
-      build()
-      if (reduced || !raf) draw(performance.now())
-    }
-
     const draw = (now: number) => {
+      if (width === 0 || height === 0) return
       const t = now / 1000
       const cx = width * 0.5
       const cy = height * 0.66
@@ -192,15 +194,33 @@ export function GalaxyField(props: GalaxyFieldProps) {
       const cosR = Math.cos(ROLL)
       const sinR = Math.sin(ROLL)
       const boost = 1 + hover * 0.35
-      const pal = document.documentElement.classList.contains('dark')
-        ? DARK_GALAXY
-        : LIGHT_GALAXY
+      const isDark = document.documentElement.classList.contains('dark')
+      const pal = isDark ? DARK_GALAXY : LIGHT_GALAXY
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.clearRect(0, 0, width, height)
       ctx.globalCompositeOperation = pal.blend
 
-      // Core haze.
+      // Outer cool nebula wash + inner warm core haze on the tilted plane.
+      ctx.save()
+      ctx.translate(cx, cy)
+      ctx.rotate(ROLL)
+      ctx.scale(1, cosT)
+      ctx.translate(-cx, -cy)
+
+      const outerHalo = ctx.createRadialGradient(
+        cx,
+        cy,
+        radius * 0.18,
+        cx,
+        cy,
+        radius * 0.92
+      )
+      outerHalo.addColorStop(0, `rgba(${pal.halo[0]}, ${pal.halo[1] * boost})`)
+      outerHalo.addColorStop(1, `rgba(${pal.halo[0]}, 0)`)
+      ctx.fillStyle = outerHalo
+      ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2)
+
       const core = ctx.createRadialGradient(
         cx,
         cy,
@@ -211,35 +231,52 @@ export function GalaxyField(props: GalaxyFieldProps) {
       )
       core.addColorStop(0, `rgba(${pal.core[0][0]}, ${pal.core[0][1] * boost})`)
       core.addColorStop(
-        0.4,
+        0.42,
         `rgba(${pal.core[1][0]}, ${pal.core[1][1] * boost})`
       )
       core.addColorStop(1, `rgba(${pal.core[1][0]}, 0)`)
-      ctx.save()
-      ctx.translate(cx, cy)
-      ctx.rotate(ROLL)
-      ctx.scale(1, cosT)
-      ctx.translate(-cx, -cy)
       ctx.fillStyle = core
       ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2)
+
+      // Delicate celestial guide ring on light star chart, subtle halo in dark.
+      ctx.beginPath()
+      ctx.arc(cx, cy, radius * 0.68, 0, Math.PI * 2)
+      ctx.strokeStyle = isDark
+        ? 'rgba(255, 224, 190, 0.07)'
+        : 'rgba(20, 28, 54, 0.08)'
+      ctx.lineWidth = 1
+      ctx.stroke()
       ctx.restore()
+
+      // Expanding visual ripple rings on click.
+      for (const rp of ripples) {
+        const age = (now - rp.start) / 1000
+        if (age <= 0) continue
+        const ring = age * RIPPLE_SPEED * radius
+        const fade = Math.max(0, 1 - age / 2.2)
+        if (fade <= 0.01) continue
+        ctx.save()
+        ctx.beginPath()
+        ctx.arc(rp.x, rp.y, ring, 0, Math.PI * 2)
+        ctx.strokeStyle = `rgba(${pal.rippleRgb}, ${fade * (isDark ? 0.34 : 0.24)})`
+        ctx.lineWidth = 1.5
+        ctx.stroke()
+        ctx.restore()
+      }
 
       for (let b = 0; b < pal.buckets.length; b++) {
         const [cr, cg, cb] = pal.buckets[b]
         ctx.fillStyle = `rgb(${cr}, ${cg}, ${cb})`
         const baseAlpha = pal.alpha[b]
-        const baseSize = b === 3 ? pal.sparkle : 1.15
+        const baseSize = b === pal.buckets.length - 1 ? pal.sparkle : 1.15
         for (let i = 0; i < count; i++) {
           if (bucket[i] !== b) continue
           const rr = r[i]
-          // The pattern turns rigidly; each star drifts along its arm, inner
-          // ones faster, so they stream through without winding it up.
           const drift =
             Math.sin(t * (0.5 / (0.15 + rr)) * 0.3 + phase[i]) * 0.12
           const th = theta[i] + angle + drift
           const x0 = Math.cos(th) * rr
           const y0 = Math.sin(th) * rr
-          // Tilt around the x axis, then roll on screen.
           const y1 = y0 * cosT - z[i] * sinT
           const depth = y0 * sinT + z[i] * cosT
           let sx = x0 * cosR - y1 * sinR
@@ -258,37 +295,47 @@ export function GalaxyField(props: GalaxyFieldProps) {
             if (band < 1) {
               const k = (1 - band) * Math.max(0, 1 - age / 2.2)
               lift = Math.max(lift, k)
-              sx += (dx / d) * k * 6
-              sy += (dy / d) * k * 6
+              sx += (dx / d) * k * 6.5
+              sy += (dy / d) * k * 6.5
             }
           }
           if (pointer.inside) {
             const dx = pointer.x - sx
             const dy = pointer.y - sy
             const d2 = dx * dx + dy * dy
-            if (d2 < 120 * 120) {
-              const k = 1 - Math.sqrt(d2) / 120
-              sx += dx * k * 0.08
-              sy += dy * k * 0.08
-              lift = Math.max(lift, k * 0.5)
+            if (d2 < 126 * 126) {
+              const k = 1 - Math.sqrt(d2) / 126
+              sx += dx * k * 0.085
+              sy += dy * k * 0.085
+              lift = Math.max(lift, k * 0.55)
             }
           }
 
-          // The far side of the disc dims, the near side reads larger.
           const near = 0.6 - depth * 0.4
           const tw = reduced
             ? 1
-            : 0.75 + 0.25 * Math.sin(t * 2.2 + phase[i] * 3)
+            : 0.74 + 0.26 * Math.sin(t * 2.2 + phase[i] * 3)
           ctx.globalAlpha = Math.min(
             1,
-            (baseAlpha * near * tw + lift * 0.6) * boost
+            (baseAlpha * near * tw + lift * 0.62) * boost
           )
-          const s = baseSize * (0.85 + near * 0.3) * (1 + lift * 0.6)
+          const s = baseSize * (0.85 + near * 0.32) * (1 + lift * 0.62)
           ctx.fillRect(sx - s / 2, sy - s / 2, s, s)
         }
       }
       ctx.globalAlpha = 1
       ctx.globalCompositeOperation = 'source-over'
+    }
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect()
+      if (rect.width === 0 || rect.height === 0) return
+      width = rect.width
+      height = rect.height
+      canvas.width = Math.round(width * dpr)
+      canvas.height = Math.round(height * dpr)
+      build()
+      if (reduced || !raf) draw(performance.now())
     }
 
     const loop = (now: number) => {
@@ -332,7 +379,6 @@ export function GalaxyField(props: GalaxyFieldProps) {
       hoverTarget = 0
     }
     const onDown = (e: PointerEvent) => {
-      // Buttons and links keep their own clicks.
       if ((e.target as HTMLElement).closest('a, button')) return
       const rect = canvas.getBoundingClientRect()
       pulseRef.current?.(e.clientX - rect.left, e.clientY - rect.top)
@@ -345,6 +391,13 @@ export function GalaxyField(props: GalaxyFieldProps) {
       start()
     })
     io.observe(canvas)
+    const mo = new MutationObserver(() => {
+      if (reduced || !raf) draw(performance.now())
+    })
+    mo.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class'],
+    })
     const onVisibility = () => {
       visible = document.visibilityState === 'visible'
       start()
@@ -359,6 +412,7 @@ export function GalaxyField(props: GalaxyFieldProps) {
       cancelAnimationFrame(raf)
       ro.disconnect()
       io.disconnect()
+      mo.disconnect()
       document.removeEventListener('visibilitychange', onVisibility)
       host.removeEventListener('pointermove', onMove)
       host.removeEventListener('pointerleave', onLeave)

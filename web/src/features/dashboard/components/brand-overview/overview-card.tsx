@@ -16,9 +16,16 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import type { ReactNode } from 'react'
+import type { PointerEvent, ReactNode } from 'react'
 
 import { cn } from '@/lib/utils'
+
+function trackBentoSpotlight(event: PointerEvent<HTMLElement>) {
+  const el = event.currentTarget
+  const rect = el.getBoundingClientRect()
+  el.style.setProperty('--spot-x', `${event.clientX - rect.left}px`)
+  el.style.setProperty('--spot-y', `${event.clientY - rect.top}px`)
+}
 
 interface OverviewCardProps {
   title?: ReactNode
@@ -30,19 +37,20 @@ interface OverviewCardProps {
 }
 
 /**
- * Section frame for the PicoAPI overview: one hairline border, serif title,
- * no nested card backgrounds.
+ * Bento section frame for the PicoAPI console: hairline border, subtle
+ * cursor-following spotlight, and editorial serif header.
  */
 export function OverviewCard(props: OverviewCardProps) {
   return (
     <section
+      onPointerMove={trackBentoSpotlight}
       className={cn(
-        'bg-card flex flex-col rounded-2xl border',
+        'pico-bento-card flex flex-col overflow-hidden rounded-2xl',
         props.className
       )}
     >
       {(props.title || props.actions) && (
-        <header className='flex flex-wrap items-start justify-between gap-3 px-5 pt-5'>
+        <header className='border-border/50 flex flex-wrap items-start justify-between gap-3 border-b px-5 py-4'>
           <div className='min-w-0'>
             {props.title && (
               <h3 className='font-serif text-lg font-medium tracking-tight'>

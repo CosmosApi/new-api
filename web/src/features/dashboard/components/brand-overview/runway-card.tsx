@@ -97,13 +97,13 @@ export function RunwayCard(props: RunwayCardProps) {
       <div
         role='img'
         aria-label={line}
-        className='grid max-w-80 grid-cols-[repeat(15,minmax(0,1fr))] gap-1.5'
+        className='flex h-3.5 w-full max-w-80 items-stretch gap-[3px]'
       >
         {Array.from({ length: RUNWAY_DOTS }, (_, i) => (
           <span
             key={`day-${i + 1}`}
             className={cn(
-              'aspect-square rounded-full transition-colors duration-500',
+              'flex-1 rounded-full transition-colors duration-500',
               i < lit ? DOT_TONE[state] : 'bg-border'
             )}
             style={{ transitionDelay: `${i * 15}ms` }}

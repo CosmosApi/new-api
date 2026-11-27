@@ -39,12 +39,12 @@ function ProviderList(props: { hidden?: boolean }) {
   return (
     <ul
       aria-hidden={props.hidden}
-      className='text-muted-foreground flex shrink-0 items-center gap-12 pr-12'
+      className='text-muted-foreground flex shrink-0 items-center gap-4 pr-4'
     >
       {PROVIDERS.map((p) => (
         <li
           key={p.name}
-          className='hover:text-foreground flex items-center gap-2 text-sm font-medium whitespace-nowrap transition-colors'
+          className='bg-card/70 border-border/60 hover:border-primary/35 hover:text-foreground flex items-center gap-2.5 rounded-full border px-4 py-2 text-sm font-medium whitespace-nowrap shadow-[0_1px_2px_rgba(13,22,39,0.04)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5'
         >
           <span aria-hidden className='flex size-5 items-center'>
             {getLobeIcon(p.icon, 20)}
@@ -60,8 +60,8 @@ export function BrandProviders() {
   const { t } = useTranslation()
 
   return (
-    <section className='border-y py-10'>
-      <p className='text-muted-foreground px-6 text-center text-sm'>
+    <section className='border-border/60 bg-card/35 border-y py-11 backdrop-blur-xs'>
+      <p className='text-muted-foreground px-6 text-center font-mono text-[11px] tracking-[0.16em] uppercase'>
         {t('Models from these providers, one key for all of them')}
       </p>
       {/* Two copies of the list scroll as one strip; the second is hidden

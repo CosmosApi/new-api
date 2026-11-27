@@ -35,36 +35,36 @@ type RankingsHeroProps = {
 }
 
 /**
- * Hero strip for the rankings page. Intentionally minimal — title +
- * subtitle + period tabs only.
+ * Editorial hero header for Rankings — Lora serif display title + tactile
+ * segmented period selector matching the PicoAPI surface language.
  */
 export function RankingsHero(props: RankingsHeroProps) {
   const { t } = useTranslation()
 
   return (
-    <section className='space-y-5'>
-      <div className='space-y-2'>
-        <div className='pico-eyebrow mb-4 inline-flex items-center gap-2 rounded-full border px-3 py-1.5'>
+    <section className='border-border/60 flex flex-col gap-6 border-b pb-7 md:flex-row md:items-end md:justify-between'>
+      <div className='space-y-2.5'>
+        <div className='pico-eyebrow inline-flex items-center gap-2 rounded-full border px-3 py-1'>
           <span className='pico-eyebrow-dot size-1.5 rounded-full' />
           <span className='font-mono text-[10px] tracking-[0.14em]'>
             PicoAPI · {t('Your models, connected')}
           </span>
         </div>
-        <h1 className='text-[clamp(1.75rem,4vw,2.5rem)] leading-[1.15] font-bold tracking-[-0.04em]'>
+        <h1 className='font-serif text-[clamp(2.1rem,4.6vw,3.25rem)] leading-[1.08] font-medium tracking-[-0.025em]'>
           {t('Rankings')}
         </h1>
-        <p className='text-muted-foreground/80 max-w-2xl text-sm'>
+        <p className='text-muted-foreground max-w-2xl text-sm leading-relaxed sm:text-base'>
           {t(
             'Discover the most-used models and rising vendors on the platform, updated from live usage data.'
           )}
         </p>
       </div>
 
-      {/* Underline tabs for period — clean and unobtrusive. */}
+      {/* Tactile segmented period tabs */}
       <div
         role='tablist'
         aria-label={t('Period')}
-        className='border-border/60 flex items-center border-b'
+        className='pico-surface-panel inline-flex w-fit items-center gap-1 rounded-2xl p-1'
       >
         {PERIODS.map((p) => {
           const isActive = props.period === p.id
@@ -76,20 +76,13 @@ export function RankingsHero(props: RankingsHeroProps) {
               aria-selected={isActive}
               onClick={() => props.onPeriodChange(p.id)}
               className={cn(
-                'focus-visible:ring-ring/40 relative -mb-px rounded-sm px-3 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none',
+                'focus-visible:ring-ring/40 relative rounded-xl px-4 py-2 text-xs font-medium transition-all duration-200 focus-visible:ring-2 focus-visible:outline-none sm:text-sm',
                 isActive
-                  ? 'text-foreground'
-                  : 'text-muted-foreground hover:text-foreground'
+                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
               )}
             >
               {t(p.labelKey)}
-              <span
-                aria-hidden
-                className={cn(
-                  'bg-foreground absolute inset-x-3 -bottom-px h-[2px] rounded-full transition-opacity',
-                  isActive ? 'opacity-100' : 'opacity-0'
-                )}
-              />
             </button>
           )
         })}

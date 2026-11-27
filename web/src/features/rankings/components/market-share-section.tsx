@@ -212,10 +212,10 @@ export function MarketShareSection(props: MarketShareSectionProps) {
   const right = visible.slice(half)
 
   return (
-    <section className='bg-card overflow-hidden rounded-lg border'>
+    <section className='pico-surface-panel overflow-hidden rounded-2xl'>
       {/* Chart block ----------------------------------------------------- */}
-      <header className='px-5 py-4'>
-        <h2 className='text-foreground inline-flex items-center gap-2 text-base font-semibold'>
+      <header className='px-5 py-5 sm:px-6'>
+        <h2 className='text-foreground inline-flex items-center gap-2 font-serif text-lg font-medium tracking-tight'>
           <PieChart className='text-primary size-4' />
           {t('Market Share')}
         </h2>

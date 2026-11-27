@@ -50,13 +50,13 @@ export function AuthenticatedLayout(props: AuthenticatedLayoutProps) {
         >
           <SkipToMain />
           <AppHeader />
-          <div className='flex min-h-0 w-full flex-1'>
+          <div className='flex min-h-0 w-full flex-1 md:pr-2 md:pb-2'>
             <AppSidebar />
             <SidebarInset
               className={cn(
                 'pico-console-surface @container/content',
-                'h-[calc(100svh-var(--app-header-height,0px))]',
-                'min-h-0 overflow-hidden',
+                'h-[calc(100svh-var(--app-header-height,0px))] md:h-[calc(100svh-var(--app-header-height,0px)-0.5rem)]',
+                'min-h-0 overflow-hidden md:rounded-2xl',
                 'peer-data-[variant=inset]:h-[calc(100svh-var(--app-header-height,0px)-(var(--spacing)*4))]'
               )}
             >

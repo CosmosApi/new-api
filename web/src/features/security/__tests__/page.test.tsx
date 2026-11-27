@@ -243,20 +243,27 @@ describe('security page migration', () => {
     )
   })
 
-  it('Profile retains preferences and no longer mounts security controls or requests', async () => {
+  it('Profile organizes bindings, preferences, and core account actions without requesting passkey, 2FA, or sessions', async () => {
+    const user = userEvent.setup()
     await renderPage('/profile')
-    await waitFor(() =>
-      expect(
-        screen.getByRole('button', { name: 'Save Settings' })
-      ).toBeVisible()
-    )
     expect(
-      screen.queryByRole('button', { name: 'Change Password' })
-    ).not.toBeInTheDocument()
-    expect(screen.queryByText('Account Bindings')).not.toBeInTheDocument()
+      await screen.findByRole('tab', { name: 'Account Bindings' })
+    ).toBeVisible()
+    expect(
+      await screen.findByRole('list', { name: 'Account Bindings' })
+    ).toBeVisible()
+    expect(
+      screen.getByRole('button', { name: /Change Password/ })
+    ).toBeVisible()
+    expect(screen.getByRole('button', { name: /Delete Account/ })).toBeVisible()
     expect(
       screen.queryByRole('switch', { name: 'Record IP Address' })
     ).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('tab', { name: 'Settings & Preferences' }))
+    expect(
+      await screen.findByRole('button', { name: 'Save Settings' })
+    ).toBeVisible()
     expect(api.get).not.toHaveBeenCalledWith('/api/user/passkey')
     expect(api.get).not.toHaveBeenCalledWith('/api/user/2fa/status')
     expect(api.get).not.toHaveBeenCalledWith('/api/user/sessions')

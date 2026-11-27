@@ -17,18 +17,10 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useStatus } from '@/hooks/use-status'
-import { DEFAULT_SYSTEM_NAME } from '@/lib/constants'
-
-// Recognize the default returned by older gateway builds.
-const UPSTREAM_DEFAULT_NAME = 'New API'
+import { normalizeSystemName } from '@/lib/constants'
 
 /** Brand name for home page copy: the configured system name, else PicoAPI. */
 export function useBrandName(): string {
   const { status } = useStatus()
-  const name =
-    typeof status?.system_name === 'string' ? status.system_name.trim() : ''
-  if (!name || name === UPSTREAM_DEFAULT_NAME) {
-    return DEFAULT_SYSTEM_NAME
-  }
-  return name
+  return normalizeSystemName(status?.system_name)
 }

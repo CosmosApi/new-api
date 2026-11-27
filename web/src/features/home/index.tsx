@@ -35,7 +35,6 @@ import {
   BrandSecurity,
   BrandSteps,
   ContentBackground,
-  MeteorField,
 } from './components/brand'
 import { useHomePageContent } from './hooks'
 
@@ -147,12 +146,12 @@ export function Home() {
   return (
     <PublicLayout
       showMainContainer={false}
+      disableAmbientBackdrop
       logo={BRAND_LOGO}
       siteName='PicoAPI'
     >
       <BrandHero isAuthenticated={isAuthenticated} />
-      <ContentBackground variant='dots' className='relative'>
-        <MeteorField className='absolute inset-0 -z-10' />
+      <ContentBackground variant='aurora' className='relative'>
         <BrandProviders />
         <BrandFeatures />
         <BrandSteps />

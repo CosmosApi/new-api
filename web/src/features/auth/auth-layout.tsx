@@ -19,7 +19,6 @@ For commercial licensing, please contact support@quantumnous.com
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import { MeteorField } from '@/features/home/components/brand'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSystemConfig } from '@/hooks/use-system-config'
 
@@ -56,7 +55,6 @@ export function AuthLayout({ children }: AuthLayoutProps) {
 
   return (
     <div className='pico-auth relative min-h-svh overflow-hidden'>
-      <MeteorField minimal count={10} />
       <div className='relative z-10 mx-auto grid min-h-svh w-full max-w-[1240px] lg:grid-cols-[1.02fr_0.98fr]'>
         <aside className='pico-auth-panel hidden flex-col justify-between gap-12 px-12 py-12 lg:flex xl:px-16'>
           <Link
@@ -117,7 +115,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
           >
             {brand}
           </Link>
-          <div className='pico-auth-card sm:border-border/60 sm:bg-card/70 w-full max-w-[480px] sm:rounded-[1.5rem] sm:border sm:p-8 sm:backdrop-blur-sm'>
+          <div className='pico-auth-card sm:border-border/75 sm:bg-card/85 w-full max-w-[480px] sm:rounded-[1.5rem] sm:border sm:p-8 sm:backdrop-blur-md'>
             {children}
           </div>
         </div>

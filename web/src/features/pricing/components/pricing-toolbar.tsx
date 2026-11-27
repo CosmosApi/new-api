@@ -42,7 +42,8 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { toIntlLocale } from '@/i18n/languages'
+import { formatNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 import { getSortLabels, type SortOption, type ViewMode } from '../constants'
@@ -81,20 +82,21 @@ export interface PricingToolbarProps {
 }
 
 export function PricingToolbar(props: PricingToolbarProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const locale = toIntlLocale(i18n.resolvedLanguage || i18n.language)
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
   const sortLabels = getSortLabels(t)
 
   return (
-    <div className='bg-card rounded-xl border p-3'>
+    <div className='pico-surface-panel rounded-2xl px-4 py-3'>
       <div className='flex flex-wrap items-center justify-between gap-3'>
-        <div className='flex items-center gap-2'>
+        <div className='flex items-center gap-2.5'>
           <Button
             type='button'
             variant='outline'
             size='sm'
             onClick={() => setMobileFiltersOpen(true)}
-            className='gap-1.5 xl:hidden'
+            className='gap-1.5 rounded-xl xl:hidden'
           >
             <Filter className='size-4' />
             {t('Filter')}
@@ -105,15 +107,16 @@ export function PricingToolbar(props: PricingToolbarProps) {
             )}
           </Button>
 
-          <div className='text-muted-foreground flex items-baseline gap-1 text-sm'>
-            <span className='text-foreground font-semibold tabular-nums'>
-              {props.filteredCount.toLocaleString()}
+          <div className='text-muted-foreground flex items-baseline gap-1.5 text-sm'>
+            <span className='bg-primary/80 size-1.5 self-center rounded-full' />
+            <span className='text-foreground font-mono font-semibold tabular-nums'>
+              {formatNumber(props.filteredCount, locale)}
             </span>
             <span>{props.filteredCount === 1 ? t('model') : t('models')}</span>
             {props.totalCount != null &&
               props.filteredCount !== props.totalCount && (
-                <span className='text-muted-foreground/60 text-xs'>
-                  / {props.totalCount.toLocaleString()}
+                <span className='text-muted-foreground/65 font-mono text-xs tabular-nums'>
+                  / {formatNumber(props.totalCount, locale)}
                 </span>
               )}
           </div>
@@ -127,20 +130,20 @@ export function PricingToolbar(props: PricingToolbarProps) {
                   type='button'
                   variant='outline'
                   size='sm'
-                  className='h-8 gap-1.5 px-3 text-xs'
+                  className='bg-background/60 h-8 gap-1.5 rounded-xl px-3 text-xs'
                 />
               }
             >
               <ArrowUpDown className='size-3.5' />
               <span>{sortLabels[props.sortBy as SortOption] || t('Sort')}</span>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align='end' className='w-44'>
+            <DropdownMenuContent align='end' className='w-48 rounded-xl'>
               <DropdownMenuGroup>
                 {Object.entries(sortLabels).map(([value, label]) => (
                   <DropdownMenuItem
                     key={value}
                     onClick={() => props.onSortChange(value)}
-                    className='gap-2'
+                    className='gap-2 rounded-lg'
                   >
                     <Check
                       className={cn(
@@ -192,7 +195,7 @@ export function PricingToolbar(props: PricingToolbarProps) {
               models={props.models}
               hasActiveFilters={props.hasActiveFilters}
               onClearFilters={props.onClearFilters}
-              className='border-0 bg-transparent p-0 shadow-none'
+              className='border-0 bg-transparent p-0 shadow-none backdrop-blur-none'
             />
           </div>
         </SheetContent>

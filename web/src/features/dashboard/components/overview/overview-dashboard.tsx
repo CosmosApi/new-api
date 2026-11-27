@@ -88,7 +88,7 @@ const SETUP_GUIDE_CODE_PATTERN = [
 type DashboardActionPath =
   | '/keys'
   | '/wallet'
-  | '/playground'
+  | '/docs'
   | '/channels'
   | '/usage-logs'
   | '/pricing'
@@ -523,8 +523,8 @@ export function OverviewDashboard() {
       },
       {
         title: t('Send a request'),
-        description: t('Verify routing with Playground or your client'),
-        to: '/playground',
+        description: t('Point your SDK or tool at our address. No other code changes.'),
+        to: '/docs',
         icon: TerminalSquare,
         completed: requestCount > 0,
       },

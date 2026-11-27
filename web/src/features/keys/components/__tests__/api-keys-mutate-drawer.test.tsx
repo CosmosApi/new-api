@@ -404,23 +404,24 @@ describe('API key expiry across editing sessions', () => {
   )
 })
 
-describe('API keys mutate drawer user quota query switch', () => {
-  test('sends false for a new key after the switch, which starts on, is turned off', async () => {
+describe('API keys mutate drawer streamlined form', () => {
+  test('exposes optional model selection directly and omits unused section headers and IP/quota-query controls', async () => {
     const createdPayloads: Array<Record<string, unknown>> = []
     installApiFixtures(createdPayloads)
     await renderCreateDrawer()
 
-    fireEvent.click(findButton('Advanced Settings', true))
-    const quotaQuerySwitch = await screen.findByRole('switch', {
-      name: 'Allow querying user quota',
-    })
-    expect(quotaQuerySwitch).toBeChecked()
-    fireEvent.click(quotaQuerySwitch)
-    expect(quotaQuerySwitch).not.toBeChecked()
+    expect(screen.queryByText('Basic Information')).toBeNull()
+    expect(screen.queryByText('Advanced Settings')).toBeNull()
+    expect(screen.queryByText('IP Whitelist (supports CIDR)')).toBeNull()
+    expect(
+      screen.queryByRole('switch', { name: 'Allow querying user quota' })
+    ).toBeNull()
+    expect(screen.getByText('Model Limits')).toBeVisible()
 
-    changeInput(getControlByLabel('Name'), 'no-user-quota')
+    changeInput(getControlByLabel('Name'), 'streamlined')
     fireEvent.click(findButton('Save changes', true))
     await waitFor(() => expect(createdPayloads).toHaveLength(1))
-    expect(createdPayloads[0]?.allow_user_quota_query).toBe(false)
+    expect(createdPayloads[0]?.allow_user_quota_query).toBe(true)
+    expect(createdPayloads[0]?.allow_ips).toBe('')
   })
 })

@@ -88,7 +88,7 @@ export function GettingStarted(props: GettingStartedProps) {
       desc: t(
         'Use the command below, or point any OpenAI-compatible client at the base URL.'
       ),
-      action: { label: t('Open Playground'), to: '/playground' as const },
+      action: { label: t('Documentation'), to: '/docs' as const },
     },
   ]
 

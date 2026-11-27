@@ -18,30 +18,16 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronDown, KeyRound, Settings2, WalletCards } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
-import { useForm, type SubmitErrorHandler } from 'react-hook-form'
+import { KeyRound } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useForm, useWatch, type SubmitErrorHandler } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import { DateTimePicker } from '@/components/datetime-picker'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/dialog'
-import {
-  SideDrawerSection,
-  SideDrawerSectionHeader,
-  sideDrawerContentClassName,
-  sideDrawerFooterClassName,
-  sideDrawerFormClassName,
-  sideDrawerHeaderClassName,
-  sideDrawerSwitchItemClassName,
-} from '@/components/drawer-layout'
+import { Dialog } from '@/components/dialog'
 import { MultiSelect } from '@/components/multi-select'
 import { Button } from '@/components/ui/button'
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from '@/components/ui/collapsible'
 import {
   Form,
   FormControl,
@@ -52,16 +38,7 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
 import { Switch } from '@/components/ui/switch'
-import { Textarea } from '@/components/ui/textarea'
 import { RelatedPolicyLink } from '@/features/system-settings/request-policies/related-policy-link'
 import { useStatus } from '@/hooks/use-status'
 import { getUserModels, getUserGroups } from '@/lib/api'
@@ -71,7 +48,6 @@ import {
   requireServerSuccess,
   translateServerText,
 } from '@/lib/server-error-message'
-import { cn } from '@/lib/utils'
 
 import {
   createApiKey,
@@ -101,6 +77,13 @@ type ApiKeyMutateDrawerProps = {
   currentRow?: ApiKey
 }
 
+const EXPIRY_PRESETS = [
+  { labelKey: 'Never', months: 0, days: 0, hours: 0 },
+  { labelKey: '1 Day', months: 0, days: 1, hours: 0 },
+  { labelKey: '7 Days', months: 0, days: 7, hours: 0 },
+  { labelKey: '1 Month', months: 1, days: 0, hours: 0 },
+] as const
+
 export function ApiKeysMutateDrawer({
   open,
   onOpenChange,
@@ -112,13 +95,9 @@ export function ApiKeysMutateDrawer({
   const { triggerRefresh } = useApiKeys()
   const { status, loading: statusLoading } = useStatus()
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [advancedOpen, setAdvancedOpen] = useState(false)
-  const [initializedTarget, setInitializedTarget] = useState<string | null>(
-    null
-  )
+  const initializedTargetRef = useRef<string | null>(null)
   const defaultUseAutoGroup = status?.default_use_auto_group === true
 
-  // Fetch models
   const { data: modelsData } = useQuery({
     queryKey: ['user-models'],
     queryFn: async () => requireServerSuccess(await getUserModels()),
@@ -126,7 +105,6 @@ export function ApiKeysMutateDrawer({
     staleTime: 0,
   })
 
-  // Fetch groups
   const {
     data: groupsData,
     isFetched: groupsFetched,
@@ -161,7 +139,10 @@ export function ApiKeysMutateDrawer({
     staleTime: 0,
   })
 
-  const models = modelsData?.data || []
+  const modelOptions = useMemo(
+    () => (modelsData?.data || []).map((m) => ({ label: m, value: m })),
+    [modelsData]
+  )
   const groups = useMemo<ApiKeyGroupOption[]>(
     () =>
       Object.entries(groupsData?.data || {}).map(([key, info]) => ({
@@ -205,71 +186,62 @@ export function ApiKeysMutateDrawer({
     defaultValues: getApiKeyFormDefaultValues(defaultUseAutoGroup),
   })
 
-  // Load existing data when updating
+  const formTarget =
+    isUpdate && currentRow ? `update:${currentRow.id}` : 'create'
+  const isFormInitialized =
+    open &&
+    groupsFetched &&
+    !groupsFetching &&
+    autoGroupsFetched &&
+    !autoGroupsFetching &&
+    (isUpdate
+      ? apiKeyFetched &&
+        !apiKeyFetching &&
+        Boolean(apiKeyData?.success && apiKeyData.data)
+      : !statusLoading)
+
   useEffect(() => {
     if (!open) {
       form.reset(
         getApiKeyFormDefaultValues(defaultUseAutoGroup && backendHasAuto)
       )
-      setInitializedTarget(null)
+      initializedTargetRef.current = null
       return
     }
-    if (
-      !groupsFetched ||
-      groupsFetching ||
-      !autoGroupsFetched ||
-      autoGroupsFetching
-    ) {
+    if (!isFormInitialized || initializedTargetRef.current === formTarget) {
       return
     }
-    if (isUpdate && (!apiKeyFetched || apiKeyFetching)) return
-    if (!isUpdate && statusLoading) return
-
-    const target = isUpdate && currentRow ? `update:${currentRow.id}` : 'create'
-    if (initializedTarget === target) return
-    if (isUpdate && currentRow) {
-      if (apiKeyData?.success && apiKeyData.data) {
-        form.reset(
-          transformApiKeyToFormDefaults(
-            apiKeyData.data,
-            availableAutoGroupNames,
-            maxAutoGroups
-          )
-        )
-        setInitializedTarget(target)
-      }
-    } else {
+    if (isUpdate && currentRow && apiKeyData?.success && apiKeyData.data) {
       form.reset(
-        getApiKeyFormDefaultValues(defaultUseAutoGroup && backendHasAuto)
+        transformApiKeyToFormDefaults(
+          apiKeyData.data,
+          availableAutoGroupNames,
+          maxAutoGroups
+        )
       )
-      setInitializedTarget(target)
+      initializedTargetRef.current = formTarget
+      return
     }
+    form.reset(
+      getApiKeyFormDefaultValues(defaultUseAutoGroup && backendHasAuto)
+    )
+    initializedTargetRef.current = formTarget
   }, [
     open,
+    isFormInitialized,
+    formTarget,
     isUpdate,
     currentRow,
     form,
     defaultUseAutoGroup,
-    statusLoading,
     backendHasAuto,
-    groupsFetched,
-    groupsFetching,
-    autoGroupsFetched,
-    autoGroupsFetching,
     apiKeyData,
-    apiKeyFetched,
-    apiKeyFetching,
     availableAutoGroupNames,
     maxAutoGroups,
-    initializedTarget,
   ])
 
-  const formTarget =
-    isUpdate && currentRow ? `update:${currentRow.id}` : 'create'
-  const isFormInitialized = initializedTarget === formTarget
-  const selectedGroup = form.watch('group')
+  const selectedGroup = useWatch({ control: form.control, name: 'group' })
 
-  // Correct group after groups load: if the form value is not in available groups, fall back
   useEffect(() => {
     if (groups.length === 0) return
     const currentGroup = selectedGroup
@@ -305,7 +277,6 @@ export function ApiKeysMutateDrawer({
           handleServerError(result, t(ERROR_MESSAGES.UPDATE_FAILED))
         }
       } else {
-        // Create mode - handle batch creation
         const count = data.tokenCount || 1
         let successCount = 0
 
@@ -346,20 +317,6 @@ export function ApiKeysMutateDrawer({
     toast.error(t('Please fix the highlighted fields before saving'))
   }
 
-  const handleSetExpiry = (months: number, days: number, hours: number) => {
-    if (months === 0 && days === 0 && hours === 0) {
-      form.setValue('expired_time', null)
-      return
-    }
-
-    const now = new Date()
-    now.setMonth(now.getMonth() + months)
-    now.setDate(now.getDate() + days)
-    now.setHours(now.getHours() + hours)
-
-    form.setValue('expired_time', now)
-  }
-
   const { meta: currencyMeta } = getCurrencyDisplay()
   const currencyLabel = getCurrencyLabel()
   const tokensOnly = currencyMeta.kind === 'tokens'
@@ -367,77 +324,150 @@ export function ApiKeysMutateDrawer({
   const quotaPlaceholder = tokensOnly
     ? t('Enter quota in tokens')
     : t('Enter quota in {{currency}}', { currency: currencyLabel })
-  const autoGroupsMode = form.watch('auto_groups_mode')
-  const unlimitedQuota = form.watch('unlimited_quota')
+  const autoGroupsMode = useWatch({
+    control: form.control,
+    name: 'auto_groups_mode',
+  })
+  const unlimitedQuota = useWatch({
+    control: form.control,
+    name: 'unlimited_quota',
+  })
+
+  const dialogTitle = (
+    <span className='flex items-center gap-2.5'>
+      <span className='bg-primary/10 text-primary border-primary/20 flex size-8 shrink-0 items-center justify-center rounded-xl border'>
+        <KeyRound className='size-4' aria-hidden='true' />
+      </span>
+      <span>{isUpdate ? t('Update API Key') : t('Create API Key')}</span>
+    </span>
+  )
+
+  const dialogFooter = (
+    <>
+      <Button
+        type='button'
+        variant='outline'
+        onClick={() => onOpenChange(false)}
+        className='w-full sm:w-auto'
+      >
+        {t('Close')}
+      </Button>
+      <Button
+        type='button'
+        onClick={() => void form.handleSubmit(onSubmit, onInvalid)()}
+        disabled={!isFormInitialized || isSubmitting}
+        className='w-full sm:w-auto'
+      >
+        {isSubmitting ? t('Saving...') : t('Save changes')}
+      </Button>
+    </>
+  )
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl aspect-[4/3] max-h-[92vh] overflow-hidden p-0 sm:max-w-4xl">
-        <DialogHeader className="shrink-0 space-y-1 border-b px-6 py-4">
-          <DialogTitle className="text-lg">
-            {isUpdate ? t('Update API Key') : t('Create API Key')}
-          </DialogTitle>
-          <DialogDescription className="text-sm">
-            {isUpdate
-              ? t('Update the API key by providing necessary info.')
-              : t('Add a new API key by providing necessary info.')}
-          </DialogDescription>
-        </DialogHeader>
-        <Form {...form}>
-          <form
-            id='api-key-form'
-            onSubmit={form.handleSubmit(onSubmit, onInvalid)}
-            aria-busy={!isFormInitialized}
-            inert={!isFormInitialized || isSubmitting ? true : undefined}
-            className="flex min-h-0 flex-1 flex-col overflow-hidden"
-          >
-            <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto md:grid-cols-2 md:overflow-hidden">
-              {/* Left column: basic information */}
-              <div className="space-y-5 p-6 md:overflow-y-auto md:border-r">
-                <div className="flex items-center gap-2 border-b pb-2.5">
-                  <KeyRound className='size-4 text-blue-600 dark:text-blue-400' />
-                  <div>
-                    <h3 className="text-sm font-semibold">{t('Basic Information')}</h3>
-                    <p className="text-xs text-muted-foreground">{t('Set API key basic information')}</p>
-                  </div>
-                </div>
-                <FormField
-                control={form.control}
-                name='name'
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('Name')}</FormLabel>
-                    <FormControl>
-                      <Input {...field} placeholder={t('Enter a name')} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={dialogTitle}
+      description={
+        isUpdate
+          ? t('Update the API key by providing necessary info.')
+          : t('Add a new API key by providing necessary info.')
+      }
+      contentClassName='max-h-[90vh] sm:max-w-xl'
+      headerClassName='border-b border-border/60 pb-4'
+      bodyClassName='py-1'
+      footerClassName='border-t border-border/60 pt-4 sm:pt-4'
+      footer={dialogFooter}
+    >
+      <Form {...form}>
+        <form
+          id='api-key-form'
+          onSubmit={(event) =>
+            void form.handleSubmit(onSubmit, onInvalid)(event)
+          }
+          aria-busy={!isFormInitialized}
+          inert={!isFormInitialized || isSubmitting ? true : undefined}
+          className='space-y-4'
+        >
+          {/* Primary identity & routing row */}
+          <div className='grid grid-cols-1 items-start gap-4 sm:grid-cols-2'>
+            <FormField
+              control={form.control}
+              name='name'
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('Name')}</FormLabel>
+                  <FormControl>
+                    <Input {...field} placeholder={t('Enter a name')} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-              <FormField
-                control={form.control}
-                name='group'
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('Group')}</FormLabel>
-                    <FormControl>
-                      <ApiKeyGroupCombobox
-                        options={groups}
-                        value={field.value}
-                        onValueChange={(group) => {
-                          field.onChange(group)
-                          if (group === 'auto') {
-                            form.setValue('cross_group_retry', true, {
-                              shouldDirty: true,
-                            })
-                            return
-                          }
-                          form.setValue('cross_group_retry', false, {
+            <FormField
+              control={form.control}
+              name='group'
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('Group')}</FormLabel>
+                  <FormControl>
+                    <ApiKeyGroupCombobox
+                      options={groups}
+                      value={field.value}
+                      onValueChange={(group) => {
+                        field.onChange(group)
+                        if (group === 'auto') {
+                          form.setValue('cross_group_retry', true, {
                             shouldDirty: true,
                           })
+                          return
+                        }
+                        form.setValue('cross_group_retry', false, {
+                          shouldDirty: true,
+                        })
+                      }}
+                      placeholder={t('Select a group')}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+
+          {selectedGroup === 'auto' && (
+            <div className='border-border/70 bg-muted/25 space-y-4 rounded-xl border p-4'>
+              <FormField
+                control={form.control}
+                name='auto_groups'
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('Auto group order')}</FormLabel>
+                    <FormDescription>
+                      {t('Choose and order the groups this API key will try.')}
+                    </FormDescription>
+                    <FormControl>
+                      <AutoGroupOrderEditor
+                        value={field.value}
+                        mode={autoGroupsMode}
+                        options={groups}
+                        globalOptions={globalAutoGroupOptions}
+                        maxCount={maxAutoGroups}
+                        onChange={(value) => {
+                          form.setValue('auto_groups_mode', value.mode, {
+                            shouldDirty: true,
+                            shouldValidate: false,
+                          })
+                          form.setValue(
+                            'auto_groups',
+                            value.groups.slice(0, maxAutoGroups),
+                            {
+                              shouldDirty: true,
+                              shouldValidate: true,
+                            }
+                          )
                         }}
-                        placeholder={t('Select a group')}
                       />
                     </FormControl>
                     <FormMessage />
@@ -445,166 +475,61 @@ export function ApiKeysMutateDrawer({
                 )}
               />
 
-              {selectedGroup === 'auto' && (
-                <FormField
-                  control={form.control}
-                  name='auto_groups'
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t('Auto group order')}</FormLabel>
-                      <FormDescription>
-                        {t(
-                          'Choose and order the groups this API key will try.'
-                        )}
-                      </FormDescription>
-                      <FormControl>
-                        <AutoGroupOrderEditor
-                          value={field.value}
-                          mode={autoGroupsMode}
-                          options={groups}
-                          globalOptions={globalAutoGroupOptions}
-                          maxCount={maxAutoGroups}
-                          onChange={(value) => {
-                            form.setValue('auto_groups_mode', value.mode, {
-                              shouldDirty: true,
-                              shouldValidate: false,
-                            })
-                            form.setValue(
-                              'auto_groups',
-                              value.groups.slice(0, maxAutoGroups),
-                              {
-                                shouldDirty: true,
-                                shouldValidate: true,
-                              }
-                            )
-                          }}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              )}
-
-              {selectedGroup === 'auto' && (
-                <FormField
-                  control={form.control}
-                  name='cross_group_retry'
-                  render={({ field }) => (
-                    <FormItem className={sideDrawerSwitchItemClassName()}>
-                      <div className='flex flex-col gap-0.5'>
-                        <FormLabel className='text-sm'>
-                          {t('Cross-group retry')}
-                        </FormLabel>
-                        <FormDescription className='line-clamp-2 text-xs sm:line-clamp-none'>
-                          {t(
-                            'When enabled, if channels in the current group fail, it will try channels in the next group in order.'
-                          )}
-                          <RelatedPolicyLink section='routing' />
-                        </FormDescription>
-                      </div>
-                      <FormControl>
-                        <Switch
-                          checked={!!field.value}
-                          onCheckedChange={field.onChange}
-                        />
-                      </FormControl>
-                    </FormItem>
-                  )}
-                />
-              )}
-
               <FormField
                 control={form.control}
-                name='expired_time'
+                name='cross_group_retry'
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('Expiration Time')}</FormLabel>
-                    <div className='grid gap-2'>
-                      <div className='grid grid-cols-3 gap-2'>
-                        <Button
-                          type='button'
-                          variant='outline'
-                          size='sm'
-                          className='px-2 text-xs sm:px-3 sm:text-sm'
-                          onClick={() => handleSetExpiry(0, 0, 0)}
-                        >
-                          {t('Never')}
-                        </Button>
-                        <Button
-                          type='button'
-                          variant='outline'
-                          size='sm'
-                          className='px-2 text-xs sm:px-3 sm:text-sm'
-                          onClick={() => handleSetExpiry(0, 1, 0)}
-                        >
-                          {t('1 Day')}
-                        </Button>
-                        <Button
-                          type='button'
-                          variant='outline'
-                          size='sm'
-                          className='px-2 text-xs sm:px-3 sm:text-sm'
-                          onClick={() => handleSetExpiry(0, 7, 0)}
-                        >
-                          {t('7 Days')}
-                        </Button>
-                      </div>
-                      <FormControl>
-                        <DateTimePicker
-                          value={field.value ?? undefined}
-                          onChange={(date) => field.onChange(date ?? null)}
-                          placeholder={t('Never expires')}
-                          className='min-w-0 [&_input[type=time]]:w-24 sm:[&_input[type=time]]:w-32'
-                        />
-                      </FormControl>
+                  <FormItem className='border-border/60 flex flex-row items-center justify-between gap-4 border-t pt-3.5'>
+                    <div className='flex flex-col gap-0.5'>
+                      <FormLabel className='text-sm'>
+                        {t('Cross-group retry')}
+                      </FormLabel>
+                      <FormDescription className='text-xs'>
+                        {t(
+                          'When enabled, if channels in the current group fail, it will try channels in the next group in order.'
+                        )}
+                        <RelatedPolicyLink section='routing' />
+                      </FormDescription>
                     </div>
-                    <FormMessage />
+                    <FormControl>
+                      <Switch
+                        checked={!!field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
                   </FormItem>
                 )}
               />
-
-              {!isUpdate && (
-                <FormField
-                  control={form.control}
-                  name='tokenCount'
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t('Quantity')}</FormLabel>
-                      <FormControl>
-                        <Input
-                          {...field}
-                          type='number'
-                          min='1'
-                          placeholder={t('Number of keys to create')}
-                          onChange={(e) =>
-                            field.onChange(
-                              Number.parseInt(e.target.value, 10) || 1
-                            )
-                          }
-                        />
-                      </FormControl>
-                      <FormDescription>
-                        {t(
-                          'Create multiple API keys at once (random suffix will be added to names)'
-                        )}
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              )}
             </div>
+          )}
 
-              <div className="space-y-5 p-6 md:overflow-y-auto">
-                <div className="flex items-center gap-2 border-b pb-2.5">
-                  <WalletCards className='size-4 text-green-600 dark:text-green-400' />
-                  <div>
-                    <h3 className="text-sm font-semibold">{t('Quota Settings')}</h3>
-                    <p className="text-xs text-muted-foreground">{t('Set quota amount and limits')}</p>
+          {/* Quota panel */}
+          <div className='border-border/70 bg-muted/20 space-y-3.5 rounded-xl border p-4'>
+            <FormField
+              control={form.control}
+              name='unlimited_quota'
+              render={({ field }) => (
+                <FormItem className='flex flex-row items-center justify-between gap-4'>
+                  <div className='flex flex-col gap-0.5'>
+                    <FormLabel className='text-sm'>
+                      {t('Unlimited Quota')}
+                    </FormLabel>
+                    <FormDescription className='text-xs'>
+                      {t('Enable unlimited quota for this API key')}
+                    </FormDescription>
                   </div>
-                </div>
-                {!unlimitedQuota && (
+                  <FormControl>
+                    <Switch
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+
+            {!unlimitedQuota && (
+              <div className='border-border/60 border-t pt-3.5'>
                 <FormField
                   control={form.control}
                   name='remain_quota_dollars'
@@ -624,7 +549,7 @@ export function ApiKeysMutateDrawer({
                           }
                         />
                       </FormControl>
-                      <FormDescription>
+                      <FormDescription className='text-xs'>
                         {tokensOnly
                           ? t('Enter the quota amount in tokens')
                           : t('Enter the quota amount in {{currency}}', {
@@ -635,157 +560,120 @@ export function ApiKeysMutateDrawer({
                     </FormItem>
                   )}
                 />
-              )}
-
-              <FormField
-                control={form.control}
-                name='unlimited_quota'
-                render={({ field }) => (
-                  <FormItem className={sideDrawerSwitchItemClassName()}>
-                    <div className='flex flex-col gap-0.5'>
-                      <FormLabel className='text-sm'>
-                        {t('Unlimited Quota')}
-                      </FormLabel>
-                      <FormDescription className='text-xs'>
-                        {t('Enable unlimited quota for this API key')}
-                      </FormDescription>
-                    </div>
-                    <FormControl>
-                      <Switch
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                      />
-                    </FormControl>
-                  </FormItem>
-                )}
-              />
-
-            <Collapsible open={advancedOpen} onOpenChange={setAdvancedOpen}>
-                <CollapsibleTrigger asChild>
-                  <button
-                    type='button'
-                    className='hover:bg-muted/40 flex w-full items-center gap-2 rounded-md border px-3 py-2 text-left transition-colors'
-                  >
-                    <Settings2 className='size-4 text-purple-600 dark:text-purple-400' />
-                    <div className="flex-1">
-                      <h3 className="text-sm font-semibold">{t('Advanced Settings')}</h3>
-                      <p className="text-xs text-muted-foreground">{t('Set API key access restrictions')}</p>
-                    </div>
-                    <ChevronDown
-                      className={cn(
-                        'text-muted-foreground size-4 shrink-0 transition-transform',
-                        advancedOpen && 'rotate-180'
-                      )}
-                    />
-                  </button>
-                </CollapsibleTrigger>
-                <CollapsibleContent>
-                  <div className='flex flex-col gap-4 pt-3'>
-                    <FormField
-                      control={form.control}
-                      name='model_limits'
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>{t('Model Limits')}</FormLabel>
-                          <FormControl>
-                            <MultiSelect
-                              options={models.map((m) => ({
-                                label: m,
-                                value: m,
-                              }))}
-                              selected={field.value}
-                              onChange={field.onChange}
-                              placeholder={t(
-                                'Select models (empty for allow all)'
-                              )}
-                            />
-                          </FormControl>
-                          <FormDescription>
-                            {t('Limit which models can be used with this key')}
-                          </FormDescription>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
-                      name='allow_ips'
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>
-                            {t('IP Whitelist (supports CIDR)')}
-                          </FormLabel>
-                          <FormControl>
-                            <Textarea
-                              {...field}
-                              className='min-h-20 resize-none'
-                              placeholder={t(
-                                'One IP per line (empty for no restriction)'
-                              )}
-                              rows={3}
-                            />
-                          </FormControl>
-                          <FormDescription>
-                            {t(
-                              'Do not over-trust this feature. IP may be spoofed. Please use with nginx, CDN and other gateways.'
-                            )}
-                          </FormDescription>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
-                      name='allow_user_quota_query'
-                      render={({ field }) => (
-                        <FormItem className={sideDrawerSwitchItemClassName()}>
-                          <div className='flex flex-col gap-0.5'>
-                            <FormLabel className='text-sm'>
-                              {t('Allow querying user quota')}
-                            </FormLabel>
-                            <FormDescription className='text-xs'>
-                              {t(
-                                "When enabled, this API key can be used to check your account's remaining and used quota."
-                              )}
-                            </FormDescription>
-                          </div>
-                          <FormControl>
-                            <Switch
-                              checked={field.value}
-                              onCheckedChange={field.onChange}
-                            />
-                          </FormControl>
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                </CollapsibleContent>
-            </Collapsible>
               </div>
-            </div>
-          </form>
-        </Form>
-        <DialogFooter className="shrink-0 gap-2 border-t px-6 py-4 sm:gap-2 sm:px-6 sm:py-4">
-          <Button
-            type='button'
-            variant='outline'
-            onClick={() => onOpenChange(false)}
-            className='w-full sm:w-auto'
-          >
-            {t('Close')}
-          </Button>
-          <Button
-            type='button'
-            onClick={form.handleSubmit(onSubmit, onInvalid)}
-            disabled={!isFormInitialized || isSubmitting}
-            className='w-full sm:w-auto'
-          >
-            {isSubmitting ? t('Saving...') : t('Save changes')}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
+            )}
+          </div>
+
+          {/* Expiration time */}
+          <FormField
+            control={form.control}
+            name='expired_time'
+            render={({ field }) => (
+              <FormItem>
+                <div className='flex flex-wrap items-center justify-between gap-2'>
+                  <FormLabel>{t('Expiration Time')}</FormLabel>
+                  <div className='flex flex-wrap items-center gap-1'>
+                    {EXPIRY_PRESETS.map((preset) => (
+                      <Button
+                        key={preset.labelKey}
+                        type='button'
+                        variant='outline'
+                        size='xs'
+                        className='h-6 rounded-full px-2.5 text-xs font-normal'
+                        onClick={() => {
+                          if (
+                            preset.months === 0 &&
+                            preset.days === 0 &&
+                            preset.hours === 0
+                          ) {
+                            form.setValue('expired_time', null)
+                            return
+                          }
+                          const next = new Date()
+                          next.setMonth(next.getMonth() + preset.months)
+                          next.setDate(next.getDate() + preset.days)
+                          next.setHours(next.getHours() + preset.hours)
+                          form.setValue('expired_time', next)
+                        }}
+                      >
+                        {t(preset.labelKey)}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+                <FormControl>
+                  <DateTimePicker
+                    value={field.value ?? undefined}
+                    onChange={(date) => field.onChange(date ?? null)}
+                    placeholder={t('Never expires')}
+                    className='min-w-0 [&_input[type=time]]:w-24 sm:[&_input[type=time]]:w-32'
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          {/* Optional model restriction */}
+          <FormField
+            control={form.control}
+            name='model_limits'
+            render={({ field }) => (
+              <FormItem>
+                <div className='flex items-center justify-between gap-2'>
+                  <FormLabel>{t('Model Limits')}</FormLabel>
+                  <span className='bg-muted text-muted-foreground rounded-full px-2 py-0.5 text-[11px] font-medium'>
+                    {t('Optional')}
+                  </span>
+                </div>
+                <FormControl>
+                  <MultiSelect
+                    options={modelOptions}
+                    selected={field.value}
+                    onChange={field.onChange}
+                    placeholder={t('Select models (empty for allow all)')}
+                  />
+                </FormControl>
+                <FormDescription className='text-xs'>
+                  {t('Limit which models can be used with this key')}
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          {!isUpdate && (
+            <FormField
+              control={form.control}
+              name='tokenCount'
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('Quantity')}</FormLabel>
+                  <FormControl>
+                    <Input
+                      {...field}
+                      type='number'
+                      min='1'
+                      placeholder={t('Number of keys to create')}
+                      onChange={(e) =>
+                        field.onChange(
+                          Number.parseInt(e.target.value, 10) || 1
+                        )
+                      }
+                    />
+                  </FormControl>
+                  <FormDescription className='text-xs'>
+                    {t(
+                      'Create multiple API keys at once (random suffix will be added to names)'
+                    )}
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          )}
+        </form>
+      </Form>
     </Dialog>
   )
 }

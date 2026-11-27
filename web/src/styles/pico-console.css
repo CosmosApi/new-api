@@ -16,108 +16,123 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-/* PicoAPI console: warm petals, precise instruments, a quiet signal. */
+
+/* PicoAPI Next-Gen Console Shell (Linear / Vercel / Anthropic Console inspired):
+ * Recessed calm outer chrome + floating rounded inner workspace sheet,
+ * illuminated tactile sidebar pills, spotlight Bento cards, and crisp tables. */
+
 .pico-console {
-  --app-header-height: 3.5rem;
-  --pico-console-signal: var(--pico-cyan, #5baeb5);
-  /* 整体背景采用与首页一致的浅色/深色背景 */
-  background: var(--background);
+  --app-header-height: 3.35rem;
+  --pico-console-signal: var(--pico-cyan, #2b8f9a);
+  background: var(--sidebar);
 }
 
 .dark .pico-console {
-  --pico-console-signal: #67d3cf;
+  --pico-console-signal: #7ed0d4;
 }
 
 .pico-console-header {
-  border-bottom: 1px solid color-mix(in oklch, var(--border) 50%, transparent);
-  background: color-mix(in oklch, var(--sidebar) 92%, transparent);
-  backdrop-filter: blur(20px);
-  height: 3.5rem;
-  --app-header-height: 3.5rem;
+  border-bottom: 1px solid color-mix(in oklch, var(--border) 48%, transparent);
+  background: color-mix(in oklch, var(--sidebar) 90%, transparent);
+  backdrop-filter: blur(20px) saturate(1.2);
+  height: var(--app-header-height);
 }
 
 .pico-header-divider {
   width: 1px;
-  height: 18px;
-  margin-inline: 10px;
-  background: color-mix(in oklch, var(--border) 70%, transparent);
-  transform: rotate(16deg);
+  height: 16px;
+  margin-inline: 6px;
+  background: color-mix(in oklch, var(--border) 80%, transparent);
+  transform: rotate(18deg);
 }
 
+/* Floating workspace canvas: clean ambient aurora wash, zero dense dots */
 .pico-console .pico-console-surface {
-  /* 主内容区域：微妙渐变 + 点阵背景（与首页一致） */
   background:
     radial-gradient(
-      ellipse at 85% 5%,
-      color-mix(in oklch, var(--pico-console-signal) 3%, transparent),
-      transparent 50%
+      ellipse 52% 34% at 92% 0%,
+      color-mix(in oklch, var(--pico-console-signal) 6%, transparent),
+      transparent 66%
     ),
     radial-gradient(
-      ellipse at 15% 95%,
-      color-mix(in oklch, var(--primary) 4%, transparent),
-      transparent 60%
+      ellipse 46% 32% at 6% 100%,
+      color-mix(in oklch, var(--primary) 5.5%, transparent),
+      transparent 68%
     ),
     var(--background);
 }
 
-.pico-console [data-slot='sidebar-inner'] {
-  /* 侧边栏：柔和渐变 + 与首页一致的色调 */
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in oklch, var(--card) 45%, transparent),
-      transparent 60%
-    ),
-    radial-gradient(
-      ellipse at 0% 100%,
-      color-mix(in oklch, var(--primary) 5%, transparent),
-      transparent 65%
-    ),
-    var(--sidebar);
+@media (min-width: 768px) {
+  .pico-console .pico-console-surface {
+    border: 1px solid color-mix(in oklch, var(--border) 82%, transparent);
+    box-shadow:
+      0 1px 0 0 color-mix(in oklch, var(--foreground) 4%, transparent) inset,
+      0 12px 36px -22px color-mix(in oklch, var(--foreground) 18%, transparent);
+  }
+
+  .dark .pico-console .pico-console-surface {
+    box-shadow:
+      0 1px 0 0 rgb(255 255 255 / 5%) inset,
+      0 16px 44px -20px rgb(0 0 0 / 55%);
+  }
 }
 
-:where(.pico-console, .pico-sidebar-content) [data-slot='sidebar-group-label'] {
-  margin-top: 8px;
+/* Recessed calm sidebar */
+.pico-console [data-slot='sidebar-inner'] {
+  background: var(--sidebar);
+  border-right: none;
+}
+
+:where(.pico-console, .pico-sidebar-content)
+  [data-slot='sidebar-group-label'] {
+  margin-top: 10px;
   margin-bottom: 4px;
-  letter-spacing: 0.05em;
+  padding-inline: 10px;
+  letter-spacing: 0.1em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 10px;
   font-weight: 600;
-  opacity: 0.55;
+  text-transform: uppercase;
+  opacity: 0.56;
 }
 
 :where(.pico-console, .pico-sidebar-content) [data-slot='sidebar-menu'] {
-  gap: 2px;
+  gap: 3px;
 }
 
-:where(.pico-console, .pico-sidebar-content) [data-slot='sidebar-menu-button'] {
-  border-radius: 6px;
+:where(.pico-console, .pico-sidebar-content)
+  [data-slot='sidebar-menu-button'] {
+  border-radius: 10px;
   height: 36px;
-  padding-inline: 12px;
-  font-size: 14px;
+  padding-inline: 11px;
+  font-size: 13.5px;
+  font-weight: 450;
   position: relative;
+  color: color-mix(in oklch, var(--sidebar-foreground) 78%, transparent);
   transition:
-    background-color 160ms ease,
-    color 160ms ease;
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 180ms ease,
+    box-shadow 180ms ease;
 }
 
+/* Illuminated tactile active pill (Vercel / Linear signature) */
 :where(.pico-console, .pico-sidebar-content)
   [data-slot='sidebar-menu-button'][data-active] {
-  background: color-mix(in oklch, var(--primary) 9%, var(--sidebar));
+  background: var(--card);
   color: var(--foreground);
-  font-weight: 500;
+  font-weight: 600;
+  box-shadow:
+    0 1px 2px rgb(13 22 39 / 6%),
+    0 0 0 1px color-mix(in oklch, var(--border) 88%, transparent) inset;
 }
 
-:where(.pico-console, .pico-sidebar-content)
-  [data-slot='sidebar-menu-button'][data-active]::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 3px;
-  height: 18px;
-  background: var(--primary);
-  border-radius: 0 2px 2px 0;
+.dark
+  :where(.pico-console, .pico-sidebar-content)
+  [data-slot='sidebar-menu-button'][data-active] {
+  background: color-mix(in oklch, var(--card) 92%, var(--primary) 8%);
+  box-shadow:
+    0 2px 8px -4px rgb(0 0 0 / 50%),
+    0 0 0 1px color-mix(in oklch, var(--primary) 26%, var(--border)) inset;
 }
 
 :where(.pico-console, .pico-sidebar-content)
@@ -127,22 +142,30 @@ For commercial licensing, please contact support@quantumnous.com
 }
 
 .pico-sidebar-footer {
-  border-top: 1px solid color-mix(in oklch, var(--border) 50%, transparent);
-  padding-block: 14px;
-  margin-top: 8px;
+  border-top: 1px solid color-mix(in oklch, var(--border) 48%, transparent);
+  padding-block: 12px;
+  margin-top: 6px;
 }
 
 .pico-model-link {
-  background: color-mix(in oklch, var(--primary) 5%, var(--card));
-  border: 1px solid color-mix(in oklch, var(--primary) 12%, transparent);
-  border-radius: 8px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in oklch, var(--primary) 8%, var(--card)),
+    color-mix(in oklch, var(--pico-console-signal) 6%, var(--card))
+  );
+  border: 1px solid color-mix(in oklch, var(--primary) 20%, var(--border));
+  border-radius: 12px;
   padding: 10px 12px;
-  transition: all 180ms ease;
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease,
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .pico-model-link:hover {
-  background: color-mix(in oklch, var(--primary) 8%, var(--card));
-  border-color: color-mix(in oklch, var(--primary) 18%, transparent);
+  border-color: color-mix(in oklch, var(--primary) 42%, var(--border));
+  box-shadow: 0 8px 20px -14px
+    color-mix(in oklch, var(--primary) 55%, transparent);
   transform: translateY(-1px);
 }
 
@@ -160,188 +183,239 @@ For commercial licensing, please contact support@quantumnous.com
   padding-inline: 6px;
 }
 
-.pico-workspace-welcome {
+/* Bento Spotlight Overview & Console Cards */
+.pico-bento-card {
   position: relative;
-  display: flex;
-  min-height: 148px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  overflow: hidden;
-  border: 1px solid color-mix(in oklch, var(--primary) 19%, var(--border));
-  border-radius: 20px;
-  padding: 24px;
-  background:
-    radial-gradient(
-      ellipse at 90% 20%,
-      color-mix(in oklch, var(--pico-console-signal) 10%, transparent),
-      transparent 45%
-    ),
-    radial-gradient(
-      ellipse at 0% 100%,
-      color-mix(in oklch, var(--primary) 8%, transparent),
-      transparent 65%
-    ),
-    var(--card);
+  isolation: isolate;
+  background: linear-gradient(
+    165deg,
+    color-mix(in oklch, var(--card) 98%, var(--pico-console-signal) 2%),
+    var(--card) 60%
+  );
+  border: 1px solid color-mix(in oklch, var(--border) 78%, transparent);
+  box-shadow:
+    0 1px 2px color-mix(in oklch, var(--foreground) 4%, transparent),
+    0 10px 28px -22px color-mix(in oklch, var(--foreground) 16%, transparent);
+  transition:
+    border-color 220ms ease,
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.pico-workspace-welcome::after {
+.pico-bento-card::after {
+  content: '';
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(
-    color-mix(in oklch, var(--pico-console-signal) 20%, transparent) 0.7px,
-    transparent 0.7px
+  border-radius: inherit;
+  background: radial-gradient(
+    360px circle at var(--spot-x, 50%) var(--spot-y, 0%),
+    color-mix(in oklch, var(--primary) 7%, transparent),
+    transparent 66%
   );
-  background-size: 16px 16px;
-  mask-image: linear-gradient(90deg, transparent 50%, #000);
+  opacity: 0;
+  transition: opacity 280ms ease;
   pointer-events: none;
-  content: '';
+  z-index: 0;
 }
 
-.pico-workspace-orbit {
+.pico-bento-card > * {
   position: relative;
-  display: flex;
-  width: 200px;
-  height: 100px;
-  flex: 0 0 200px;
-  align-items: center;
-  justify-content: center;
-}
-
-.pico-orbit-track {
-  position: absolute;
-  border: 1px solid
-    color-mix(in oklch, var(--pico-console-signal) 24%, transparent);
-  border-radius: 50%;
-  transform: rotate(-24deg);
-}
-
-.pico-orbit-track-outer {
-  width: 200px;
-  height: 104px;
-  border-style: dashed;
-  border-color: color-mix(in oklch, var(--primary) 25%, transparent);
-}
-
-.pico-orbit-track-inner {
-  width: 150px;
-  height: 78px;
-  transform: rotate(24deg);
-}
-
-.pico-orbit-dot {
-  position: absolute;
   z-index: 1;
-  top: 4px;
-  left: 36px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--pico-console-signal);
-  box-shadow: 0 0 0 5px
-    color-mix(in oklch, var(--pico-console-signal) 10%, transparent);
 }
 
+.pico-bento-card:hover {
+  border-color: color-mix(in oklch, var(--primary) 26%, var(--border));
+}
+
+.pico-bento-card:hover::after {
+  opacity: 1;
+}
+
+/* Quick-launch Bento Tile inside Console Overview */
+.pico-quick-tile {
+  position: relative;
+  border: 1px solid color-mix(in oklch, var(--border) 75%, transparent);
+  background: color-mix(in oklch, var(--card) 92%, transparent);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px color-mix(in oklch, var(--foreground) 3%, transparent);
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease,
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease;
+}
+
+.pico-quick-tile:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in oklch, var(--primary) 42%, var(--border));
+  background: var(--card);
+  box-shadow:
+    0 10px 26px -18px color-mix(in oklch, var(--primary) 45%, transparent),
+    0 1px 2px color-mix(in oklch, var(--foreground) 4%, transparent);
+}
+
+/* Shared console panels & cards */
 .pico-console-panel {
-  /* 卡片样式：使用 brand-card 风格，柔和边框 + 微妙阴影 */
-  border-color: color-mix(in oklch, var(--border) 70%, transparent);
-  background: color-mix(in oklab, var(--brand-surface) 88%, transparent);
+  border-color: color-mix(in oklch, var(--border) 75%, transparent);
+  background: color-mix(in oklch, var(--card) 92%, transparent);
   box-shadow:
     0 1px 2px color-mix(in oklch, var(--foreground) 3%, transparent),
-    0 4px 12px -8px color-mix(in oklch, var(--primary) 12%, transparent);
-}
-
-.pico-panel-heading {
-  background: color-mix(in oklch, var(--muted) 24%, transparent);
-}
-
-.pico-summary-metric {
-  border-color: color-mix(in oklch, var(--border) 65%, transparent);
-  background: color-mix(in oklch, var(--background) 55%, var(--card));
-}
-
-.pico-summary-metric:focus-within {
-  box-shadow: 0 0 0 2px color-mix(in oklch, var(--primary) 25%, transparent);
-}
-
-.pico-balance-panel {
-  background:
-    radial-gradient(
-      ellipse at 100% 0%,
-      color-mix(in oklch, var(--primary) 13%, transparent),
-      transparent 75%
-    ),
-    color-mix(in oklch, var(--primary) 5%, var(--card));
+    0 8px 24px -18px color-mix(in oklch, var(--foreground) 14%, transparent);
 }
 
 .pico-console .pico-stat-card {
   font-variant-numeric: tabular-nums;
 }
 
-@media (min-width: 768px) {
-  .pico-console .pico-console-surface {
-    border: 1px solid color-mix(in oklch, var(--border) 80%, transparent);
-    box-shadow: 0 4px 24px -16px
-      color-mix(in oklch, var(--foreground) 13%, transparent);
-  }
+.pico-console [data-slot='card'] {
+  border-radius: 1rem;
+  background-color: color-mix(in oklch, var(--card) 94%, transparent);
+  box-shadow:
+    0 1px 2px color-mix(in oklch, var(--foreground) 3.5%, transparent),
+    0 8px 24px -18px color-mix(in oklch, var(--foreground) 14%, transparent);
 }
 
-@media (max-width: 639px) {
-  .pico-workspace-welcome {
-    min-height: 132px;
-    padding: 20px;
-  }
+/* Clean modern data tables inside Console */
+.pico-console [data-slot='table-container'] {
+  border-radius: 1rem;
+}
 
-  .pico-workspace-welcome > div:first-child {
-    max-width: calc(100% - 48px);
-  }
+.pico-console [data-slot='table'] thead th {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
 
-  .pico-workspace-orbit {
-    position: absolute;
-    right: -68px;
-    width: 156px;
-    flex-basis: 156px;
-    opacity: 0.4;
-  }
-
-  .pico-workspace-orbit > svg {
-    transform: translateX(-20px) rotate(-12deg);
-  }
+.pico-workspace-welcome {
+  position: relative;
+  display: flex;
+  min-height: 144px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklch, var(--primary) 20%, var(--border));
+  border-radius: 20px;
+  padding: 24px;
+  background:
+    radial-gradient(
+      ellipse at 92% 16%,
+      color-mix(in oklch, var(--pico-console-signal) 11%, transparent),
+      transparent 48%
+    ),
+    radial-gradient(
+      ellipse at 0% 100%,
+      color-mix(in oklch, var(--primary) 9%, transparent),
+      transparent 65%
+    ),
+    var(--card);
 }
 
 @media (hover: hover) and (pointer: fine) {
   :where(.pico-console, .pico-sidebar-content)
     [data-slot='sidebar-menu-button']:not([data-active]):hover {
-    background: color-mix(in oklch, var(--primary) 7%, var(--sidebar));
-  }
-
-  .pico-summary-metric:hover {
-    border-color: color-mix(
-      in oklch,
-      var(--pico-console-signal) 35%,
-      var(--border)
-    );
+    background: color-mix(in oklch, var(--foreground) 5%, transparent);
+    color: var(--foreground);
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .pico-summary-metric {
-    transition:
-      border-color 180ms ease,
-      box-shadow 180ms ease;
-  }
+/* Editorial Lightbox Gallery Frame & Stage (shadcn.io/demos/lightbox inspired) */
+.pico-lightbox-frame {
+  position: relative;
+  isolation: isolate;
+  background: color-mix(in oklch, var(--card) 94%, transparent);
+  transition: background-color 220ms ease;
+}
 
-  .pico-workspace-orbit > svg {
-    animation: pico-console-float 7s ease-in-out infinite;
-  }
+.pico-lightbox-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    420px circle at var(--spot-x, 50%) var(--spot-y, 20%),
+    color-mix(in oklch, var(--primary) 9%, transparent),
+    transparent 62%
+  );
+  opacity: 0;
+  transition: opacity 280ms ease;
+  pointer-events: none;
+  z-index: 0;
+}
 
-  @keyframes pico-console-float {
-    0%,
-    100% {
-      translate: 0 0;
-    }
-    50% {
-      translate: 0 -5px;
-    }
+.pico-lightbox-frame > * {
+  position: relative;
+  z-index: 1;
+}
+
+.pico-lightbox-frame:hover {
+  background: var(--card);
+}
+
+.pico-lightbox-frame:hover::before {
+  opacity: 1;
+}
+
+.pico-lightbox-shell {
+  background: color-mix(in oklch, var(--background) 94%, var(--card));
+}
+
+.pico-lightbox-stage {
+  background:
+    radial-gradient(
+      ellipse 60% 45% at 88% 8%,
+      color-mix(in oklch, var(--pico-cyan, #2b8f9a) 9%, transparent),
+      transparent 65%
+    ),
+    radial-gradient(
+      ellipse 52% 42% at 10% 94%,
+      color-mix(in oklch, var(--primary) 8%, transparent),
+      transparent 68%
+    ),
+    var(--background);
+}
+
+/* Pointer-tracking spotlight sheen for tactile interactive cards */
+.pico-spotlight-interactive {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.pico-spotlight-interactive::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    260px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    color-mix(in oklch, var(--primary) 11%, transparent),
+    transparent 68%
+  );
+  opacity: 0;
+  transition: opacity 240ms ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.pico-spotlight-interactive > * {
+  position: relative;
+  z-index: 1;
+}
+
+.pico-spotlight-interactive:hover::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pico-bento-card,
+  .pico-bento-card::after,
+  .pico-quick-tile,
+  .pico-model-link,
+  .pico-lightbox-frame,
+  .pico-lightbox-frame::before,
+  .pico-spotlight-interactive::after {
+    transition: none !important;
   }
 }

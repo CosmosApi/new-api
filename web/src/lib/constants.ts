@@ -24,6 +24,27 @@ For commercial licensing, please contact support@quantumnous.com
 export const DEFAULT_SYSTEM_NAME = 'PicoAPI'
 export const DEFAULT_LOGO = '/pico-mark.svg'
 
+const UPSTREAM_DEFAULT_NAMES = new Set([
+  'new api',
+  'new-api',
+  'newapi',
+  'one api',
+  'one-api',
+  'oneapi',
+])
+
+/**
+ * Normalize backend `system_name` so upstream defaults ("New API", "One API")
+ * and blank strings always resolve to PicoAPI across the entire app.
+ */
+export function normalizeSystemName(name: unknown): string {
+  const trimmed = typeof name === 'string' ? name.trim() : ''
+  if (!trimmed || UPSTREAM_DEFAULT_NAMES.has(trimmed.toLowerCase())) {
+    return DEFAULT_SYSTEM_NAME
+  }
+  return trimmed
+}
+
 // LocalStorage Keys
 export const STORAGE_KEYS = {
   SYSTEM_NAME: 'system_name',

@@ -28,6 +28,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import useDialogState from '@/hooks/use-dialog'
 import { useIsSidebarModuleVisible } from '@/hooks/use-sidebar-config'
 import { useUserDisplay } from '@/hooks/use-user-display'
+import { ROLE } from '@/lib/roles'
 import type { AuthUser } from '@/stores/auth-store'
 
 import { MOBILE_DRAWER_ANIMATION, MOBILE_DRAWER_CONFIG } from '../constants'
@@ -82,7 +83,9 @@ function MobileUserProfile({ user, onNavigate }: MobileUserProfileProps) {
   const { t } = useTranslation()
   const [signOutOpen, setSignOutOpen] = useDialogState()
   const { displayName, initials, roleLabel } = useUserDisplay(user)
-  const isSecurityVisible = useIsSidebarModuleVisible('/security')
+  const isAdmin = (user?.role ?? 0) >= ROLE.ADMIN
+  const isSecurityModuleVisible = useIsSidebarModuleVisible('/security')
+  const isSecurityVisible = isAdmin && isSecurityModuleVisible
 
   if (!user) return null
 

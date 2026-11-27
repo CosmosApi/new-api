@@ -20,6 +20,7 @@ import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { PublicLayout } from '@/components/layout'
+import { Footer } from '@/components/layout/components/footer'
 import { PageTransition } from '@/components/page-transition'
 import { Skeleton } from '@/components/ui/skeleton'
 
@@ -32,14 +33,14 @@ import {
 import { useRankings } from './hooks/use-rankings'
 import type { RankingPeriod } from './types'
 
-const VALID_PERIODS: RankingPeriod[] = ['today', 'week', 'month', 'year']
+const VALID_PERIODS = new Set<RankingPeriod>(['today', 'week', 'month', 'year'])
 
 export function Rankings() {
   const { t } = useTranslation()
   const search = useSearch({ from: '/rankings/' })
   const navigate = useNavigate()
 
-  const period: RankingPeriod = VALID_PERIODS.includes(
+  const period: RankingPeriod = VALID_PERIODS.has(
     search.period as RankingPeriod
   )
     ? (search.period as RankingPeriod)
@@ -57,56 +58,41 @@ export function Rankings() {
 
   return (
     <PublicLayout showMainContainer={false}>
-      <div className='relative'>
-        <div
-          aria-hidden
-          className='pointer-events-none absolute inset-x-0 top-0 h-[600px]'
-          style={{
-            background: [
-              'radial-gradient(ellipse 58% 48% at 18% 12%, rgb(91 174 181 / 0.12) 0%, transparent 70%)',
-              'radial-gradient(ellipse 48% 40% at 82% 10%, rgb(248 118 43 / 0.09) 0%, transparent 70%)',
-            ].join(', '),
-            maskImage:
-              'linear-gradient(to bottom, black 40%, transparent 100%)',
-            WebkitMaskImage:
-              'linear-gradient(to bottom, black 40%, transparent 100%)',
-          }}
-        />
-        <PageTransition className='relative mx-auto w-full max-w-[1280px] space-y-8 px-3 pt-16 pb-10 sm:px-6 sm:pt-20 sm:pb-12 xl:px-8'>
-          <RankingsHero period={period} onPeriodChange={handlePeriodChange} />
+      <PageTransition className='relative mx-auto w-full max-w-[1320px] space-y-8 px-4 pt-20 pb-14 sm:px-6 sm:pt-24 xl:px-8'>
+        <RankingsHero period={period} onPeriodChange={handlePeriodChange} />
 
-          {rankingsQuery.isLoading && <RankingsLoading />}
-          {!rankingsQuery.isLoading && !snapshot && (
-            <RankingsError
-              message={
-                rankingsQuery.error instanceof Error
-                  ? rankingsQuery.error.message
-                  : t('Unable to load rankings data')
-              }
+        {rankingsQuery.isLoading && <RankingsLoading />}
+        {!rankingsQuery.isLoading && !snapshot && (
+          <RankingsError
+            message={
+              rankingsQuery.error instanceof Error
+                ? rankingsQuery.error.message
+                : t('Unable to load rankings data')
+            }
+          />
+        )}
+        {!rankingsQuery.isLoading && snapshot && (
+          <>
+            <ModelsSection
+              history={snapshot.models_history}
+              rows={snapshot.models}
+              period={period}
             />
-          )}
-          {!rankingsQuery.isLoading && snapshot && (
-            <>
-              <ModelsSection
-                history={snapshot.models_history}
-                rows={snapshot.models}
-                period={period}
-              />
 
-              <MarketShareSection
-                history={snapshot.vendor_share_history}
-                rows={snapshot.vendors}
-                period={period}
-              />
+            <MarketShareSection
+              history={snapshot.vendor_share_history}
+              rows={snapshot.vendors}
+              period={period}
+            />
 
-              <PulseSection
-                movers={snapshot.top_movers}
-                droppers={snapshot.top_droppers}
-              />
-            </>
-          )}
-        </PageTransition>
-      </div>
+            <PulseSection
+              movers={snapshot.top_movers}
+              droppers={snapshot.top_droppers}
+            />
+          </>
+        )}
+      </PageTransition>
+      <Footer />
     </PublicLayout>
   )
 }

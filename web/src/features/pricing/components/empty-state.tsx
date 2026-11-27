@@ -32,14 +32,16 @@ export function EmptyState(props: EmptyStateProps) {
   const hasSearch = Boolean(props.searchQuery?.trim())
 
   return (
-    <div className='flex min-h-[320px] flex-col items-center justify-center rounded-lg border border-dashed px-6 py-12 text-center'>
-      <Search className='text-muted-foreground/40 mb-3 size-10' />
+    <div className='pico-surface-panel flex min-h-[340px] flex-col items-center justify-center rounded-2xl border-dashed px-6 py-14 text-center'>
+      <div className='border-border/70 bg-background/70 mb-4 flex size-14 items-center justify-center rounded-2xl border shadow-xs'>
+        <Search className='text-muted-foreground/60 size-6' />
+      </div>
 
-      <h3 className='text-foreground mb-1 text-base font-semibold'>
+      <h3 className='text-foreground mb-1.5 font-serif text-xl font-medium tracking-tight'>
         {t('No models found')}
       </h3>
 
-      <p className='text-muted-foreground mb-5 max-w-xs text-sm'>
+      <p className='text-muted-foreground mb-6 max-w-sm text-sm leading-relaxed'>
         {hasSearch
           ? t(
               'No results for "{{query}}". Try adjusting your search or filters.',
@@ -49,7 +51,12 @@ export function EmptyState(props: EmptyStateProps) {
       </p>
 
       {(props.hasActiveFilters || hasSearch) && (
-        <Button variant='outline' size='sm' onClick={props.onClearFilters}>
+        <Button
+          variant='outline'
+          size='sm'
+          className='rounded-xl px-4'
+          onClick={props.onClearFilters}
+        >
           {t('Clear all filters')}
         </Button>
       )}
