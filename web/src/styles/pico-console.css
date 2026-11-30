@@ -22,7 +22,7 @@ For commercial licensing, please contact support@quantumnous.com
  * illuminated tactile sidebar pills, spotlight Bento cards, and crisp tables. */
 
 .pico-console {
-  --app-header-height: 3.35rem;
+  --app-header-height: 4rem;
   --pico-console-signal: var(--pico-cyan, #2b8f9a);
   background: var(--sidebar);
 }
@@ -32,9 +32,9 @@ For commercial licensing, please contact support@quantumnous.com
 }
 
 .pico-console-header {
-  border-bottom: 1px solid color-mix(in oklch, var(--border) 48%, transparent);
-  background: color-mix(in oklch, var(--sidebar) 90%, transparent);
-  backdrop-filter: blur(20px) saturate(1.2);
+  border-bottom: 1px solid color-mix(in oklch, var(--border) 62%, transparent);
+  background: var(--pico-nav-bg);
+  backdrop-filter: blur(18px) saturate(1.25);
   height: var(--app-header-height);
 }
 

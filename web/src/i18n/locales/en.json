@@ -7713,6 +7713,8 @@
     "Previous item": "Previous item",
     "Next item": "Next item",
     "Keyboard navigation": "Keyboard navigation",
-    "Open lightbox": "Open lightbox"
+    "Open lightbox": "Open lightbox",
+    "Collapse sidebar": "Collapse sidebar",
+    "Expand sidebar": "Expand sidebar"
   }
 }

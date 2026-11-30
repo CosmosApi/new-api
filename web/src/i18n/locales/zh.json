@@ -7713,6 +7713,8 @@
     "Previous item": "上一项",
     "Next item": "下一项",
     "Keyboard navigation": "键盘导航",
-    "Open lightbox": "打开灯箱预览"
+    "Open lightbox": "打开灯箱预览",
+    "Collapse sidebar": "收起侧边栏",
+    "Expand sidebar": "展开侧边栏"
   }
 }

@@ -7713,6 +7713,8 @@
     "Previous item": "Предыдущий элемент",
     "Next item": "Следующий элемент",
     "Keyboard navigation": "Навигация с клавиатуры",
-    "Open lightbox": "Открыть просмотр"
+    "Open lightbox": "Открыть просмотр",
+    "Collapse sidebar": "Свернуть боковую панель",
+    "Expand sidebar": "Развернуть боковую панель"
   }
 }

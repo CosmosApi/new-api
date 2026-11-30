@@ -426,6 +426,19 @@ For commercial licensing, please contact support@quantumnous.com
   outline-offset: 2px;
 }
 
+.pico-model-strip::before {
+  inset: 14px auto 14px 0;
+  width: 2.5px;
+  height: auto;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    var(--primary),
+    var(--pico-cyan),
+    transparent
+  );
+}
+
 .pico-model-price-well {
   border: 1px solid color-mix(in oklch, var(--border) 62%, transparent);
   background: color-mix(in oklch, var(--background) 78%, var(--card));

@@ -48,6 +48,44 @@ export function normalizeHref(href: string): string {
     : withoutQuery
 }
 
+const CONSOLE_ROUTE_PREFIXES = [
+  '/dashboard',
+  '/keys',
+  '/usage-logs',
+  '/wallet',
+  '/profile',
+  '/security',
+  '/channels',
+  '/models',
+  '/users',
+  '/redemption-codes',
+  '/subscriptions',
+  '/system-info',
+  '/task-plugins',
+  '/system-settings',
+] as const
+
+/**
+ * Determine whether a top navigation link should render as active for a given pathname.
+ * Maps all authenticated console sections back to the Console (`/dashboard`) entry.
+ */
+export function isTopNavLinkActive(pathname: string, href: string): boolean {
+  const current = normalizeHref(pathname)
+  const target = normalizeHref(href)
+
+  if (target === '/') {
+    return current === '/'
+  }
+
+  if (target === '/dashboard') {
+    return CONSOLE_ROUTE_PREFIXES.some(
+      (prefix) => current === prefix || current.startsWith(`${prefix}/`)
+    )
+  }
+
+  return current === target || current.startsWith(`${target}/`)
+}
+
 /**
  * Check if a navigation item is active
  * @param href - Current URL
@@ -87,8 +125,9 @@ export function checkIsActive(
         }
         return false
       })
-    )
+    ) {
       return true
+    }
   }
 
   // For regular link items, check the item's URL

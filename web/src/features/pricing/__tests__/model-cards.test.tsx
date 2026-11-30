@@ -661,7 +661,7 @@ describe('model cards', () => {
     expect(screen.getByRole('heading', { name: 'model-1' })).toBeVisible()
   })
 
-  it('switches the card grid to three columns at the xl breakpoint instead of 2xl', () => {
+  it('renders model cards as a full-width single-column horizontal strip list', () => {
     queryClient.setQueryData(['perf-metrics-summary', 24, ['example-model']], {
       success: true,
       data: { models: [] },
@@ -671,12 +671,11 @@ describe('model cards', () => {
         <ModelCardGrid models={[pricingModel()]} onModelClick={vi.fn()} />
       </QueryClientProvider>
     )
-    const grid = screen
+    const card = screen
       .getByRole('heading', { name: 'example-model' })
-      .closest('.grid')
-    expect(grid).toHaveClass('xl:grid-cols-3')
-    expect(grid).not.toHaveClass('2xl:grid-cols-3')
-    expect(grid).not.toHaveClass('min-[1440px]:grid-cols-3')
+      .closest('.pico-model-strip')
+    expect(card?.parentElement).toHaveClass('grid-cols-1')
+    expect(card?.parentElement).not.toHaveClass('xl:grid-cols-3')
   })
 
   it('shows only sparse valid samples in chronological order without placeholder bars', () => {

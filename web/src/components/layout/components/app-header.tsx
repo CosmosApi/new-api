@@ -16,6 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { Link, useRouterState } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { ConfigDrawer } from '@/components/config-drawer'
@@ -24,76 +25,29 @@ import { NotificationPopover } from '@/components/notification-popover'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
+import { Skeleton } from '@/components/ui/skeleton'
 import { SystemUpdateAction } from '@/features/system-update/system-update-action'
 import { useNotifications } from '@/hooks/use-notifications'
+import { useSystemConfig } from '@/hooks/use-system-config'
 import { useTopNavLinks } from '@/hooks/use-top-nav-links'
+import { normalizeSystemName } from '@/lib/constants'
+import { cn } from '@/lib/utils'
 
 import { defaultTopNavLinks } from '../config/top-nav.config'
+import { isTopNavLinkActive } from '../lib/url-utils'
 import type { TopNavLink } from '../types'
 import { Header } from './header'
-import { SystemBrand } from './system-brand'
+import { HeaderLogo } from './header-logo'
 import { TopNav } from './top-nav'
 
-/**
- * General application Header component
- * Integrates navigation bar, search, configuration and profile functions
- *
- * @example
- * // Basic usage
- * <AppHeader />
- *
- * @example
- * // Custom navigation links
- * <AppHeader navLinks={customLinks} />
- *
- * @example
- * // Hide navigation bar and search box
- * <AppHeader showTopNav={false} showSearch={false} />
- *
- * @example
- * // Fully customize left and right content
- * <AppHeader
- *   leftContent={<CustomLeft />}
- *   rightContent={<CustomRight />}
- * />
- */
 type AppHeaderProps = {
-  /**
-   * Custom navigation links, uses default global navigation or dynamically generated from backend if not provided
-   */
   navLinks?: TopNavLink[]
-  /**
-   * Whether to show top navigation bar
-   * @default true
-   */
   showTopNav?: boolean
-  /**
-   * Left content, overrides TopNav if provided
-   */
   leftContent?: React.ReactNode
-  /**
-   * Whether to show search box
-   * @default true
-   */
   showSearch?: boolean
-  /**
-   * Custom right content, overrides default right content if provided
-   */
   rightContent?: React.ReactNode
-  /**
-   * Whether to show notification button
-   * @default true
-   */
   showNotifications?: boolean
-  /**
-   * Whether to show config drawer
-   * @default false
-   */
   showConfigDrawer?: boolean
-  /**
-   * Whether to show profile dropdown
-   * @default true
-   */
   showProfileDropdown?: boolean
 }
 
@@ -108,28 +62,39 @@ export function AppHeader({
   showProfileDropdown = true,
 }: AppHeaderProps) {
   const { t } = useTranslation()
-  // Prioritize dynamically generated links from backend
   const dynamicLinks = useTopNavLinks()
   const links = dynamicLinks.length > 0 ? dynamicLinks : navLinks
-
-  // Notifications hook
   const notifications = useNotifications()
+  const { systemName, logo, loading, logoLoaded } = useSystemConfig()
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  })
+  const displaySiteName = normalizeSystemName(systemName)
 
   return (
     <Header className='pico-console-header'>
-      <div className='@container/system-brand flex min-w-0 flex-1 items-center gap-1.5'>
-        <SystemBrand variant='inline' />
-        <span
-          aria-hidden='true'
-          className='pico-header-divider hidden sm:block'
-        />
-        <span className='border-border/70 bg-card/75 text-muted-foreground hidden shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] tracking-[0.1em] uppercase sm:inline-flex'>
+      {/* Brand mark & wordmark — identical geometry to PublicHeader */}
+      <div className='@container/system-brand flex min-w-0 flex-1 items-center gap-1 lg:min-w-36'>
+        <Link to='/' className='group flex min-w-0 items-center gap-2.5'>
+          <div className='flex size-7 shrink-0 items-center justify-center transition-all duration-300 group-hover:scale-105'>
+            {loading ? (
+              <Skeleton className='size-full rounded-lg' />
+            ) : (
+              <HeaderLogo
+                src={logo}
+                loading={loading}
+                logoLoaded={logoLoaded}
+                className='size-full rounded-lg object-contain'
+              />
+            )}
+          </div>
           <span
-            aria-hidden='true'
-            className='size-1.5 rounded-full bg-emerald-500 shadow-[0_0_0_2px_rgb(16_185_129_/_0.2)]'
-          />
-          {t('Console')}
-        </span>
+            className='max-w-48 truncate font-serif text-[15px] font-medium tracking-tight'
+            title={displaySiteName}
+          >
+            {loading ? <Skeleton className='h-4 w-16' /> : displaySiteName}
+          </span>
+        </Link>
         <SystemUpdateAction presentation='version' />
       </div>
 
@@ -138,15 +103,75 @@ export function AppHeader({
       ) : null}
 
       {rightContent ?? (
-        <div className='flex shrink-0 items-center gap-1 sm:gap-2'>
+        <div className='flex shrink-0 items-center gap-0.5 sm:gap-1'>
+          {/* Desktop unified navigation bar matching PublicHeader */}
           {showTopNav && (
-            <div className='me-1 hidden lg:block'>
-              <TopNav links={links} />
-            </div>
+            <>
+              <nav
+                aria-label={t('Navigation')}
+                className='hidden min-w-0 items-center gap-0.5 lg:flex'
+              >
+                {links.map((link) => {
+                  const isActive = isTopNavLinkActive(pathname, link.href)
+                  if (link.external) {
+                    return (
+                      <a
+                        key={`${link.title}:${link.href}`}
+                        href={link.href}
+                        title={t(link.title)}
+                        target='_blank'
+                        rel='noopener noreferrer'
+                        aria-disabled={link.disabled}
+                        tabIndex={link.disabled ? -1 : undefined}
+                        className={cn(
+                          'text-foreground/75 hover:text-foreground whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors duration-200',
+                          link.disabled && 'pointer-events-none opacity-50'
+                        )}
+                      >
+                        {t(link.title)}
+                      </a>
+                    )
+                  }
+                  return (
+                    <Link
+                      key={`${link.title}:${link.href}`}
+                      to={link.href}
+                      title={t(link.title)}
+                      disabled={link.disabled}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={cn(
+                        'relative whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-all duration-200',
+                        isActive
+                          ? 'bg-primary/12 text-foreground shadow-[inset_0_0_0_1px_color-mix(in_oklch,var(--primary)_22%,transparent)]'
+                          : 'text-foreground/72 hover:bg-muted/70 hover:text-foreground',
+                        link.disabled && 'pointer-events-none opacity-50'
+                      )}
+                    >
+                      {t(link.title)}
+                    </Link>
+                  )
+                })}
+              </nav>
+
+              {/* Compact menu on smaller screens */}
+              <div className='lg:hidden'>
+                <TopNav
+                  links={links.map((link) => ({
+                    ...link,
+                    isActive: isTopNavLinkActive(pathname, link.href),
+                  }))}
+                />
+              </div>
+            </>
           )}
+
+          <div className='bg-border/40 mx-1.5 hidden h-4 w-px lg:block' />
+
           {showSearch && (
             <Search className='w-8 flex-none [&>span]:hidden sm:[&>span]:inline' />
           )}
+          <LanguageSwitcher />
+          <ThemeSwitch />
           {showNotifications && (
             <NotificationPopover
               open={notifications.popoverOpen}
@@ -159,10 +184,13 @@ export function AppHeader({
               loading={notifications.loading}
             />
           )}
-          <LanguageSwitcher />
-          <ThemeSwitch />
           {showConfigDrawer && <ConfigDrawer />}
-          {showProfileDropdown && <ProfileDropdown />}
+          {showProfileDropdown && (
+            <>
+              <div className='bg-border/40 mx-1 h-4 w-px' />
+              <ProfileDropdown />
+            </>
+          )}
         </div>
       )}
     </Header>

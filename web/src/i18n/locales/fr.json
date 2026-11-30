@@ -7713,6 +7713,8 @@
     "Previous item": "Élément précédent",
     "Next item": "Élément suivant",
     "Keyboard navigation": "Navigation au clavier",
-    "Open lightbox": "Ouvrir la visionneuse"
+    "Open lightbox": "Ouvrir la visionneuse",
+    "Collapse sidebar": "Réduire la barre latérale",
+    "Expand sidebar": "Développer la barre latérale"
   }
 }

@@ -17,21 +17,28 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useTranslation } from 'react-i18next'
 
 import { PicoMark } from '@/components/brand/pico-mark'
+import { Button } from '@/components/ui/button'
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
+  SidebarHeader,
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarRail,
   useSidebar,
 } from '@/components/ui/sidebar'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 import { useLayout } from '@/context/layout-provider'
 import { useSidebarView } from '@/hooks/use-sidebar-view'
 import { MOTION_TRANSITION, MOTION_VARIANTS } from '@/lib/motion'
@@ -39,29 +46,14 @@ import { MOTION_TRANSITION, MOTION_VARIANTS } from '@/lib/motion'
 import { NavGroup } from './nav-group'
 import { SidebarViewHeader } from './sidebar-view-header'
 
-/**
- * Application sidebar.
- *
- * Adopts the Vercel / Cloudflare "drill-in" pattern: the URL drives
- * which sidebar *view* is rendered. Clicking a top-level entry like
- * `System Settings` swaps the sidebar to a contextual workspace —
- * with a `← Back to Dashboard` affordance — instead of stacking the
- * sub-navigation inside the root tree.
- *
- * Architecture:
- *   - View resolution + filtering: {@link useSidebarView}
- *   - View registry: `layout/lib/sidebar-view-registry.ts`
- *   - Per-view header: {@link SidebarViewHeader}
- *
- * Adding a new nested view only requires registering a {@link SidebarView}
- * in the registry; this component requires no changes.
- */
 export function AppSidebar() {
   const { t } = useTranslation()
-  const { setOpenMobile } = useSidebar()
+  const { state, setOpenMobile, toggleSidebar } = useSidebar()
   const { collapsible, variant } = useLayout()
   const { key, view, navGroups } = useSidebarView()
   const shouldReduce = useReducedMotion()
+  const isCollapsed = state === 'collapsed'
+  const toggleLabel = isCollapsed ? t('Expand sidebar') : t('Collapse sidebar')
 
   return (
     <Sidebar
@@ -69,9 +61,34 @@ export function AppSidebar() {
       variant={variant}
       className='pico-console-sidebar'
     >
+      {/* Desktop sidebar collapse/expand control lives inside the sidebar itself */}
+      <SidebarHeader className='hidden flex-row items-center justify-end px-2 pt-2.5 pb-0 group-data-[collapsible=icon]:justify-center md:flex'>
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                type='button'
+                variant='ghost'
+                size='icon-sm'
+                onClick={toggleSidebar}
+                aria-label={toggleLabel}
+                className='text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground size-7 rounded-lg transition-colors'
+              />
+            }
+          >
+            {isCollapsed ? (
+              <PanelLeftOpen className='size-4' aria-hidden='true' />
+            ) : (
+              <PanelLeftClose className='size-4' aria-hidden='true' />
+            )}
+          </TooltipTrigger>
+          <TooltipContent side='right'>{toggleLabel}</TooltipContent>
+        </Tooltip>
+      </SidebarHeader>
+
       {view && <SidebarViewHeader view={view} />}
 
-      <SidebarContent className='pico-sidebar-content pt-3 pb-2'>
+      <SidebarContent className='pico-sidebar-content pt-1 pb-2'>
         <AnimatePresence mode='wait' initial={false}>
           <motion.div
             key={key}

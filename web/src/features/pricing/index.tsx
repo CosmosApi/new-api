@@ -33,7 +33,6 @@ import {
   LoadingSkeleton,
   ModelCardGrid,
   ModelDetailsDrawer,
-  PricingSidebar,
   PricingTable,
   PricingToolbar,
   SearchBar,
@@ -41,8 +40,6 @@ import {
 import { EXCLUDED_GROUPS, FILTER_ALL, VIEW_MODES } from './constants'
 import { useFilters } from './hooks/use-filters'
 import { usePricingData } from './hooks/use-pricing-data'
-
-const QUICK_VENDOR_LIMIT = 10
 
 export function Pricing() {
   const { t, i18n } = useTranslation()
@@ -92,9 +89,12 @@ export function Pricing() {
     clearSearch,
   } = useFilters(models || [])
 
-  const handleModelClick = useCallback((modelName: string) => {
-    setSelectedModelName(modelName)
-  }, [setSelectedModelName])
+  const handleModelClick = useCallback(
+    (modelName: string) => {
+      setSelectedModelName(modelName)
+    },
+    [setSelectedModelName]
+  )
 
   const selectedModel = useMemo(
     () =>
@@ -129,7 +129,7 @@ export function Pricing() {
         endpointSet.add(ep)
       }
     }
-    const quickVendors = (vendors || [])
+    const vendorPills = (vendors || [])
       .map((vendor) => ({
         name: vendor.name,
         icon: vendor.icon,
@@ -137,13 +137,12 @@ export function Pricing() {
       }))
       .filter((vendor) => vendor.count > 0)
       .sort((a, b) => b.count - a.count)
-      .slice(0, QUICK_VENDOR_LIMIT)
 
     return {
       totalModels: list.length,
       activeVendorCount: vendorCounts.size,
       endpointCount: endpointSet.size,
-      quickVendors,
+      vendorPills,
     }
   }, [models, vendors])
 
@@ -193,7 +192,7 @@ export function Pricing() {
   if (isLoading) {
     return (
       <PublicLayout showMainContainer={false}>
-        <div className='mx-auto w-full max-w-[1640px] px-4 pt-20 pb-12 sm:px-6 lg:px-8'>
+        <div className='mx-auto w-full max-w-[1440px] px-4 pt-20 pb-12 sm:px-6 lg:px-8'>
           <LoadingSkeleton viewMode={viewMode} />
         </div>
       </PublicLayout>
@@ -202,21 +201,21 @@ export function Pricing() {
 
   return (
     <PublicLayout showMainContainer={false}>
-      <PageTransition className='relative mx-auto w-full max-w-[1640px] px-4 pt-20 pb-14 sm:px-6 sm:pt-24 lg:px-8'>
+      <PageTransition className='relative mx-auto w-full max-w-[1440px] px-4 pt-20 pb-14 sm:px-6 sm:pt-24 lg:px-8'>
         {/* Editorial Split Hero */}
-        <header className='border-border/60 mb-7 border-b pb-7 sm:mb-9 sm:pb-8'>
+        <header className='border-border/60 mb-6 border-b pb-6 sm:mb-7 sm:pb-7'>
           <div className='flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between'>
             <div className='max-w-2xl'>
-              <div className='pico-eyebrow mb-4 inline-flex items-center gap-2 rounded-full border px-3 py-1'>
+              <div className='pico-eyebrow mb-3.5 inline-flex items-center gap-2 rounded-full border px-3 py-1'>
                 <span className='pico-eyebrow-dot size-1.5 rounded-full' />
                 <span className='font-mono text-[10px] tracking-[0.14em]'>
                   PicoAPI · {t('One API. Many possibilities.')}
                 </span>
               </div>
-              <h1 className='font-serif text-[clamp(2.2rem,5vw,3.6rem)] leading-[1.08] font-medium tracking-[-0.025em]'>
+              <h1 className='font-serif text-[clamp(2.1rem,4.4vw,3.3rem)] leading-[1.08] font-medium tracking-[-0.025em]'>
                 {t('Model Square')}
               </h1>
-              <p className='text-muted-foreground mt-3 text-sm leading-relaxed sm:text-base'>
+              <p className='text-muted-foreground mt-2.5 text-sm leading-relaxed sm:text-base'>
                 {t(
                   'Discover curated AI models, compare pricing and capabilities, and choose the right model for every scenario.'
                 )}
@@ -252,8 +251,8 @@ export function Pricing() {
             </dl>
           </div>
 
-          {/* Command Search + Interactive Quick Provider Dock */}
-          <div className='mt-6 space-y-3.5'>
+          {/* Search + Full Manufacturer / Vendor Filter Dock */}
+          <div className='mt-6 space-y-4'>
             <SearchBar
               value={searchInput}
               onChange={setSearchInput}
@@ -261,21 +260,22 @@ export function Pricing() {
               placeholder={t(
                 'Search model name, provider, endpoint, or tag...'
               )}
-              className='max-w-3xl'
+              className='max-w-2xl'
             />
 
-            {catalogMetrics.quickVendors.length > 0 && (
+            {catalogMetrics.vendorPills.length > 0 && (
               <div
                 role='group'
                 aria-label={t('All Vendors')}
-                className='no-scrollbar -mx-1 flex items-center gap-2 overflow-x-auto px-1 py-1'
+                className='flex flex-wrap items-center gap-2'
               >
                 <button
                   type='button'
                   data-active={vendorFilter === FILTER_ALL}
+                  aria-pressed={vendorFilter === FILTER_ALL}
                   onClick={() => setVendorFilter(FILTER_ALL)}
                   className={cn(
-                    'pico-provider-pill inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-3.5 text-xs font-medium',
+                    'pico-provider-pill inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-full px-3.5 text-xs font-medium',
                     vendorFilter === FILTER_ALL
                       ? 'text-foreground'
                       : 'text-muted-foreground hover:text-foreground'
@@ -290,24 +290,32 @@ export function Pricing() {
                         : 'text-muted-foreground'
                     )}
                   />
-                  <span>{t('All Vendors')}</span>
-                  <span className='bg-muted/80 text-muted-foreground rounded-full px-1.5 py-0.5 font-mono text-[11px] tabular-nums'>
+                  <span>{t('All')}</span>
+                  <span
+                    className={cn(
+                      'rounded-full px-1.5 py-0.5 font-mono text-[11px] tabular-nums',
+                      vendorFilter === FILTER_ALL
+                        ? 'bg-primary/15 text-primary'
+                        : 'bg-muted/80 text-muted-foreground'
+                    )}
+                  >
                     {formatNumber(catalogMetrics.totalModels, locale)}
                   </span>
                 </button>
 
-                {catalogMetrics.quickVendors.map((vendor) => {
+                {catalogMetrics.vendorPills.map((vendor) => {
                   const active = vendorFilter === vendor.name
                   return (
                     <button
                       key={vendor.name}
                       type='button'
                       data-active={active}
+                      aria-pressed={active}
                       onClick={() =>
                         setVendorFilter(active ? FILTER_ALL : vendor.name)
                       }
                       className={cn(
-                        'pico-provider-pill inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-3.5 text-xs font-medium',
+                        'pico-provider-pill inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-full px-3.5 text-xs font-medium',
                         active
                           ? 'text-foreground'
                           : 'text-muted-foreground hover:text-foreground'
@@ -342,8 +350,19 @@ export function Pricing() {
           </div>
         </header>
 
-        <div className='grid gap-5 xl:grid-cols-[272px_minmax(0,1fr)]'>
-          <PricingSidebar
+        {/* Full-Width Horizontal Strip Model Catalog */}
+        <main className='min-w-0 space-y-4'>
+          <PricingToolbar
+            filteredCount={filteredModels.length}
+            totalCount={models?.length}
+            sortBy={sortBy}
+            onSortChange={setSortBy}
+            tokenUnit={tokenUnit}
+            onTokenUnitChange={setTokenUnit}
+            showRechargePrice={showRechargePrice}
+            onRechargePriceChange={setShowRechargePrice}
+            viewMode={viewMode}
+            onViewModeChange={setViewMode}
             quotaTypeFilter={quotaTypeFilter}
             endpointTypeFilter={endpointTypeFilter}
             vendorFilter={vendorFilter}
@@ -360,45 +379,12 @@ export function Pricing() {
             tags={availableTags}
             models={models || []}
             hasActiveFilters={hasActiveFilters}
+            activeFilterCount={activeFilterCount}
             onClearFilters={clearFilters}
-            className='hover-scrollbar sticky top-20 hidden max-h-[calc(100dvh-6rem)] self-start overflow-y-auto xl:block'
           />
 
-          <main className='min-w-0 space-y-4'>
-            <PricingToolbar
-              filteredCount={filteredModels.length}
-              totalCount={models?.length}
-              sortBy={sortBy}
-              onSortChange={setSortBy}
-              tokenUnit={tokenUnit}
-              onTokenUnitChange={setTokenUnit}
-              showRechargePrice={showRechargePrice}
-              onRechargePriceChange={setShowRechargePrice}
-              viewMode={viewMode}
-              onViewModeChange={setViewMode}
-              quotaTypeFilter={quotaTypeFilter}
-              endpointTypeFilter={endpointTypeFilter}
-              vendorFilter={vendorFilter}
-              groupFilter={groupFilter}
-              tagFilter={tagFilter}
-              onQuotaTypeChange={setQuotaTypeFilter}
-              onEndpointTypeChange={setEndpointTypeFilter}
-              onVendorChange={setVendorFilter}
-              onGroupChange={setGroupFilter}
-              onTagChange={setTagFilter}
-              vendors={vendors || []}
-              groups={availableGroups}
-              groupRatios={groupRatio}
-              tags={availableTags}
-              models={models || []}
-              hasActiveFilters={hasActiveFilters}
-              activeFilterCount={activeFilterCount}
-              onClearFilters={clearFilters}
-            />
-
-            {renderPricingContent()}
-          </main>
-        </div>
+          {renderPricingContent()}
+        </main>
 
         {selectedModel && (
           <ModelDetailsDrawer

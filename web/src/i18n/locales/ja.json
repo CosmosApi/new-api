@@ -7713,6 +7713,8 @@
     "Previous item": "前の項目",
     "Next item": "次の項目",
     "Keyboard navigation": "キーボード操作",
-    "Open lightbox": "ライトボックスを開く"
+    "Open lightbox": "ライトボックスを開く",
+    "Collapse sidebar": "サイドバーを折りたたむ",
+    "Expand sidebar": "サイドバーを展開"
   }
 }
