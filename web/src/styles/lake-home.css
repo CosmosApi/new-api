@@ -1,0 +1,582 @@
+/*
+Copyright (C) 2023-2026 QuantumNous
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as
+published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+For commercial licensing, please contact support@quantumnous.com
+*/
+
+/* The lake palette is confined to the built-in home page. */
+.lake-page {
+  --lake-ink: #0b2341;
+  --lake-paper: #f8faf9;
+  --lake-wash: rgb(246 253 255 / 66%);
+  --lake-shadow: rgb(24 63 92 / 19%);
+  --lake-tab: rgb(255 255 255 / 72%);
+  --lake-action: #102c4a;
+  --lake-on-action: white;
+  --lake-light: rgb(255 255 255 / 85%);
+  --lake-focus: #045fa2;
+  --lake-accent: #eb7347;
+  --lake-image: url('../assets/lake-day.webp');
+  --lake-font:
+    'Public Sans Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-family: var(--lake-font);
+}
+.dark .lake-page {
+  --lake-ink: #f4f8ff;
+  --lake-paper: #08182d;
+  --lake-wash: rgb(7 26 53 / 68%);
+  --lake-shadow: rgb(0 10 29 / 35%);
+  --lake-tab: rgb(202 229 255 / 20%);
+  --lake-action: #f2f8ff;
+  --lake-on-action: #0b2341;
+  --lake-light: rgb(216 240 255 / 55%);
+  --lake-focus: #8be8ff;
+  --lake-accent: #ffa27a;
+  --lake-image: url('../assets/lake-night.webp');
+}
+.lake-page .pico-public {
+  --background: var(--lake-paper);
+  --foreground: var(--lake-ink);
+  --primary: #176583;
+  --brand-surface: #fff;
+  --card: #fff;
+  --border: #dae5e8;
+  --muted-foreground: #486078;
+  --font-serif: var(--lake-font);
+  color: var(--lake-ink);
+}
+.dark .lake-page .pico-public {
+  --primary: #96dffa;
+  --brand-surface: #112744;
+  --card: #102441;
+  --border: #233e5b;
+  --muted-foreground: #b7c9de;
+}
+.lake-page :is(.lake-hero, .pico-public-header) :focus-visible {
+  outline: 3px solid var(--lake-focus);
+  outline-offset: 3px;
+}
+.lake-page .pico-public-header {
+  --primary: var(--lake-accent);
+  padding: max(16px, env(safe-area-inset-top)) clamp(16px, 4.5vw, 86px) 0;
+  pointer-events: none;
+}
+.lake-page .pico-public-header .pico-public-nav {
+  height: 54px;
+  max-width: 1560px;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.lake-page .pico-public-nav > div,
+.lake-page .pico-nav-desktop > div {
+  pointer-events: auto;
+}
+.lake-page .pico-nav-brand {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.lake-page .pico-nav-brand a {
+  padding: 6px 10px 6px 0;
+  font-family: var(--lake-font);
+  color: var(--lake-ink);
+  border-radius: 40px;
+}
+.lake-page .pico-nav-brand a > span {
+  font: 760 clamp(21px, 1.8vw, 25px)/1.2 var(--lake-font);
+  letter-spacing: -0.055em;
+}
+.lake-page .pico-nav-brand a svg {
+  height: 31px;
+}
+.lake-page :is(.pico-nav-mobile, .pico-nav-pages, .pico-nav-tools, .lake-lens) {
+  border-radius: 999px;
+  color: var(--lake-ink);
+  background: var(--lake-wash);
+  backdrop-filter: blur(14px) saturate(118%);
+  border: 0;
+  box-shadow:
+    inset 0 1px 1px var(--lake-light),
+    inset 0 -1px 2px #ffffff66,
+    0 1px 3px var(--lake-shadow),
+    0 9px 28px -9px var(--lake-shadow);
+}
+.lake-page[data-glass]
+  :is(
+    .lake-lens,
+    .pico-public-header[data-scrolled='false']
+      :is(.pico-nav-mobile, .pico-nav-tools, .pico-nav-pages)
+  ) {
+  background: transparent;
+  backdrop-filter: none;
+}
+.lake-page .pico-public-header[data-scrolled='true'] .pico-nav-brand a {
+  padding-inline: 13px 19px;
+  backdrop-filter: blur(18px);
+  background: var(--lake-wash);
+  box-shadow: 0 4px 18px -8px var(--lake-shadow);
+}
+.lake-page .pico-nav-mobile {
+  padding: 5px;
+  gap: 2px;
+}
+.lake-page .pico-nav-mobile > button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+.lake-page .pico-nav-tools {
+  display: flex;
+  grid-column: 3;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 7px 6px 10px;
+  height: 54px;
+  justify-self: end;
+}
+.lake-page .pico-nav-tools > div:first-child {
+  display: none;
+}
+.lake-page .pico-nav-tools > [data-slot='button'] {
+  border-radius: 30px;
+  color: inherit;
+}
+.lake-page .pico-nav-tools > a[data-slot='button'] {
+  font-size: 14px;
+  padding: 0 21px;
+  height: 40px;
+  background: var(--lake-action);
+  color: var(--lake-on-action);
+}
+@media (min-width: 1024px) {
+  .lake-page .pico-public-header .pico-public-nav {
+    display: grid;
+    grid-template-columns: minmax(165px, 1fr) minmax(0, max-content) minmax(
+        240px,
+        1fr
+      );
+  }
+  .lake-page .pico-nav-desktop {
+    display: contents;
+  }
+}
+.lake-page .pico-nav-pages {
+  height: 54px;
+  display: flex;
+  align-items: center;
+  padding: 5px;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.lake-page .pico-nav-pages:empty {
+  display: none;
+}
+.lake-page .pico-nav-pages > a {
+  flex: none;
+  color: inherit;
+  font-size: 15px;
+  padding: 10px clamp(12px, 1.25vw, 22px);
+  border-radius: 40px;
+  box-shadow: none;
+}
+.lake-page
+  .pico-nav-pages
+  > a:is(:hover, [aria-current='page'], [data-status='active']) {
+  background: var(--lake-tab);
+  box-shadow:
+    inset 0 1px 1px var(--lake-light),
+    0 2px 8px #081c4010;
+}
+.lake-page .pico-nav-pages > a:focus-visible {
+  outline-offset: -3px;
+}
+.lake-hero {
+  position: relative;
+  isolation: isolate;
+  min-height: max(650px, 100svh);
+  display: grid;
+  grid-template-rows: 1fr auto;
+  place-items: center;
+  padding: max(96px, 12svh) 16px 0;
+  overflow: clip;
+  background: var(--lake-paper);
+}
+.lake-painting,
+.lake-optics {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  object-fit: cover;
+  object-position: 25% 50%;
+  pointer-events: none;
+  user-select: none;
+}
+.dark .lake-painting {
+  object-position: 74% 50%;
+}
+.lake-optics {
+  z-index: -1;
+  opacity: 0;
+}
+.lake-page[data-glass] .lake-optics {
+  opacity: 1;
+}
+.lake-intro {
+  width: 100%;
+  min-width: 0;
+  max-width: 1000px;
+  text-align: center;
+  padding-bottom: min(9svh, 94px);
+  text-shadow:
+    0 1px 16px #ffffff73,
+    0 2px 5px #ffffff50;
+}
+.dark .lake-intro {
+  text-shadow: 0 2px 18px #020d31a6;
+}
+.lake-intro h1 {
+  color: inherit;
+  font: 715 clamp(68px, 8.5vw, 135px)/1.06 var(--lake-font);
+  letter-spacing: -0.055em;
+  padding-right: 0.055em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.lake-letter {
+  display: inline-block;
+  position: relative;
+}
+.lake-letter > span {
+  display: block;
+  clip-path: inset(29% 0 0);
+}
+.lake-letter::before {
+  position: absolute;
+  top: 0.115em;
+  left: 50%;
+  margin-left: -0.045em;
+  content: '';
+  width: 0.156em;
+  height: 0.156em;
+  border-radius: 50%;
+  background: #f47d42;
+}
+.lake-intro h1.lake-long-name {
+  font-size: clamp(42px, 6vw, 86px);
+}
+.lake-intro p {
+  margin: 20px auto 0;
+  max-width: 36em;
+  font-size: clamp(18px, 1.84vw, 30px);
+  font-weight: 540;
+  text-wrap: balance;
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+}
+.lake-actions {
+  margin-top: clamp(28px, 4.1vh, 46px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  text-shadow: none;
+}
+.lake-page :is(.lake-primary, .lake-docs) {
+  border-radius: 999px;
+  height: 56px;
+  min-width: 152px;
+  padding-inline: 26px;
+  font-size: 17px;
+  font-weight: 600;
+  gap: 11px;
+}
+.lake-page .lake-primary {
+  background: var(--lake-action);
+  color: var(--lake-on-action);
+  box-shadow:
+    0 4px 6px -3px var(--lake-shadow),
+    0 14px 23px -10px var(--lake-shadow),
+    inset 0 1px 1px #fff4;
+}
+.lake-page .lake-primary:hover {
+  background: color-mix(in srgb, var(--lake-action) 88%, #3798c5);
+}
+.lake-page :is(.lake-primary, .lake-docs) svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.85;
+  transition: transform 0.28s ease;
+}
+.lake-page .lake-primary:hover svg {
+  transform: translateX(3px);
+}
+.lake-page .lake-lens.lake-docs:hover {
+  background: rgb(255 255 255 / 19%);
+}
+.lake-bottom {
+  display: grid;
+  justify-items: center;
+  gap: clamp(18px, 4svh, 44px);
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+.lake-dock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 17px;
+  gap: clamp(6px, 1vw, 19px);
+}
+.lake-model {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  color: var(--lake-ink);
+}
+.lake-icon {
+  display: grid;
+  place-items: center;
+  transition: transform 0.36s cubic-bezier(0.25, 1.5, 0.5, 1);
+  filter: drop-shadow(0 1px 1px #fff6);
+}
+.lake-icon svg {
+  width: 32px;
+  height: 32px;
+}
+.lake-model-name {
+  visibility: hidden;
+  position: absolute;
+  bottom: calc(100% + 20px);
+  left: 50%;
+  transform: translate(-50%, 6px);
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--lake-paper);
+  color: var(--lake-ink);
+  box-shadow: 0 4px 14px var(--lake-shadow);
+  padding: 5px 11px;
+  border-radius: 12px;
+  opacity: 0;
+  transition: all 0.2s ease;
+}
+.lake-model:is(:hover, :focus-visible) .lake-model-name {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+.lake-model:is(:hover, :focus-visible) .lake-icon {
+  transform: translateY(-5px) scale(1.22);
+}
+.lake-page .lake-pricing {
+  height: 42px;
+  font-size: 15px;
+  color: inherit;
+  padding: 0 12px;
+  border-radius: 20px;
+}
+.lake-pricing::before {
+  content: '';
+  height: 24px;
+  width: 1px;
+  margin-right: 14px;
+  background: currentColor;
+  opacity: 0.2;
+}
+.lake-page .lake-pricing svg {
+  width: 18px;
+  height: 18px;
+}
+.lake-scroll {
+  color: inherit;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--lake-tab);
+  backdrop-filter: blur(5px);
+  box-shadow:
+    inset 0 1px 1px var(--lake-light),
+    0 4px 12px -3px var(--lake-shadow);
+}
+.lake-scroll svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 1.7;
+}
+.lake-scroll:hover {
+  background: var(--lake-wash);
+}
+.lake-details {
+  scroll-margin-top: 72px;
+}
+.lake-details h2,
+.lake-details h3 {
+  font-family: var(--lake-font);
+  font-weight: 660;
+  letter-spacing: -0.025em;
+}
+.lake-details h2 {
+  font-size: clamp(28px, 3.1vw, 46px);
+  line-height: 1.22;
+}
+.lake-details > section {
+  padding-block: clamp(64px, 8vw, 114px);
+}
+.lake-details .pico-lightbox-frame {
+  background: var(--card);
+}
+.lake-details .lake-cta {
+  text-align: center;
+  position: relative;
+  background:
+    linear-gradient(var(--lake-paper), transparent 84%),
+    var(--lake-image) center 62% / cover;
+  padding-inline: 20px;
+}
+.lake-cta h2 {
+  margin: 22px 0 14px;
+}
+.lake-cta p {
+  font-size: 17px;
+  line-height: 1.6;
+  margin-bottom: 30px;
+}
+.lake-cta > svg {
+  --primary: var(--lake-accent);
+}
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .lake-page .pico-public-header {
+    padding-inline: 24px;
+  }
+  .lake-page .pico-public-header .pico-public-nav {
+    gap: 12px;
+    grid-template-columns: minmax(150px, 1fr) minmax(0, max-content) minmax(
+        max-content,
+        1fr
+      );
+  }
+  .lake-page .pico-nav-pages > a {
+    font-size: 14px;
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 700px) {
+  .lake-hero {
+    min-height: max(580px, 100svh);
+    padding-inline: 12px;
+  }
+  .lake-intro {
+    padding-bottom: 10svh;
+  }
+  .lake-intro h1 {
+    font-size: clamp(54px, 17vw, 90px);
+  }
+  .lake-intro p {
+    font-size: clamp(16px, 4.6vw, 21px);
+    margin-top: 15px;
+  }
+  .lake-actions {
+    gap: 12px;
+  }
+  .lake-page :is(.lake-primary, .lake-docs) {
+    height: 50px;
+    min-width: 124px;
+    padding-inline: 19px;
+    font-size: 15px;
+    gap: 8px;
+  }
+  .lake-dock {
+    padding: 8px;
+    gap: 0;
+  }
+  .lake-model {
+    width: clamp(35px, 12vw, 48px);
+    height: 44px;
+  }
+  .lake-icon svg {
+    width: clamp(22px, 6.8vw, 27px);
+    height: auto;
+  }
+  .lake-page .lake-pricing {
+    width: 46px;
+    padding: 0 4px;
+  }
+  .lake-pricing::before {
+    margin-right: 7px;
+  }
+  .lake-pricing span {
+    display: none;
+  }
+  .lake-bottom {
+    gap: 20px;
+  }
+  .lake-page .pico-nav-brand a > span {
+    max-width: 36vw;
+  }
+}
+@media (max-height: 560px) and (min-width: 600px) {
+  .lake-hero {
+    min-height: max(468px, 100svh);
+    padding-top: 80px;
+  }
+  .lake-intro {
+    padding-bottom: 0;
+  }
+  .lake-intro h1 {
+    font-size: 60px;
+  }
+  .lake-intro p {
+    margin-top: 8px;
+  }
+  .lake-bottom {
+    gap: 4px;
+    padding-bottom: 4px;
+  }
+  .lake-actions {
+    margin-top: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lake-page *,
+  .lake-page *::before,
+  .lake-page *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  .lake-model:is(:hover, :focus-visible) .lake-icon {
+    transform: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .lake-page {
+    --lake-wash: var(--lake-paper);
+  }
+  .lake-intro {
+    background: var(--lake-paper);
+    padding: 26px;
+    border-radius: 28px;
+  }
+}

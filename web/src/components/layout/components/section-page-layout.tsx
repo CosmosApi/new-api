@@ -81,7 +81,10 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
   return (
     <PageFooterProvider container={footerContainer}>
       <Main>
-        <div className='border-border/55 bg-background/45 shrink-0 border-b px-4 pt-4 pb-3.5 backdrop-blur-sm sm:px-6 sm:pt-5 sm:pb-4'>
+        <div
+          data-slot='page-toolbar'
+          className='border-border/55 bg-background/45 shrink-0 border-b px-4 pt-4 pb-3.5 backdrop-blur-sm sm:px-6 sm:pt-5 sm:pb-4'
+        >
           {breadcrumb != null && (
             <div className='mb-2 sm:mb-2.5'>{breadcrumb}</div>
           )}
@@ -109,6 +112,7 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
         </div>
 
         <div
+          data-slot='page-content'
           className={
             props.fixedContent
               ? 'min-h-0 flex-1 overflow-hidden px-4 pt-4 pb-4 sm:px-6 sm:pt-5 sm:pb-5'
@@ -120,6 +124,7 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
 
         <div
           ref={setFooterContainer}
+          data-slot='page-footer'
           className='bg-background shrink-0 border-t px-3 py-2.5 empty:hidden sm:px-4 sm:py-3'
         />
       </Main>

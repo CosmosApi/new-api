@@ -17,9 +17,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
+import { Wallet } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
+import { IconBadge } from '@/components/ui/icon-badge'
 import { toIntlLocale } from '@/i18n/languages'
 import { formatNumber, formatQuota } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -42,6 +44,7 @@ interface RunwayCardProps {
   runway: Runway
   /** Hide the top-up link, e.g. on the wallet page that holds the form. */
   hideTopUp?: boolean
+  compact?: boolean
   className?: string
 }
 
@@ -80,9 +83,36 @@ export function RunwayCard(props: RunwayCardProps) {
     )
   }
 
+  const topUp = !props.hideTopUp && (
+    <Button
+      size='sm'
+      variant={state === 'ok' || state === 'idle' ? 'outline' : 'default'}
+      className='mt-auto self-start'
+      render={<Link to='/wallet' />}
+    >
+      {t('Top up')}
+    </Button>
+  )
+  const title = props.compact ? (
+    <span className='flex items-center gap-2'>
+      <IconBadge size='stat'>
+        <Wallet />
+      </IconBadge>
+      {t('Available Balance')}
+    </span>
+  ) : (
+    t('Balance')
+  )
+  let estimate = line
+  if (days !== null && days >= 1) {
+    estimate = t('About {{days}} days left', {
+      days: formatNumber(Math.floor(days), locale),
+    })
+  }
   return (
     <OverviewCard
-      title={t('Balance')}
+      title={title}
+      actions={props.compact && topUp}
       className={props.className}
       bodyClassName='flex flex-col gap-4 pt-3'
     >
@@ -95,36 +125,40 @@ export function RunwayCard(props: RunwayCardProps) {
         {formatQuota(props.balance)}
       </p>
       <div
-        role='img'
-        aria-label={line}
-        className='flex h-3.5 w-full max-w-80 items-stretch gap-[3px]'
+        className={props.compact ? 'console-runway' : undefined}
+        title={line}
       >
-        {Array.from({ length: RUNWAY_DOTS }, (_, i) => (
-          <span
-            key={`day-${i + 1}`}
-            className={cn(
-              'flex-1 rounded-full transition-colors duration-500',
-              i < lit ? DOT_TONE[state] : 'bg-border'
-            )}
-            style={{ transitionDelay: `${i * 15}ms` }}
-          />
-        ))}
+        {props.compact && <span>{estimate}</span>}
+        <div
+          role='img'
+          aria-label={line}
+          title={line}
+          className='flex h-3.5 w-full max-w-80 items-stretch gap-[3px]'
+        >
+          {Array.from({ length: RUNWAY_DOTS }, (_, i) => (
+            <span
+              key={`day-${i + 1}`}
+              className={cn(
+                'flex-1 rounded-full transition-colors duration-500',
+                i < lit ? DOT_TONE[state] : 'bg-border'
+              )}
+              style={{ transitionDelay: `${i * 15}ms` }}
+            />
+          ))}
+        </div>
       </div>
-      <p className='text-muted-foreground text-sm leading-relaxed'>
+      <p
+        className={
+          props.compact
+            ? 'sr-only'
+            : 'text-muted-foreground text-sm leading-relaxed'
+        }
+      >
         {line}
         {(days ?? 0) > RUNWAY_DOTS &&
           ` ${t('Each dot is one day; showing the first 30.')}`}
       </p>
-      {!props.hideTopUp && (
-        <Button
-          size='sm'
-          variant={state === 'ok' || state === 'idle' ? 'outline' : 'default'}
-          className='mt-auto self-start'
-          render={<Link to='/wallet' />}
-        >
-          {t('Top up')}
-        </Button>
-      )}
+      {!props.compact && topUp}
     </OverviewCard>
   )
 }

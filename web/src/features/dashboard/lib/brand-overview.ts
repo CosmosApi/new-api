@@ -173,6 +173,7 @@ export interface TrendBucket {
   start: number
   quota: number
   count: number
+  tokens: number
   /** Biggest spenders in the bucket, at most three. */
   topModels: Array<{ model: string; quota: number }>
 }
@@ -207,6 +208,7 @@ export function buildSpendTrend(
     start,
     quota: 0,
     count: 0,
+    tokens: 0,
     models: new Map<string, number>(),
   }))
 
@@ -219,6 +221,7 @@ export function buildSpendTrend(
     const quota = Number(row.quota) || 0
     bucket.quota += quota
     bucket.count += Number(row.count) || 0
+    bucket.tokens += Number(row.token_used) || 0
     if (row.model_name) {
       bucket.models.set(
         row.model_name,
@@ -231,6 +234,7 @@ export function buildSpendTrend(
     start: bucket.start,
     quota: bucket.quota,
     count: bucket.count,
+    tokens: bucket.tokens,
     topModels: [...bucket.models]
       .map(([model, quota]) => ({ model, quota }))
       .sort((a, b) => b.quota - a.quota)

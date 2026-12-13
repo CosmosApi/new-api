@@ -16,17 +16,32 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useRef, useState, type KeyboardEvent } from 'react'
+import { useId, useRef, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Curve } from 'recharts'
 
+import { Button } from '@/components/ui/button'
 import { toIntlLocale } from '@/i18n/languages'
+import { getCurrencyDisplay } from '@/lib/currency'
 import { formatNumber, formatQuota } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 import type { OverviewRange, TrendBucket } from '../../lib/brand-overview'
 import { OverviewCard } from './overview-card'
 
-// Axis labels per range: every nth bar, so labels never collide.
+// Round the chart grid in the account's display unit, preserving the raw
+// quota for every data point, tooltip and total.
+function scaleCeiling(peak: number) {
+  const { config, meta } = getCurrencyDisplay()
+  const unit =
+    meta.kind === 'tokens' ? 1 : config.quotaPerUnit / meta.exchangeRate
+  if (peak <= 0) return unit * 4
+  const step = peak / unit / 4
+  const order = 10 ** Math.floor(Math.log10(step))
+  return Math.ceil(step / order) * order * 4 * unit
+}
+
+// Show fewer labels at hourly and monthly resolutions.
 const LABEL_EVERY: Record<OverviewRange, number> = {
   '24h': 6,
   '7d': 1,
@@ -37,26 +52,22 @@ interface SpendTrendProps {
   range: OverviewRange
   buckets: TrendBucket[]
   totalQuota: number
-  className?: string
+  calls?: number
 }
 
-/**
- * Single-colour spend bars. A plain flex chart instead of the chart library:
- * it is one series, needs a custom tooltip, and keeps the bundle light. Bars
- * are a roving-focus group, so the arrow keys walk through them.
- */
+/** Each point retains its keyboard target and per-model detail. */
 export function SpendTrend(props: SpendTrendProps) {
   const { t, i18n } = useTranslation()
   const locale = toIntlLocale(i18n.resolvedLanguage || i18n.language)
   const [active, setActive] = useState<number | null>(null)
   const [focusIndex, setFocusIndex] = useState(props.buckets.length - 1)
-  const barRefs = useRef<Array<HTMLButtonElement | null>>([])
+  const pointRefs = useRef<Array<HTMLButtonElement | null>>([])
 
   const hourly = props.range === '24h'
   const labelFormat = new Intl.DateTimeFormat(
     locale,
     hourly
-      ? { hour: '2-digit', minute: '2-digit' }
+      ? { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }
       : { month: 'numeric', day: 'numeric' }
   )
   const tooltipFormat = new Intl.DateTimeFormat(
@@ -65,7 +76,12 @@ export function SpendTrend(props: SpendTrendProps) {
       ? { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }
       : { weekday: 'short', month: 'short', day: 'numeric' }
   )
-  const max = Math.max(...props.buckets.map((b) => b.quota), 0)
+  const gradient = useId()
+  const max = scaleCeiling(Math.max(...props.buckets.map((b) => b.quota), 0))
+  const points = props.buckets.map((bucket, index) => ({
+    x: ((index + 0.5) * 100) / props.buckets.length,
+    y: 100 - (92 * bucket.quota) / max,
+  }))
   const shown = active === null ? null : props.buckets[active]
   const last = props.buckets.length - 1
 
@@ -78,29 +94,60 @@ export function SpendTrend(props: SpendTrendProps) {
     else return
     event.preventDefault()
     setFocusIndex(next)
-    barRefs.current[next]?.focus()
+    pointRefs.current[next]?.focus()
   }
 
   return (
     <OverviewCard
       title={t('Spend trend')}
-      description={t('Total {{spend}}', {
-        spend: formatQuota(props.totalQuota),
-      })}
-      className={props.className}
+      className='console-trend'
+      actions={
+        props.calls ? (
+          <span className='console-average'>
+            {t('Average per call')}{' '}
+            <b>{formatQuota(props.totalQuota / props.calls)}</b>
+          </span>
+        ) : null
+      }
     >
-      <div className='relative'>
+      <div className='trend-plot'>
+        <div className='trend-scale' aria-hidden>
+          {[1, 0.75, 0.5, 0.25, 0].map((fraction) => (
+            <div key={fraction} style={{ top: `${100 - 92 * fraction}%` }}>
+              <span>{formatQuota(max * fraction)}</span>
+            </div>
+          ))}
+        </div>
+        <svg viewBox='0 0 100 100' preserveAspectRatio='none' aria-hidden>
+          <defs>
+            <linearGradient id={gradient} x1='0' x2='0' y1='0' y2='1'>
+              <stop offset='0%' stopColor='currentColor' stopOpacity='.35' />
+              <stop offset='100%' stopColor='currentColor' stopOpacity='.02' />
+            </linearGradient>
+          </defs>
+          <Curve
+            type='monotoneX'
+            points={points}
+            baseLine={100}
+            fill={`url(#${gradient})`}
+            stroke='none'
+          />
+          <Curve
+            type='monotoneX'
+            points={points}
+            stroke='currentColor'
+            strokeWidth={3}
+            fill='none'
+            strokeLinecap='round'
+            vectorEffect='non-scaling-stroke'
+          />
+        </svg>
         {shown && active !== null && (
           <div
             role='status'
-            className={cn(
-              'bg-popover text-popover-foreground pointer-events-none absolute bottom-full z-10 mb-2 w-max max-w-56 rounded-lg border px-3 py-2 text-xs shadow-md',
-              active < 3 && 'translate-x-0',
-              active > last - 3 && '-translate-x-full',
-              active >= 3 && active <= last - 3 && '-translate-x-1/2'
-            )}
+            className='trend-tooltip'
             style={{
-              left: `${((active + 0.5) / props.buckets.length) * 100}%`,
+              left: `clamp(0px, calc(${points[active].x}% - 6.25rem), 100% - 12.5rem)`,
             }}
           >
             <p className='text-muted-foreground'>
@@ -129,58 +176,48 @@ export function SpendTrend(props: SpendTrendProps) {
 
         <div
           role='group'
+          data-range={props.range}
           aria-label={t('Spend trend')}
           onKeyDown={moveFocus}
           onPointerLeave={() => setActive(null)}
-          className='flex h-48 items-end gap-0.5 sm:gap-1'
+          className='trend-targets'
         >
           {props.buckets.map((bucket, i) => {
-            const height = max > 0 ? (bucket.quota / max) * 100 : 0
+            const date = new Date(bucket.start * 1000)
+            const label = i % LABEL_EVERY[props.range] === 0 || i === last
             return (
-              <button
+              <Button
+                variant='ghost'
                 key={bucket.start}
                 ref={(el) => {
-                  barRefs.current[i] = el
+                  pointRefs.current[i] = el
                 }}
                 type='button'
                 tabIndex={i === focusIndex ? 0 : -1}
-                aria-label={`${tooltipFormat.format(new Date(bucket.start * 1000))}: ${formatQuota(bucket.quota)}`}
+                aria-label={`${tooltipFormat.format(date)}: ${formatQuota(bucket.quota)}`}
                 onPointerEnter={() => setActive(i)}
+                onClick={() => setActive(i)}
                 onFocus={() => {
                   setActive(i)
                   setFocusIndex(i)
                 }}
                 onBlur={() => setActive(null)}
-                className='group/bar focus-visible:ring-ring/50 flex h-full flex-1 items-end rounded-sm outline-none focus-visible:ring-2'
+                className={cn('trend-target', active === i && 'is-active')}
               >
-                <span
-                  className={cn(
-                    'w-full rounded-t-sm transition-[height,opacity] duration-500 motion-reduce:transition-none',
-                    bucket.quota > 0 ? 'bg-primary' : 'bg-border',
-                    active !== null && active !== i && 'opacity-45'
-                  )}
-                  style={{
-                    height: bucket.quota > 0 ? `max(3px, ${height}%)` : '2px',
-                  }}
-                />
-              </button>
+                {(props.range === '7d' || active === i || i === last) && (
+                  <span
+                    className='trend-point'
+                    style={{ top: `${points[i].y}%` }}
+                  />
+                )}
+                {label && (
+                  <span className='trend-date' aria-hidden>
+                    {labelFormat.format(date)}
+                  </span>
+                )}
+              </Button>
             )
           })}
-        </div>
-
-        <div
-          aria-hidden
-          className='text-muted-foreground mt-2 flex gap-0.5 text-[11px] sm:gap-1'
-        >
-          {props.buckets.map((bucket, i) => (
-            <span
-              key={bucket.start}
-              className='flex-1 overflow-visible whitespace-nowrap'
-            >
-              {(i % LABEL_EVERY[props.range] === 0 || i === last) &&
-                labelFormat.format(new Date(bucket.start * 1000))}
-            </span>
-          ))}
         </div>
       </div>
     </OverviewCard>

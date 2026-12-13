@@ -53,30 +53,4 @@ export function SpotlightCard(props: SpotlightCardProps) {
   )
 }
 
-interface PicoMarkProps {
-  className?: string
-}
-
-/**
- * Brand mark: a lowercase "p" whose bowl holds the clay dot. The ink follows
- * the text colour so it works in both themes. Size it by height, the width
- * follows.
- */
-export function PicoMark(props: PicoMarkProps) {
-  return (
-    <svg
-      aria-hidden
-      viewBox='-16 -16 32 39'
-      className={cn('h-8 w-auto', props.className)}
-    >
-      <circle r='13' fill='none' stroke='currentColor' strokeWidth='6' />
-      <path
-        d='M -13 0 V 20'
-        stroke='currentColor'
-        strokeWidth='6'
-        strokeLinecap='round'
-      />
-      <circle r='5' className='fill-primary' />
-    </svg>
-  )
-}
+export { PicoGlyph as PicoMark } from '@/components/brand/pico-mark'

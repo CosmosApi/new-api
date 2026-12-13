@@ -86,9 +86,7 @@ it.each([{}, { system_name: 'New API' }, { system_name: '  ' }])(
     await renderHero(status)
 
     expect(
-      await screen.findByText(
-        /^PicoAPI connects straight to each provider's official API/
-      )
+      await screen.findByRole('heading', { level: 1, name: 'PicoAPI' })
     ).toBeInTheDocument()
   }
 )
@@ -97,28 +95,40 @@ it('uses the system name configured by the operator', async () => {
   await renderHero({ system_name: 'Acme AI' })
 
   expect(
-    await screen.findByText(
-      /^Acme AI connects straight to each provider's official API/
-    )
+    await screen.findByRole('heading', { level: 1, name: 'Acme AI' })
   ).toBeInTheDocument()
 })
 
-it('names the hero heading with the slogan for the first model', async () => {
+it('opens the model catalog filtered by the chosen family', async () => {
+  await renderHero({})
+
+  const model = await screen.findByRole('link', { name: 'DeepSeek' })
+  expect(model).toHaveAttribute('href', '/pricing?search=DeepSeek')
+  expect(screen.getByRole('button', { name: 'View Pricing' })).toHaveAttribute(
+    'href',
+    '/pricing'
+  )
+})
+
+it('uses the internal docs when a custom documentation URL is absent', async () => {
   await renderHero({})
 
   expect(
-    await screen.findByRole('heading', {
-      level: 1,
-      name: 'Imagine without limits, in GPT',
-    })
-  ).toBeInTheDocument()
+    await screen.findByRole('button', { name: 'Documentation' })
+  ).toHaveAttribute('href', '/docs')
 })
 
-it('hides the docs link until the operator configures one', async () => {
-  await renderHero({})
-
+it('omits the dock and docs when those public modules are turned off', async () => {
+  await renderHero({
+    HeaderNavModules: JSON.stringify({ pricing: false, docs: false }),
+  })
   await screen.findByRole('button', { name: 'Get Started' })
-  expect(screen.queryByRole('button', { name: 'Docs' })).not.toBeInTheDocument()
+  expect(
+    screen.queryByRole('navigation', { name: 'Explore models' })
+  ).not.toBeInTheDocument()
+  expect(
+    screen.queryByRole('button', { name: 'Documentation' })
+  ).not.toBeInTheDocument()
 })
 
 it('opens the configured docs link in a new tab', async () => {

@@ -145,7 +145,7 @@ describe('buildSpendTrend', () => {
     )
 
     expect(trend).toHaveLength(24)
-    expect(trend[23]).toMatchObject({ start: NOW, quota: 5 })
+    expect(trend[23]).toMatchObject({ start: NOW, quota: 5, tokens: 1000 })
     expect(trend[0]).toMatchObject({ start: NOW - 23 * HOUR, quota: 7 })
   })
 

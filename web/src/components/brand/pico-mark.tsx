@@ -88,3 +88,23 @@ export function PicoMark(props: PicoMarkProps) {
     </svg>
   )
 }
+
+/** Background-free mark for the public and signed-in lake headers. */
+export function PicoGlyph(props: { className?: string }) {
+  return (
+    <svg
+      aria-hidden
+      viewBox='-16 -16 32 39'
+      className={cn('h-8 w-auto', props.className)}
+    >
+      <circle r='13' fill='none' stroke='currentColor' strokeWidth='6' />
+      <path
+        d='M -13 0 V 20'
+        stroke='currentColor'
+        strokeWidth='6'
+        strokeLinecap='round'
+      />
+      <circle r='5' className='fill-primary' />
+    </svg>
+  )
+}

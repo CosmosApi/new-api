@@ -28,6 +28,7 @@ const buckets: TrendBucket[] = Array.from({ length: 7 }, (_, i) => ({
   start: 1_800_000_000 + i * DAY,
   quota: i === 3 ? 0 : (i + 1) * 1000,
   count: i + 1,
+  tokens: (i + 1) * 100,
   topModels: i === 6 ? [{ model: 'claude-sonnet', quota: 7000 }] : [],
 }))
 

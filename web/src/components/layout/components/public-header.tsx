@@ -212,7 +212,7 @@ export function PublicHeader(props: PublicHeaderProps) {
       {!shouldReduceMotion && (
         <motion.div
           aria-hidden='true'
-          className='pointer-events-none fixed inset-x-0 top-0 z-[60] h-[2px] origin-left bg-linear-to-r from-primary via-[var(--pico-cyan)] to-primary/70'
+          className='from-primary to-primary/70 pointer-events-none fixed inset-x-0 top-0 z-[60] h-[2px] origin-left bg-linear-to-r via-[var(--pico-cyan)]'
           style={{ scaleX: smoothProgress }}
         />
       )}
@@ -221,31 +221,28 @@ export function PublicHeader(props: PublicHeaderProps) {
           data-scrolled={scrolled}
           className='pico-public-nav flex items-center justify-between gap-4'
         >
-            {/* Logo */}
-            <div className='@container/system-brand flex min-w-0 flex-1 items-center gap-1 lg:min-w-36'>
-              <Link
-                to={homeUrl}
-                className='group flex min-w-0 items-center gap-2.5'
+          {/* Logo */}
+          <div className='pico-nav-brand @container/system-brand flex min-w-0 flex-1 items-center gap-1 lg:min-w-36'>
+            <Link
+              to={homeUrl}
+              className='group flex min-w-0 items-center gap-2.5'
+            >
+              <div className='flex size-7 shrink-0 items-center justify-center transition-all duration-300 group-hover:scale-105'>
+                {logoContent}
+              </div>
+              <span
+                className='max-w-48 truncate font-serif text-[15px] font-medium tracking-tight'
+                title={displaySiteName}
               >
-                <div className='flex size-7 shrink-0 items-center justify-center transition-all duration-300 group-hover:scale-105'>
-                  {logoContent}
-                </div>
-                <span
-                  className='max-w-48 truncate font-serif text-[15px] font-medium tracking-tight'
-                  title={displaySiteName}
-                >
-                  {loading ? (
-                    <Skeleton className='h-4 w-16' />
-                  ) : (
-                    displaySiteName
-                  )}
-                </span>
-              </Link>
-              <SystemUpdateAction presentation='version' />
-            </div>
+                {loading ? <Skeleton className='h-4 w-16' /> : displaySiteName}
+              </span>
+            </Link>
+            <SystemUpdateAction presentation='version' />
+          </div>
 
-            {/* Desktop nav */}
-            <div className='hidden min-w-0 items-center gap-0.5 lg:flex'>
+          {/* Desktop nav */}
+          <div className='pico-nav-desktop hidden min-w-0 items-center gap-0.5 lg:flex'>
+            <div className='pico-nav-pages contents'>
               {links.map((link) => {
                 const isActive = isTopNavLinkActive(pathname, link.href)
                 if (link.external) {
@@ -287,7 +284,8 @@ export function PublicHeader(props: PublicHeaderProps) {
                   </Link>
                 )
               })}
-
+            </div>
+            <div className='pico-nav-tools contents'>
               {(showLanguageSwitcher ||
                 showThemeSwitch ||
                 showNotifications) && (
@@ -316,46 +314,47 @@ export function PublicHeader(props: PublicHeaderProps) {
                 </>
               )}
             </div>
+          </div>
 
-            {/* Mobile: compact actions + hamburger */}
-            <div className='flex shrink-0 items-center gap-2 lg:hidden'>
-              {showThemeSwitch && <ThemeSwitch />}
-              {showAuthButtons && !loading && isAuthenticated && (
-                <ProfileDropdown />
-              )}
-              <Button
-                type='button'
-                variant='ghost'
-                size='icon'
-                className='size-9'
-                onClick={() => setMobileOpen((v) => !v)}
-                aria-label={t('Toggle navigation menu')}
-                aria-expanded={mobileOpen}
-                aria-controls='pico-mobile-navigation'
-              >
-                <div className='relative size-4'>
-                  <span
-                    className={cn(
-                      'absolute inset-x-0 block h-[1.5px] origin-center rounded-full bg-current transition-all duration-300',
-                      mobileOpen ? 'top-[7px] rotate-45' : 'top-[3px]'
-                    )}
-                  />
-                  <span
-                    className={cn(
-                      'absolute inset-x-0 top-[7px] block h-[1.5px] rounded-full bg-current transition-all duration-300',
-                      mobileOpen ? 'scale-x-0 opacity-0' : 'opacity-100'
-                    )}
-                  />
-                  <span
-                    className={cn(
-                      'absolute inset-x-0 block h-[1.5px] origin-center rounded-full bg-current transition-all duration-300',
-                      mobileOpen ? 'top-[7px] -rotate-45' : 'top-[11px]'
-                    )}
-                  />
-                </div>
-              </Button>
-            </div>
-          </nav>
+          {/* Mobile: compact actions + hamburger */}
+          <div className='pico-nav-mobile flex shrink-0 items-center gap-2 lg:hidden'>
+            {showThemeSwitch && <ThemeSwitch />}
+            {showAuthButtons && !loading && isAuthenticated && (
+              <ProfileDropdown />
+            )}
+            <Button
+              type='button'
+              variant='ghost'
+              size='icon'
+              className='size-9'
+              onClick={() => setMobileOpen((v) => !v)}
+              aria-label={t('Toggle navigation menu')}
+              aria-expanded={mobileOpen}
+              aria-controls='pico-mobile-navigation'
+            >
+              <div className='relative size-4'>
+                <span
+                  className={cn(
+                    'absolute inset-x-0 block h-[1.5px] origin-center rounded-full bg-current transition-all duration-300',
+                    mobileOpen ? 'top-[7px] rotate-45' : 'top-[3px]'
+                  )}
+                />
+                <span
+                  className={cn(
+                    'absolute inset-x-0 top-[7px] block h-[1.5px] rounded-full bg-current transition-all duration-300',
+                    mobileOpen ? 'scale-x-0 opacity-0' : 'opacity-100'
+                  )}
+                />
+                <span
+                  className={cn(
+                    'absolute inset-x-0 block h-[1.5px] origin-center rounded-full bg-current transition-all duration-300',
+                    mobileOpen ? 'top-[7px] -rotate-45' : 'top-[11px]'
+                  )}
+                />
+              </div>
+            </Button>
+          </div>
+        </nav>
       </header>
 
       {/* Mobile full-screen overlay */}

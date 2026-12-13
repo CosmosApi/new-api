@@ -177,6 +177,8 @@ it('switches to 24 hours, recounts, and remembers the choice', async () => {
   })
   await renderPage()
   await screen.findByText(/In the last 7 days/)
+  const chart = screen.getByRole('group', { name: 'Spend trend' })
+  expect(within(chart).getAllByRole('button')).toHaveLength(7)
 
   await user.click(screen.getByRole('button', { name: '24 hours' }))
 
@@ -184,6 +186,29 @@ it('switches to 24 hours, recounts, and remembers the choice', async () => {
     await screen.findByText(/In the last 24 hours you made/)
   ).toHaveTextContent('In the last 24 hours you made 1 calls')
   expect(localStorage.getItem('picoapi:overview:range')).toBe('24h')
+  const hourly = screen.getByRole('group', { name: 'Spend trend' })
+  const points = within(hourly).getAllByRole('button')
+  expect(points).toHaveLength(24)
+  expect(points.at(-1)).toHaveAttribute('tabindex', '0')
+})
+
+it('groups smaller slices in the summary and links to the full receipt', async () => {
+  vi.mocked(getUserQuotaDates).mockResolvedValue({
+    success: true,
+    data: Array.from({ length: 7 }, (_, i) =>
+      usageRow(2, `model-${i}`, 700 - i * 100)
+    ),
+  })
+  await renderPage()
+  const title = await screen.findByRole('heading', { name: 'Spend by model' })
+  const mix = within(title.closest('section') as HTMLElement)
+  expect(mix.getAllByRole('listitem')).toHaveLength(6)
+  expect(mix.getByText('Other').parentElement).toHaveTextContent('10.7%')
+  expect(mix.getByRole('button', { name: 'Model receipt' })).toHaveAttribute(
+    'href',
+    '#model-receipt'
+  )
+  expect(document.querySelector('#model-receipt')).toHaveTextContent('model-5')
 })
 
 it('greets an account without calls with a link to create a key', async () => {

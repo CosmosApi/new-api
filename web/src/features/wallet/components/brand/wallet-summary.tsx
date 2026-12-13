@@ -59,19 +59,19 @@ export function WalletSummary(props: WalletSummaryProps) {
   }
 
   return (
-    <div className='grid gap-4 md:grid-cols-2'>
+    <div className='wallet-summary grid gap-4 md:grid-cols-2'>
       <RunwayCard
         balance={balance}
         runway={runway}
         hideTopUp
-        className='h-full'
+        className='console-lens h-full'
       />
       <MonthSpendCard
         thisMonth={months.at(-1)}
         lastMonth={months.at(-2)}
         allTime={props.user?.used_quota ?? 0}
         now={monthly.data?.now ?? now}
-        className='h-full'
+        className='console-lens h-full'
       />
     </div>
   )

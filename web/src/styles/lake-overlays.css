@@ -1,0 +1,124 @@
+/*
+Copyright (C) 2023-2026 QuantumNous
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as
+published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+For commercial licensing, please contact support@quantumnous.com
+*/
+
+/* Portals live outside the page wrapper. Limit their palette to these routes. */
+body:has(.lake-public, .lake-workspace) {
+  :is(
+    [data-slot='dialog-overlay'],
+    [data-slot='alert-dialog-overlay'],
+    [data-slot='sheet-overlay'],
+    [data-slot='drawer-overlay']
+  ) {
+    background-color: rgb(8 29 59 / 16%);
+    backdrop-filter: blur(5px);
+  }
+  :is(
+    [data-slot='dialog-content'],
+    [data-slot='alert-dialog-content'],
+    [data-slot='sheet-content'],
+    [data-slot='drawer-content'],
+    [data-slot='select-content'],
+    [data-slot='popover-content'],
+    [data-slot='dropdown-menu-content'],
+    [data-slot='dropdown-menu-sub-content']
+  ) {
+    --foreground: #102744;
+    --background: #f8fcff;
+    --muted-foreground: #465f79;
+    --primary: #102c4a;
+    --primary-foreground: var(--background);
+    --ring: #1471bf;
+    --muted: #e1edf6;
+    --lake-edge: #fff;
+    .dark & {
+      --foreground: #f3f8ff;
+      --background: #102849;
+      --muted-foreground: #bbcee6;
+      --primary: #e6f4ff;
+      --ring: #90d3ff;
+      --muted: #203957;
+      --lake-edge: #d7ebff80;
+    }
+    --accent: var(--muted);
+    --accent-foreground: var(--foreground);
+    --card: var(--background);
+    --card-foreground: var(--foreground);
+    --popover-foreground: var(--foreground);
+    --popover: var(--background);
+    --border: color-mix(in srgb, var(--foreground) 14%, transparent);
+    --input: var(--border);
+    --font-serif:
+      'Public Sans Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+      'PingFang SC', 'Microsoft YaHei', sans-serif;
+    font-family: var(--font-serif);
+    color: var(--foreground);
+    background-color: color-mix(in srgb, var(--background) 92%, transparent);
+    backdrop-filter: blur(24px) saturate(130%);
+    box-shadow:
+      inset 0 1px 1px var(--lake-edge),
+      0 16px 56px -14px #06193055;
+    @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+      background-color: var(--background);
+      backdrop-filter: none;
+    }
+  }
+  :is(
+    [data-slot='popover-content'],
+    [data-slot='select-content'],
+    [data-slot='dropdown-menu-content']
+  ) {
+    border-radius: 16px;
+  }
+  :is([data-slot='dialog-content'], [data-slot='alert-dialog-content']) {
+    border-radius: 26px;
+  }
+  :is(
+    [data-slot='dialog-title'],
+    [data-slot='sheet-title'],
+    [data-slot='drawer-title']
+  ) {
+    font-size: 18px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.4;
+  }
+  :is(
+      [data-slot='dialog-content'],
+      [data-slot='sheet-content'],
+      [data-slot='drawer-content']
+    )
+    :is(
+      [data-slot='input'],
+      [data-slot='select-trigger'],
+      [data-slot='textarea']
+    ) {
+    border-radius: 12px;
+    background-color: color-mix(in srgb, var(--background) 72%, transparent);
+  }
+  :is(
+      [data-slot='dialog-footer'],
+      [data-slot='sheet-footer'],
+      [data-slot='drawer-footer']
+    )
+    button {
+    border-radius: 20px;
+    min-height: 36px;
+    padding-inline: 16px;
+  }
+}

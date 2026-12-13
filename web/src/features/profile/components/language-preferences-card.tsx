@@ -26,7 +26,6 @@ import { TitledCard } from '@/components/ui/titled-card'
 import {
   INTERFACE_LANGUAGE_OPTIONS,
   normalizeInterfaceLanguage,
-  type InterfaceLanguage,
 } from '@/i18n/languages'
 import { handleServerError } from '@/lib/handle-server-error'
 import { createServerError } from '@/lib/server-error-message'
@@ -52,8 +51,7 @@ export function LanguagePreferencesCard(props: LanguagePreferencesCardProps) {
     return normalizeInterfaceLanguage(settings.language || i18n.language)
   }, [props.profile?.setting, i18n.language])
 
-  const [pendingLanguage, setPendingLanguage] =
-    useState<InterfaceLanguage | null>(null)
+  const [pendingLanguage, setPendingLanguage] = useState<string | null>(null)
   const currentLanguage = pendingLanguage ?? savedLanguage
 
   const handleLanguageChange = async (language: string | null) => {

@@ -104,6 +104,18 @@ describe('price sorting', () => {
       ],
     ],
     [
+      SORT_OPTIONS.REQUEST_PRICE_LOW,
+      [
+        'expr-fixed',
+        'legacy-per-call',
+        'expr-task',
+        'legacy-ratio',
+        'expr-tokens',
+        'expr-long-context',
+        'expr-input-only',
+      ],
+    ],
+    [
       SORT_OPTIONS.REQUEST_PRICE_HIGH,
       [
         'expr-task',

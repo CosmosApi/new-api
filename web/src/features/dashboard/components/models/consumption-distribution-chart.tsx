@@ -29,6 +29,7 @@ import {
   DEFAULT_TIME_GRANULARITY,
 } from '@/features/dashboard/constants'
 import { processChartData } from '@/features/dashboard/lib'
+import { LAKE_CHART_PALETTE } from '@/features/dashboard/lib/brand-chart-palette'
 import type {
   ConsumptionDistributionChartType,
   QuotaDataItem,
@@ -104,9 +105,20 @@ export function ConsumptionDistributionChart(
         props.loading ? [] : props.data,
         timeGranularity,
         t,
-        chartRadius
+        chartRadius,
+        customization.preset === 'anthropic'
+          ? LAKE_CHART_PALETTE[resolvedTheme]
+          : undefined
       ),
-    [props.data, props.loading, timeGranularity, t, chartRadius]
+    [
+      props.data,
+      props.loading,
+      timeGranularity,
+      t,
+      chartRadius,
+      customization.preset,
+      resolvedTheme,
+    ]
   )
   const spec = chartType === 'bar' ? chartData.spec_line : chartData.spec_area
   const specType = typeof spec?.type === 'string' ? spec.type : chartType
@@ -120,7 +132,7 @@ export function ConsumptionDistributionChart(
   ].join('-')
 
   return (
-    <div className='overflow-hidden rounded-lg border'>
+    <div className='lake-chart overflow-hidden rounded-lg border'>
       <div className='flex w-full flex-col gap-1.5 border-b px-3 py-2 sm:gap-3 sm:px-5 sm:py-3 lg:flex-row lg:items-center lg:justify-between'>
         <div className='flex items-center gap-2'>
           <IconBadge tone='success' size='sm'>
@@ -139,6 +151,7 @@ export function ConsumptionDistributionChart(
               <button
                 key={item.value}
                 type='button'
+                aria-pressed={chartType === item.value}
                 onClick={() => setChartType(item.value)}
                 className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors ${
                   chartType === item.value

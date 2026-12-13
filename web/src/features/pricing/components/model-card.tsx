@@ -280,9 +280,9 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
     <Card
       data-card-hover='false'
       onPointerMove={trackCardSpotlight}
-      className='pico-model-card pico-model-strip group/model min-w-0 gap-0 py-0 ring-border/75 hover:ring-primary/35'
+      className='pico-model-card pico-model-strip group/model ring-border/75 hover:ring-primary/35 min-w-0 gap-0 py-0'
     >
-      <div className='grid grid-cols-1 items-center gap-4 px-4 py-4 sm:px-5 lg:grid-cols-[minmax(250px,1.95fr)_minmax(165px,1.05fr)_minmax(240px,1.4fr)_minmax(235px,1.15fr)_auto] lg:gap-5'>
+      <div className='market-model-content'>
         {/* Zone 1: Model Identity, Vendor & Concise Summary */}
         <div className='flex min-w-0 items-start gap-3.5'>
           <div
@@ -407,7 +407,9 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
               )}
             </dl>
           ) : (
-            <span className='text-muted-foreground/50 font-mono text-xs'>—</span>
+            <span className='text-muted-foreground/50 font-mono text-xs'>
+              —
+            </span>
           )}
         </div>
 
@@ -435,7 +437,7 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
         </div>
 
         {/* Zone 4: Live 24h Telemetry Strip */}
-        <div className='border-border/55 min-w-0 border-t pt-3 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-5'>
+        <div className='market-performance min-w-0'>
           <ModelPerfBadge perf={props.perf} />
         </div>
 

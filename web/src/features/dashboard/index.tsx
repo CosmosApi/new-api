@@ -248,7 +248,6 @@ export function Dashboard() {
     []
   )
 
-  const meta = SECTION_META[activeSection] ?? SECTION_META.overview
   const isAdmin = Boolean(userRole && userRole >= ROLE.ADMIN)
   const visibleSections = useMemo(
     () =>
@@ -328,15 +327,15 @@ export function Dashboard() {
 
   return (
     <SectionPageLayout>
-      <SectionPageLayout.Title>{t(meta.titleKey)}</SectionPageLayout.Title>
+      <SectionPageLayout.Title>{t('Dashboard')}</SectionPageLayout.Title>
       <SectionPageLayout.Content>
-        <div className='space-y-3 sm:space-y-4'>
+        <div className='lake-analytics space-y-3 sm:space-y-4'>
           <div className='flex flex-wrap items-center justify-between gap-1.5 sm:gap-2'>
             {showSectionTabs ? (
               <Tabs value={activeSection} onValueChange={handleSectionChange}>
                 <TabsList
                   variant='segment'
-                  className='max-w-full flex-wrap justify-start group-data-horizontal/tabs:h-auto'
+                  className='console-lens max-w-full flex-wrap justify-start group-data-horizontal/tabs:h-auto'
                 >
                   {visibleSections.map((section) => (
                     <TabsTrigger key={section} value={section}>

@@ -20,7 +20,7 @@ import { Layers, Sparkles } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { PublicLayout } from '@/components/layout'
+import { LakePublicLayout } from '@/components/lake/LakePublicLayout'
 import { Footer } from '@/components/layout/components/footer'
 import { PageTransition } from '@/components/page-transition'
 import { toIntlLocale } from '@/i18n/languages'
@@ -191,27 +191,20 @@ export function Pricing() {
 
   if (isLoading) {
     return (
-      <PublicLayout showMainContainer={false}>
+      <LakePublicLayout variant='catalog'>
         <div className='mx-auto w-full max-w-[1440px] px-4 pt-20 pb-12 sm:px-6 lg:px-8'>
           <LoadingSkeleton viewMode={viewMode} />
         </div>
-      </PublicLayout>
+      </LakePublicLayout>
     )
   }
 
   return (
-    <PublicLayout showMainContainer={false}>
-      <PageTransition className='relative mx-auto w-full max-w-[1440px] px-4 pt-20 pb-14 sm:px-6 sm:pt-24 lg:px-8'>
-        {/* Editorial Split Hero */}
-        <header className='border-border/60 mb-6 border-b pb-6 sm:mb-7 sm:pb-7'>
-          <div className='flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between'>
+    <LakePublicLayout variant='catalog'>
+      <PageTransition className='lake-market relative mx-auto w-full max-w-[1440px]'>
+        <header className='market-head'>
+          <div className='market-intro'>
             <div className='max-w-2xl'>
-              <div className='pico-eyebrow mb-3.5 inline-flex items-center gap-2 rounded-full border px-3 py-1'>
-                <span className='pico-eyebrow-dot size-1.5 rounded-full' />
-                <span className='font-mono text-[10px] tracking-[0.14em]'>
-                  PicoAPI · {t('One API. Many possibilities.')}
-                </span>
-              </div>
               <h1 className='font-serif text-[clamp(2.1rem,4.4vw,3.3rem)] leading-[1.08] font-medium tracking-[-0.025em]'>
                 {t('Model Square')}
               </h1>
@@ -223,7 +216,7 @@ export function Pricing() {
             </div>
 
             {/* Live Catalog Telemetry Strip */}
-            <dl className='pico-surface-panel divide-border/60 grid w-full grid-cols-3 divide-x rounded-2xl lg:w-auto lg:min-w-[340px]'>
+            <dl className='lake-lens market-totals grid grid-cols-3 divide-x'>
               <div className='px-4 py-3'>
                 <dt className='text-muted-foreground font-mono text-[10px] tracking-[0.12em] uppercase'>
                   {t('Models')}
@@ -252,7 +245,7 @@ export function Pricing() {
           </div>
 
           {/* Search + Full Manufacturer / Vendor Filter Dock */}
-          <div className='mt-6 space-y-4'>
+          <div className='market-tools'>
             <SearchBar
               value={searchInput}
               onChange={setSearchInput}
@@ -260,14 +253,14 @@ export function Pricing() {
               placeholder={t(
                 'Search model name, provider, endpoint, or tag...'
               )}
-              className='max-w-2xl'
+              className='lake-lens market-search'
             />
 
             {catalogMetrics.vendorPills.length > 0 && (
               <div
                 role='group'
                 aria-label={t('All Vendors')}
-                className='flex flex-wrap items-center gap-2'
+                className='market-vendors'
               >
                 <button
                   type='button'
@@ -412,6 +405,6 @@ export function Pricing() {
         )}
       </PageTransition>
       <Footer />
-    </PublicLayout>
+    </LakePublicLayout>
   )
 }

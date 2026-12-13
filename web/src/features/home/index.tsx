@@ -31,12 +31,13 @@ import {
   BrandCTA,
   BrandFeatures,
   BrandHero,
-  BrandProviders,
   BrandSecurity,
   BrandSteps,
-  ContentBackground,
 } from './components/brand'
+import { PicoMark as Wordmark } from './components/brand/primitives'
 import { useHomePageContent } from './hooks'
+
+import '@/styles/lake-home.css'
 
 const BRAND_LOGO = <PicoMark className='size-full' />
 
@@ -144,21 +145,27 @@ export function Home() {
   }
 
   return (
-    <PublicLayout
-      showMainContainer={false}
-      disableAmbientBackdrop
-      logo={BRAND_LOGO}
-      siteName='PicoAPI'
-    >
-      <BrandHero isAuthenticated={isAuthenticated} />
-      <ContentBackground variant='aurora' className='relative'>
-        <BrandProviders />
-        <BrandFeatures />
-        <BrandSteps />
-        <BrandSecurity />
-        <BrandCTA isAuthenticated={isAuthenticated} />
+    <div className='lake-page'>
+      <PublicLayout
+        showMainContainer={false}
+        disableAmbientBackdrop
+        logo={<Wordmark />}
+        siteName='PicoAPI'
+      >
+        <main>
+          <BrandHero
+            isAuthenticated={isAuthenticated}
+            dark={resolvedTheme === 'dark'}
+          />
+          <div id='overview' className='lake-details'>
+            <BrandFeatures />
+            <BrandSteps />
+            <BrandSecurity />
+            <BrandCTA isAuthenticated={isAuthenticated} />
+          </div>
+        </main>
         <Footer />
-      </ContentBackground>
-    </PublicLayout>
+      </PublicLayout>
+    </div>
   )
 }

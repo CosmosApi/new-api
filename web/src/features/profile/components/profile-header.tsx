@@ -117,7 +117,7 @@ export function ProfileHeader({ profile, loading }: ProfileHeaderProps) {
   return (
     <Card
       data-card-hover='false'
-      className='pico-console-panel gap-0 overflow-hidden rounded-2xl py-0'
+      className='console-lens lake-identity gap-0 overflow-hidden rounded-2xl py-0'
     >
       <CardContent className='p-4 sm:p-6'>
         <div className='flex items-center gap-3 text-left sm:gap-4'>
@@ -178,7 +178,7 @@ export function ProfileHeader({ profile, loading }: ProfileHeaderProps) {
                 </div>
               </div>
 
-              <div className='text-foreground mt-1.5 truncate font-mono text-lg font-bold tracking-tight tabular-nums sm:mt-2 sm:text-2xl'>
+              <div className='text-foreground font-figure mt-1.5 text-lg font-bold tracking-tight [overflow-wrap:anywhere] tabular-nums sm:mt-2 sm:text-2xl'>
                 {item.value}
               </div>
               <div className='text-muted-foreground/60 mt-1 hidden text-xs md:block'>

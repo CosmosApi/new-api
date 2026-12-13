@@ -18,13 +18,14 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import type { LucideIcon } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
+import { Curve } from 'recharts'
 
 import { IconBadge, type IconBadgeTone } from '@/components/ui/icon-badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 
 type StatCardTone = 'accent-1' | 'accent-2' | 'accent-3'
-type StatCardSparklineVariant = 'bars' | 'line'
+type StatCardSparklineVariant = 'bars' | 'line' | 'smooth'
 type StatCardDetailTone =
   | 'default'
   | 'muted'
@@ -39,9 +40,10 @@ export interface StatCardDetail {
 }
 
 interface StatCardProps {
+  className?: string
   title: string
   value: string | number
-  description: string
+  description: ReactNode
   icon: LucideIcon
   sparkline?: number[]
   sparklineVariant?: StatCardSparklineVariant
@@ -130,26 +132,20 @@ function buildLineSparkline(values?: number[]) {
     return { x, y }
   })
 
-  const linePath = points
-    .map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x} ${point.y}`)
-    .join(' ')
-  const firstPoint = points.at(0)
-  const lastPoint = points.at(-1)
-  if (!firstPoint || !lastPoint) return null
-  const areaPath = `${linePath} L ${lastPoint.x} ${height} L ${firstPoint.x} ${height} Z`
-
-  return {
-    areaPath,
-    linePath,
-  }
+  return points
 }
 
-function LineSparkline(props: { values?: number[]; tone: StatCardTone }) {
+function LineSparkline(props: {
+  values?: number[]
+  tone: StatCardTone
+  smooth: boolean
+}) {
   const rawGradientId = useId()
   const gradientId = `stat-card-line-${rawGradientId.replaceAll(':', '')}`
-  const paths = buildLineSparkline(props.values)
+  const points = buildLineSparkline(props.values)
+  const type = props.smooth ? 'monotoneX' : 'linear'
 
-  if (!paths) return <div className='h-8' aria-hidden='true' />
+  if (!points) return <div className='h-8' aria-hidden='true' />
 
   return (
     <div
@@ -170,9 +166,16 @@ function LineSparkline(props: { values?: number[]; tone: StatCardTone }) {
             <stop offset='100%' stopColor='currentColor' stopOpacity='0' />
           </linearGradient>
         </defs>
-        <path d={paths.areaPath} fill={`url(#${gradientId})`} />
-        <path
-          d={paths.linePath}
+        <Curve
+          type={type}
+          points={points}
+          baseLine={36}
+          stroke='none'
+          fill={`url(#${gradientId})`}
+        />
+        <Curve
+          type={type}
+          points={points}
           fill='none'
           stroke='currentColor'
           strokeLinecap='round'
@@ -291,8 +294,14 @@ export function StatCard(props: StatCardProps) {
   let visualization: ReactNode
   if (props.details?.length) {
     visualization = <StatCardDetails details={props.details} />
-  } else if (sparklineVariant === 'line') {
-    visualization = <LineSparkline values={props.sparkline} tone={tone} />
+  } else if (sparklineVariant !== 'bars') {
+    visualization = (
+      <LineSparkline
+        smooth={sparklineVariant === 'smooth'}
+        values={props.sparkline}
+        tone={tone}
+      />
+    )
   } else {
     visualization = <BarSparkline values={props.sparkline} tone={tone} />
   }
@@ -301,7 +310,8 @@ export function StatCard(props: StatCardProps) {
     <div
       className={cn(
         'pico-stat-card group flex flex-col justify-between sm:min-h-32 sm:gap-3',
-        props.compactMobile ? 'gap-1' : 'gap-1.5'
+        props.compactMobile ? 'gap-1' : 'gap-1.5',
+        props.className
       )}
     >
       <div className='flex items-start justify-between gap-1'>

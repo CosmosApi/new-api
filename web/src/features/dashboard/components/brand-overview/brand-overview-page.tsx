@@ -17,14 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
-import {
-  ArrowUpRight,
-  BookOpen,
-  FileText,
-  KeyRound,
-  Sparkles,
-  Wallet,
-} from 'lucide-react'
+import { BookOpen, FileText, KeyRound, Sparkles, Wallet } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -61,6 +54,7 @@ import { ActivityHeatmap } from './activity-heatmap'
 import { GettingStarted } from './getting-started'
 import { KeyUsage } from './key-usage'
 import { ModelReceipt } from './model-receipt'
+import { ModelShare } from './model-share'
 import { RecentCalls } from './recent-calls'
 import { RunwayCard } from './runway-card'
 import { SpendTrend } from './spend-trend'
@@ -169,37 +163,32 @@ export function BrandOverviewPage() {
       to: '/keys' as const,
       icon: KeyRound,
       label: t('API Keys'),
-      accent: 'text-primary bg-primary/10 border-primary/20',
     },
     {
       to: '/wallet' as const,
       icon: Wallet,
       label: t('Wallet'),
-      accent: 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
     },
     {
       to: '/pricing' as const,
       icon: Sparkles,
       label: t('Model Square'),
-      accent: 'text-[var(--pico-cyan)] bg-[var(--pico-cyan)]/10 border-[var(--pico-cyan)]/20',
     },
     {
-      to: '/usage-logs/common' as const,
+      to: '/usage-logs' as const,
       icon: FileText,
       label: t('Usage Logs'),
-      accent: 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20',
     },
     {
       to: '/docs' as const,
       icon: BookOpen,
       label: t('Documentation'),
-      accent: 'text-sky-600 dark:text-sky-400 bg-sky-500/10 border-sky-500/20',
     },
   ]
 
   return (
     <SectionPageLayout>
-      <SectionPageLayout.Title>{t('Overview')}</SectionPageLayout.Title>
+      <SectionPageLayout.Title>{t('Usage overview')}</SectionPageLayout.Title>
       <SectionPageLayout.Actions>
         <ToggleGroup
           value={[range]}
@@ -210,7 +199,7 @@ export function BrandOverviewPage() {
           variant='outline'
           size='sm'
           aria-label={t('Time range')}
-          className='bg-card/80 rounded-xl'
+          className='console-lens console-range'
         >
           {RANGES.map((value) => (
             <ToggleGroupItem key={value} value={value}>
@@ -221,122 +210,100 @@ export function BrandOverviewPage() {
       </SectionPageLayout.Actions>
       <SectionPageLayout.Content>
         {usage.isLoading ? (
-          <div className='grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]'>
-            <Skeleton className='h-16 rounded-2xl lg:col-span-2' />
-            <Skeleton className='h-44 rounded-2xl' />
-            <Skeleton className='h-44 rounded-2xl' />
-            <Skeleton className='h-72 rounded-2xl lg:col-span-2' />
+          <div className='console-overview' aria-busy>
+            <div className='console-metrics'>
+              {['balance', 'spend', 'calls', 'tokens'].map((name) => (
+                <Skeleton key={name} className='h-32 rounded-3xl sm:h-40' />
+              ))}
+            </div>
+            <div className='console-charts'>
+              <Skeleton className='h-80 rounded-3xl' />
+              <Skeleton className='h-80 rounded-3xl' />
+            </div>
           </div>
         ) : (
-          <CardStaggerContainer className='grid gap-4 lg:grid-cols-[minmax(0,1fr)_21rem]'>
-            {/* Vercel / Linear style quick-launch bento bar */}
-            <CardStaggerItem className='lg:col-span-2'>
-              <nav
-                aria-label={t('Quick actions')}
-                className='grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5'
-              >
-                {quickLaunchItems.map((item) => {
-                  const Icon = item.icon
-                  return (
-                    <Link
-                      key={item.to}
-                      to={item.to}
-                      onPointerMove={(event) => {
-                        const rect = event.currentTarget.getBoundingClientRect()
-                        event.currentTarget.style.setProperty(
-                          '--spot-x',
-                          `${event.clientX - rect.left}px`
-                        )
-                        event.currentTarget.style.setProperty(
-                          '--spot-y',
-                          `${event.clientY - rect.top}px`
-                        )
-                      }}
-                      className='pico-quick-tile pico-spotlight-interactive group flex items-center justify-between gap-2.5 px-3.5 py-3'
-                    >
-                      <span className='flex min-w-0 items-center gap-2.5'>
-                        <span
-                          className={`flex size-8 shrink-0 items-center justify-center rounded-xl border ${item.accent}`}
-                        >
-                          <Icon aria-hidden='true' className='size-4' />
-                        </span>
-                        <span className='truncate text-sm font-medium'>
-                          {item.label}
-                        </span>
-                      </span>
-                      <ArrowUpRight
-                        aria-hidden='true'
-                        className='text-muted-foreground/60 group-hover:text-foreground size-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5'
-                      />
-                    </Link>
-                  )
-                })}
-              </nav>
-            </CardStaggerItem>
+          <div className='console-overview'>
             {showOnboarding && (
-              <CardStaggerItem className='lg:col-span-2'>
-                <GettingStarted {...steps} onDismiss={dismissOnboarding} />
-              </CardStaggerItem>
+              <GettingStarted {...steps} onDismiss={dismissOnboarding} />
             )}
-            <CardStaggerItem>
+            <div className='console-metrics'>
+              <RunwayCard
+                compact
+                balance={balance}
+                runway={derived.runway}
+                className='console-lens console-metric balance-metric'
+              />
               <UsageSummaryCard
                 range={range}
                 summary={derived.summary}
+                buckets={derived.trend}
                 hideCallToAction={showOnboarding}
-                className='h-full'
               />
-            </CardStaggerItem>
-            <CardStaggerItem>
-              <RunwayCard
-                balance={balance}
-                runway={derived.runway}
-                className='h-full'
-              />
-            </CardStaggerItem>
+            </div>
             {hasHistory && (
-              <>
-                <CardStaggerItem className='lg:col-span-2'>
-                  <SpendTrend
-                    range={range}
-                    buckets={derived.trend}
-                    totalQuota={derived.summary.current.quota}
-                  />
-                </CardStaggerItem>
-                <CardStaggerItem className='lg:col-span-2'>
-                  <ModelReceipt rows={derived.breakdown} />
-                </CardStaggerItem>
-                <CardStaggerItem className='lg:col-span-2'>
-                  <div className='grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]'>
-                    <ActivityHeatmap matrix={derived.activity} now={now} />
-                    <KeyUsage
-                      rows={keyRows}
-                      loading={keyUsage.loading}
-                      now={now}
+              <div className='console-charts'>
+                <SpendTrend
+                  key={range}
+                  range={range}
+                  buckets={derived.trend}
+                  totalQuota={derived.summary.current.quota}
+                  calls={derived.summary.current.count}
+                />
+                <ModelShare rows={derived.breakdown} />
+              </div>
+            )}
+            <nav
+              aria-label={t('Quick actions')}
+              className='console-lens console-dock'
+            >
+              {quickLaunchItems.map((item) => (
+                <Link key={item.to} to={item.to} title={item.label}>
+                  <item.icon aria-hidden />
+                  <span>{item.label}</span>
+                </Link>
+              ))}
+            </nav>
+            <CardStaggerContainer className='console-reports'>
+              {hasHistory && (
+                <>
+                  <CardStaggerItem className='lg:col-span-2'>
+                    <div id='model-receipt'>
+                      <ModelReceipt rows={derived.breakdown} />
+                    </div>
+                  </CardStaggerItem>
+                  <CardStaggerItem className='lg:col-span-2'>
+                    <div className='grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]'>
+                      <ActivityHeatmap matrix={derived.activity} now={now} />
+                      <KeyUsage
+                        rows={keyRows}
+                        loading={keyUsage.loading}
+                        now={now}
+                      />
+                    </div>
+                  </CardStaggerItem>
+                  <CardStaggerItem className='lg:col-span-2'>
+                    <RecentCalls
+                      logs={recent.data ?? []}
+                      loading={recent.isLoading}
                     />
+                  </CardStaggerItem>
+                </>
+              )}
+              {showContent && (
+                <CardStaggerItem className='lg:col-span-2'>
+                  <div className='grid gap-4 lg:grid-cols-2'>
+                    {visibility.announcements && <AnnouncementsPanel />}
+                    {visibility.faq && <FAQPanel />}
                   </div>
                 </CardStaggerItem>
+              )}
+              {isAdmin && (
                 <CardStaggerItem className='lg:col-span-2'>
-                  <RecentCalls
-                    logs={recent.data ?? []}
-                    loading={recent.isLoading}
-                  />
+                  <PerformanceHealthPanel />
                 </CardStaggerItem>
-              </>
-            )}
-            {showContent && (
-              <CardStaggerItem className='lg:col-span-2'>
-                <div className='grid gap-4 lg:grid-cols-2'>
-                  {visibility.announcements && <AnnouncementsPanel />}
-                  {visibility.faq && <FAQPanel />}
-                </div>
-              </CardStaggerItem>
-            )}
-            {isAdmin && (
-              <CardStaggerItem className='lg:col-span-2'>
-                <PerformanceHealthPanel />
-              </CardStaggerItem>
-            )}
-          </CardStaggerContainer>
+              )}
+            </CardStaggerContainer>
+          </div>
         )}
       </SectionPageLayout.Content>
     </SectionPageLayout>

@@ -76,7 +76,8 @@ export function processChartData(
   data: QuotaDataItem[],
   timeGranularity: TimeGranularity = 'day',
   t?: TFunction,
-  chartCornerRadius?: number
+  chartCornerRadius?: number,
+  palette?: readonly string[]
 ): ProcessedChartData {
   const tt: TFunction = t ?? ((x) => x)
   const otherLabel = tt('Other')
@@ -281,7 +282,9 @@ export function processChartData(
         (modelTotalsMap.get(a)?.quota ?? 0) || a.localeCompare(b)
   )
   const modelColorDomain = [...new Set([...sortedModels, otherLabel])]
-  const modelColorRange = getDashboardChartColors(modelColorDomain.length)
+  const modelColorRange = palette
+    ? [...palette]
+    : getDashboardChartColors(modelColorDomain.length)
   const otherColor = modelColorRange[modelColorDomain.indexOf(otherLabel)]
   const otherTooltipColor =
     typeof otherColor === 'string' ? otherColor : '#FF8A00'
@@ -514,8 +517,9 @@ export function processChartData(
       legends: { visible: true, selectMode: 'single' },
       color: modelColor,
       bar: {
+        ...(palette && { style: { cornerRadius: [5, 5, 0, 0] } }),
         state: {
-          hover: { stroke: '#000', lineWidth: 1 },
+          hover: { stroke: palette ? '#ffffff99' : '#000', lineWidth: 1 },
         },
       },
       tooltip: {
@@ -681,8 +685,9 @@ export function processChartData(
         text: tt('Call Count Ranking'),
       },
       bar: {
+        ...(palette && { style: { cornerRadius: [5, 5, 0, 0] } }),
         state: {
-          hover: { stroke: '#000', lineWidth: 1 },
+          hover: { stroke: palette ? '#ffffff99' : '#000', lineWidth: 1 },
         },
       },
       tooltip: {

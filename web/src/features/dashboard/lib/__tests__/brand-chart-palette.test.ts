@@ -18,10 +18,10 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { afterEach, describe, expect, it } from 'vitest'
 
+import { THEME_STORAGE_KEYS } from '@/lib/theme-storage'
+
 import { BRAND_CHART_PALETTE } from '../brand-chart-palette'
 import { getDashboardChartColors } from '../charts'
-
-const PRESET_KEY = 'newapi:theme:v1:preset'
 
 afterEach(() => {
   localStorage.clear()
@@ -36,7 +36,7 @@ describe('dashboard chart colors', () => {
   })
 
   it('keeps the chart library colors for another stored preset', () => {
-    localStorage.setItem(PRESET_KEY, 'ocean-breeze')
+    localStorage.setItem(THEME_STORAGE_KEYS.preset, 'ocean-breeze')
 
     const colors = getDashboardChartColors(3)
 
@@ -45,7 +45,7 @@ describe('dashboard chart colors', () => {
   })
 
   it('keeps the chart library colors for the base default preset', () => {
-    localStorage.setItem(PRESET_KEY, 'default')
+    localStorage.setItem(THEME_STORAGE_KEYS.preset, 'default')
 
     expect(getDashboardChartColors(3)).not.toContain('#d97757')
   })

@@ -144,7 +144,7 @@ function UsageLogsContent() {
               <Tabs value={activeCategory} onValueChange={handleSectionChange}>
                 <TabsList
                   variant='segment'
-                  className='max-w-full flex-wrap justify-start group-data-horizontal/tabs:h-auto'
+                  className='console-lens max-w-full flex-wrap justify-start group-data-horizontal/tabs:h-auto'
                 >
                   {visibleSections.map((section) => (
                     <TabsTrigger key={section} value={section}>

@@ -39,6 +39,30 @@ export const BRAND_CHART_PALETTE = [
   '#7fa8a3', // cactus
 ] as const
 
+// Matches the model-share ring in the lake overview.
+export const LAKE_CHART_PALETTE = {
+  light: [
+    '#448bda',
+    '#48b6a9',
+    '#fbac68',
+    '#9986d7',
+    '#ea8693',
+    '#87bfda',
+    '#7ba75a',
+    '#dc8861',
+  ],
+  dark: [
+    '#71b4ff',
+    '#59d1bf',
+    '#ffb475',
+    '#b39df0',
+    '#f594a1',
+    '#8ccddf',
+    '#96ce80',
+    '#ff9b76',
+  ],
+} as const
+
 /**
  * The palette for the active theme preset, or null for presets that keep the
  * chart library's default colours. Reads the stored preference, not the

@@ -19,6 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import { Link, useRouterState } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { PicoGlyph } from '@/components/brand/pico-mark'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { LanguageSwitcher } from '@/components/language-switcher'
 import { NotificationPopover } from '@/components/notification-popover'
@@ -30,7 +31,7 @@ import { SystemUpdateAction } from '@/features/system-update/system-update-actio
 import { useNotifications } from '@/hooks/use-notifications'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { useTopNavLinks } from '@/hooks/use-top-nav-links'
-import { normalizeSystemName } from '@/lib/constants'
+import { DEFAULT_LOGO, normalizeSystemName } from '@/lib/constants'
 import { cn } from '@/lib/utils'
 
 import { defaultTopNavLinks } from '../config/top-nav.config'
@@ -41,6 +42,7 @@ import { HeaderLogo } from './header-logo'
 import { TopNav } from './top-nav'
 
 type AppHeaderProps = {
+  lake?: boolean
   navLinks?: TopNavLink[]
   showTopNav?: boolean
   leftContent?: React.ReactNode
@@ -52,6 +54,7 @@ type AppHeaderProps = {
 }
 
 export function AppHeader({
+  lake = false,
   navLinks = defaultTopNavLinks,
   showTopNav = true,
   leftContent,
@@ -71,22 +74,25 @@ export function AppHeader({
   })
   const displaySiteName = normalizeSystemName(systemName)
 
+  let logoContent = (
+    <HeaderLogo
+      src={logo}
+      loading={loading}
+      logoLoaded={logoLoaded}
+      className='size-full rounded-lg object-contain'
+    />
+  )
+  if (lake && logo === DEFAULT_LOGO) {
+    logoContent = <PicoGlyph className='h-full' />
+  }
+  if (loading) logoContent = <Skeleton className='size-full rounded-lg' />
   return (
     <Header className='pico-console-header'>
       {/* Brand mark & wordmark — identical geometry to PublicHeader */}
-      <div className='@container/system-brand flex min-w-0 flex-1 items-center gap-1 lg:min-w-36'>
+      <div className='console-brand @container/system-brand flex min-w-0 flex-1 items-center gap-1 lg:min-w-36'>
         <Link to='/' className='group flex min-w-0 items-center gap-2.5'>
           <div className='flex size-7 shrink-0 items-center justify-center transition-all duration-300 group-hover:scale-105'>
-            {loading ? (
-              <Skeleton className='size-full rounded-lg' />
-            ) : (
-              <HeaderLogo
-                src={logo}
-                loading={loading}
-                logoLoaded={logoLoaded}
-                className='size-full rounded-lg object-contain'
-              />
-            )}
+            {logoContent}
           </div>
           <span
             className='max-w-48 truncate font-serif text-[15px] font-medium tracking-tight'
@@ -103,57 +109,57 @@ export function AppHeader({
       ) : null}
 
       {rightContent ?? (
-        <div className='flex shrink-0 items-center gap-0.5 sm:gap-1'>
+        <div className='console-links flex shrink-0 items-center gap-0.5 sm:gap-1'>
           {/* Desktop unified navigation bar matching PublicHeader */}
           {showTopNav && (
-            <>
-              <nav
-                aria-label={t('Navigation')}
-                className='hidden min-w-0 items-center gap-0.5 lg:flex'
-              >
-                {links.map((link) => {
-                  const isActive = isTopNavLinkActive(pathname, link.href)
-                  if (link.external) {
-                    return (
-                      <a
-                        key={`${link.title}:${link.href}`}
-                        href={link.href}
-                        title={t(link.title)}
-                        target='_blank'
-                        rel='noopener noreferrer'
-                        aria-disabled={link.disabled}
-                        tabIndex={link.disabled ? -1 : undefined}
-                        className={cn(
-                          'text-foreground/75 hover:text-foreground whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors duration-200',
-                          link.disabled && 'pointer-events-none opacity-50'
-                        )}
-                      >
-                        {t(link.title)}
-                      </a>
-                    )
-                  }
+            <nav
+              aria-label={t('Navigation')}
+              className='console-pages hidden min-w-0 items-center gap-0.5 lg:flex'
+            >
+              {links.map((link) => {
+                const isActive = isTopNavLinkActive(pathname, link.href)
+                if (link.external) {
                   return (
-                    <Link
+                    <a
                       key={`${link.title}:${link.href}`}
-                      to={link.href}
+                      href={link.href}
                       title={t(link.title)}
-                      disabled={link.disabled}
-                      aria-current={isActive ? 'page' : undefined}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      aria-disabled={link.disabled}
+                      tabIndex={link.disabled ? -1 : undefined}
                       className={cn(
-                        'relative whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-all duration-200',
-                        isActive
-                          ? 'bg-primary/12 text-foreground shadow-[inset_0_0_0_1px_color-mix(in_oklch,var(--primary)_22%,transparent)]'
-                          : 'text-foreground/72 hover:bg-muted/70 hover:text-foreground',
+                        'text-foreground/75 hover:text-foreground whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors duration-200',
                         link.disabled && 'pointer-events-none opacity-50'
                       )}
                     >
                       {t(link.title)}
-                    </Link>
+                    </a>
                   )
-                })}
-              </nav>
-
-              {/* Compact menu on smaller screens */}
+                }
+                return (
+                  <Link
+                    key={`${link.title}:${link.href}`}
+                    to={link.href}
+                    title={t(link.title)}
+                    disabled={link.disabled}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={cn(
+                      'relative whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-all duration-200',
+                      isActive
+                        ? 'bg-primary/12 text-foreground shadow-[inset_0_0_0_1px_color-mix(in_oklch,var(--primary)_22%,transparent)]'
+                        : 'text-foreground/72 hover:bg-muted/70 hover:text-foreground',
+                      link.disabled && 'pointer-events-none opacity-50'
+                    )}
+                  >
+                    {t(link.title)}
+                  </Link>
+                )
+              })}
+            </nav>
+          )}
+          <div className='console-tools contents'>
+            {showTopNav && (
               <div className='lg:hidden'>
                 <TopNav
                   links={links.map((link) => ({
@@ -162,35 +168,35 @@ export function AppHeader({
                   }))}
                 />
               </div>
-            </>
-          )}
+            )}
 
-          <div className='bg-border/40 mx-1.5 hidden h-4 w-px lg:block' />
+            <div className='bg-border/40 mx-1.5 hidden h-4 w-px lg:block' />
 
-          {showSearch && (
-            <Search className='w-8 flex-none [&>span]:hidden sm:[&>span]:inline' />
-          )}
-          <LanguageSwitcher />
-          <ThemeSwitch />
-          {showNotifications && (
-            <NotificationPopover
-              open={notifications.popoverOpen}
-              onOpenChange={notifications.setPopoverOpen}
-              unreadCount={notifications.unreadCount}
-              activeTab={notifications.activeTab}
-              onTabChange={notifications.setActiveTab}
-              notice={notifications.notice}
-              announcements={notifications.announcements}
-              loading={notifications.loading}
-            />
-          )}
-          {showConfigDrawer && <ConfigDrawer />}
-          {showProfileDropdown && (
-            <>
-              <div className='bg-border/40 mx-1 h-4 w-px' />
-              <ProfileDropdown />
-            </>
-          )}
+            {showSearch && (
+              <Search className='console-search w-8 flex-none [&>span]:hidden sm:[&>span]:inline' />
+            )}
+            <LanguageSwitcher />
+            <ThemeSwitch />
+            {showNotifications && (
+              <NotificationPopover
+                open={notifications.popoverOpen}
+                onOpenChange={notifications.setPopoverOpen}
+                unreadCount={notifications.unreadCount}
+                activeTab={notifications.activeTab}
+                onTabChange={notifications.setActiveTab}
+                notice={notifications.notice}
+                announcements={notifications.announcements}
+                loading={notifications.loading}
+              />
+            )}
+            {showConfigDrawer && <ConfigDrawer />}
+            {showProfileDropdown && (
+              <>
+                <div className='bg-border/40 mx-1 h-4 w-px' />
+                <ProfileDropdown />
+              </>
+            )}
+          </div>
         </div>
       )}
     </Header>
