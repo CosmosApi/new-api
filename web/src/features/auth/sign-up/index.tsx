@@ -30,32 +30,18 @@ export function SignUp() {
   const { status } = useStatus()
 
   return (
-    <AuthLayout>
-      <div className='w-full space-y-8'>
-        <div className='space-y-2'>
-          <h2 className='text-left text-2xl font-semibold tracking-tight'>
-            {t('Create an account')}
-          </h2>
-          <p className='text-muted-foreground text-left text-sm sm:text-base'>
-            {t('Already have an account?')}{' '}
-            <Link
-              to='/sign-in'
-              className='hover:text-primary font-medium underline underline-offset-4'
-            >
-              {t('Sign in')}
-            </Link>
-            .
-          </p>
-        </div>
-
+    <AuthLayout title={t('Create an account')}>
+      {status?.register_enabled === false ||
+      status?.password_register_enabled === false ? (
+        <p>{t('New user registration has been disabled by administrator')}</p>
+      ) : (
         <SignUpForm />
-
-        <TermsFooter
-          variant='sign-up'
-          status={status}
-          className='text-center'
-        />
-      </div>
+      )}
+      <p className='text-muted-foreground'>
+        {t('Already have an account?')}{' '}
+        <Link to='/sign-in'>{t('Sign in')}</Link>
+      </p>
+      <TermsFooter variant='sign-up' status={status} className='text-center' />
     </AuthLayout>
   )
 }

@@ -15,7 +15,10 @@ type turnstileCheckResponse struct {
 func TurnstileCheck() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		if common.TurnstileCheckEnabled {
-			response := c.Query("turnstile")
+			response := c.GetHeader("X-Turnstile-Token")
+			if response == "" {
+				response = c.Query("turnstile")
+			}
 			if response == "" {
 				common.ApiErrorT(c, "Turnstile token is empty")
 				c.Abort()

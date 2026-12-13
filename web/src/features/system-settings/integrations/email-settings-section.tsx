@@ -22,6 +22,7 @@ import { useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
 import { PasswordInput } from '@/components/password-input'
+import { Button } from '@/components/ui/button'
 import {
   Form,
   FormControl,
@@ -94,18 +95,34 @@ export function EmailSettingsSection({
     defaultValues: initialValues,
   })
 
-  const [provider, smtpSSL, smtpStartTLS, quotaRemindEnabled] = useWatch({
-    control: form.control,
-    name: [
-      'EmailProvider',
-      'SMTPSSLEnabled',
-      'SMTPStartTLSEnabled',
-      'QuotaRemindEnabled',
-    ],
-  })
+  const [provider, smtpSSL, smtpStartTLS, quotaRemindEnabled, smtpHost] =
+    useWatch({
+      control: form.control,
+      name: [
+        'EmailProvider',
+        'SMTPSSLEnabled',
+        'SMTPStartTLSEnabled',
+        'QuotaRemindEnabled',
+        'SMTPServer',
+      ],
+    })
   const tokensOnly = getCurrencyDisplay().meta.kind === 'tokens'
   const isSaving = form.formState.isSubmitting || updateOption.isPending
   useResetForm(form, isSaving ? undefined : initialValues)
+
+  function applyResendSmtp() {
+    const dirty = { shouldDirty: true }
+    form.setValue('SMTPServer', 'smtp.resend.com', dirty)
+    form.setValue('SMTPPort', '465', dirty)
+    form.setValue('SMTPAccount', 'resend', dirty)
+    form.setValue('SMTPSSLEnabled', true, dirty)
+    form.setValue('SMTPStartTLSEnabled', false, dirty)
+    form.setValue('SMTPInsecureSkipVerify', false, dirty)
+    form.setValue('SMTPForceAuthLogin', false, dirty)
+    if (!form.getValues('SMTPFrom').trim()) {
+      form.setValue('SMTPFrom', 'onboarding@resend.dev', dirty)
+    }
+  }
 
   const onSubmit = async (values: EmailFormValues) => {
     const securityMode = getSmtpSecurityMode(values)
@@ -354,6 +371,26 @@ export function EmailSettingsSection({
             </>
           ) : (
             <>
+              <div
+                data-settings-form-span='full'
+                className='flex flex-wrap items-center gap-3'
+              >
+                <Button
+                  type='button'
+                  variant='outline'
+                  disabled={isSaving}
+                  onClick={applyResendSmtp}
+                >
+                  Resend SMTP
+                </Button>
+                {smtpHost.trim() === 'smtp.resend.com' && (
+                  <p className='text-muted-foreground flex-1 text-sm'>
+                    {t(
+                      'Use your Resend API key as the SMTP password. The test sender can only email your Resend account. Use a verified domain for public registration.'
+                    )}
+                  </p>
+                )}
+              </div>
               <FormField
                 control={form.control}
                 name='SMTPServer'

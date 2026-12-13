@@ -1,5 +1,18 @@
 {
   "translation": {
+    "Generate randomly": "Случайно",
+    "Generate username": "Создать случайное имя",
+    "Change username": "Изменить имя пользователя",
+    "Use 1–20 letters, numbers, underscores or hyphens. Start with a letter or number.": "От 1 до 20 букв, цифр, дефисов и подчёркиваний. Начните с буквы или цифры.",
+    "Choose a different username.": "Выберите другое имя.",
+    "Username unavailable. Choose another and request a new code.": "Имя недоступно. Выберите другое и запросите новый код.",
+    "Sign in with your new username or your email after saving.": "После сохранения для входа используйте новое имя или почту.",
+    "Confirm changing your username to {{username}}.": "Подтвердите смену имени на {{username}}.",
+    "Use the sample request with your API key.": "Выполните пример запроса со своим ключом API.",
+    "Test mode only sends verification codes to your Resend account email.": "В тестовом режиме коды отправляются только на адрес аккаунта Resend.",
+    "Email registration": "Регистрация по почте",
+    "Register by email first, then link this account in your profile.": "Зарегистрируйтесь по почте и привяжите этот аккаунт в профиле.",
+    "Use your Resend API key as the SMTP password. The test sender can only email your Resend account. Use a verified domain for public registration.": "Укажите API-ключ Resend как пароль SMTP. Тестовый отправитель может писать только на почту аккаунта Resend. Для публичной регистрации подтвердите домен.",
     "360": "360",
     "1000": "1000",
     "10000": "10000",

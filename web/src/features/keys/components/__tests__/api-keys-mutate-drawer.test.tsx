@@ -405,6 +405,32 @@ describe('API key expiry across editing sessions', () => {
 })
 
 describe('API keys mutate drawer streamlined form', () => {
+  test('keeps the quota field mounted and restores a draft limit after toggling unlimited quota', async () => {
+    const payloads: Array<Record<string, unknown>> = []
+    installApiFixtures(payloads)
+    await renderCreateDrawer()
+
+    const toggle = screen.getByRole('switch', { name: 'Unlimited Quota' })
+    const amount = screen.getByRole<HTMLInputElement>('spinbutton', {
+      name: /^Quota/,
+    })
+    expect(amount).toBeVisible()
+    expect(amount).toBeDisabled()
+    fireEvent.click(toggle)
+    expect(amount).toBeEnabled()
+    changeInput(amount, '27')
+    fireEvent.click(toggle)
+    expect(amount).toBeDisabled()
+    fireEvent.click(toggle)
+    expect(amount).toHaveValue(27)
+
+    changeInput(getControlByLabel('Name'), 'limited')
+    fireEvent.click(findButton('Save changes', true))
+    await waitFor(() => expect(payloads).toHaveLength(1))
+    expect(payloads[0]?.unlimited_quota).toBe(false)
+    expect(Number(payloads[0]?.remain_quota)).toBeGreaterThan(0)
+  })
+
   test('exposes optional model selection directly and omits unused section headers and IP/quota-query controls', async () => {
     const createdPayloads: Array<Record<string, unknown>> = []
     installApiFixtures(createdPayloads)

@@ -70,6 +70,7 @@ import {
   getDefaultDays,
   getFlowStages,
 } from '@/features/dashboard/lib'
+import { LAKE_CHART_PALETTE } from '@/features/dashboard/lib/brand-chart-palette'
 import {
   compactFlowSelectionLabel,
   flowDisplayState,
@@ -350,6 +351,7 @@ export function FlowCharts(props: FlowChartsProps) {
   const flowData = useMemo(
     () =>
       buildDashboardFlowData(isLoading ? [] : (flowRows ?? []), metric, {
+        colorPalette: LAKE_CHART_PALETTE[resolvedTheme],
         role: flowRole,
         selectedUsers,
         selectedNodes,
@@ -365,6 +367,7 @@ export function FlowCharts(props: FlowChartsProps) {
     [
       flowRole,
       flowRows,
+      resolvedTheme,
       isLoading,
       metric,
       overflowMode,
@@ -542,7 +545,7 @@ export function FlowCharts(props: FlowChartsProps) {
 
   return (
     <div className='flex flex-col gap-3'>
-      <div className='flex flex-col gap-2 xl:flex-row xl:items-end xl:justify-between'>
+      <div className='console-lens lake-flow-controls flex flex-col gap-3 xl:flex-row xl:items-end xl:justify-between'>
         <div className='flex min-w-0 flex-wrap items-end gap-2'>
           <div className='flex min-w-0 flex-col gap-1.5'>
             <div className='flex items-center gap-1.5'>
@@ -674,7 +677,7 @@ export function FlowCharts(props: FlowChartsProps) {
         </div>
       </div>
 
-      <div className='overflow-hidden rounded-lg border'>
+      <div className='lake-chart lake-flow-chart overflow-hidden rounded-lg border'>
         <div className='flex w-full flex-col gap-2 border-b px-3 py-2 sm:px-5 sm:py-3 lg:flex-row lg:items-center lg:justify-between'>
           <div className='flex min-w-0 items-center gap-2'>
             <IconBadge tone='info' size='sm'>

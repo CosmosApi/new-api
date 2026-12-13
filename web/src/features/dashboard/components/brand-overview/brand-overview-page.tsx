@@ -223,12 +223,13 @@ export function BrandOverviewPage() {
           </div>
         ) : (
           <div className='console-overview'>
-            {showOnboarding && (
-              <GettingStarted {...steps} onDismiss={dismissOnboarding} />
-            )}
-            <div className='console-metrics'>
+            <div
+              className='console-metrics'
+              data-first-use={!hasHistory || undefined}
+            >
               <RunwayCard
                 compact
+                firstUse={!hasHistory}
                 balance={balance}
                 runway={derived.runway}
                 className='console-lens console-metric balance-metric'
@@ -237,9 +238,12 @@ export function BrandOverviewPage() {
                 range={range}
                 summary={derived.summary}
                 buckets={derived.trend}
-                hideCallToAction={showOnboarding}
+                firstUse={!hasHistory}
               />
             </div>
+            {showOnboarding && (
+              <GettingStarted {...steps} onDismiss={dismissOnboarding} />
+            )}
             {hasHistory && (
               <div className='console-charts'>
                 <SpendTrend
@@ -263,46 +267,48 @@ export function BrandOverviewPage() {
                 </Link>
               ))}
             </nav>
-            <CardStaggerContainer className='console-reports'>
-              {hasHistory && (
-                <>
-                  <CardStaggerItem className='lg:col-span-2'>
-                    <div id='model-receipt'>
-                      <ModelReceipt rows={derived.breakdown} />
-                    </div>
-                  </CardStaggerItem>
-                  <CardStaggerItem className='lg:col-span-2'>
-                    <div className='grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]'>
-                      <ActivityHeatmap matrix={derived.activity} now={now} />
-                      <KeyUsage
-                        rows={keyRows}
-                        loading={keyUsage.loading}
-                        now={now}
+            {(hasHistory || isAdmin || showContent) && (
+              <CardStaggerContainer className='console-reports'>
+                {hasHistory && (
+                  <>
+                    <CardStaggerItem className='lg:col-span-2'>
+                      <div id='model-receipt'>
+                        <ModelReceipt rows={derived.breakdown} />
+                      </div>
+                    </CardStaggerItem>
+                    <CardStaggerItem className='lg:col-span-2'>
+                      <div className='grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]'>
+                        <ActivityHeatmap matrix={derived.activity} now={now} />
+                        <KeyUsage
+                          rows={keyRows}
+                          loading={keyUsage.loading}
+                          now={now}
+                        />
+                      </div>
+                    </CardStaggerItem>
+                    <CardStaggerItem className='lg:col-span-2'>
+                      <RecentCalls
+                        logs={recent.data ?? []}
+                        loading={recent.isLoading}
                       />
+                    </CardStaggerItem>
+                  </>
+                )}
+                {showContent && (
+                  <CardStaggerItem className='lg:col-span-2'>
+                    <div className='grid gap-4 lg:grid-cols-2'>
+                      {visibility.announcements && <AnnouncementsPanel />}
+                      {visibility.faq && <FAQPanel />}
                     </div>
                   </CardStaggerItem>
+                )}
+                {isAdmin && (
                   <CardStaggerItem className='lg:col-span-2'>
-                    <RecentCalls
-                      logs={recent.data ?? []}
-                      loading={recent.isLoading}
-                    />
+                    <PerformanceHealthPanel />
                   </CardStaggerItem>
-                </>
-              )}
-              {showContent && (
-                <CardStaggerItem className='lg:col-span-2'>
-                  <div className='grid gap-4 lg:grid-cols-2'>
-                    {visibility.announcements && <AnnouncementsPanel />}
-                    {visibility.faq && <FAQPanel />}
-                  </div>
-                </CardStaggerItem>
-              )}
-              {isAdmin && (
-                <CardStaggerItem className='lg:col-span-2'>
-                  <PerformanceHealthPanel />
-                </CardStaggerItem>
-              )}
-            </CardStaggerContainer>
+                )}
+              </CardStaggerContainer>
+            )}
           </div>
         )}
       </SectionPageLayout.Content>

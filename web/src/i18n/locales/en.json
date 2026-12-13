@@ -1,5 +1,18 @@
 {
   "translation": {
+    "Generate randomly": "Randomize",
+    "Generate username": "Generate username",
+    "Change username": "Change username",
+    "Use 1–20 letters, numbers, underscores or hyphens. Start with a letter or number.": "Use 1–20 letters, numbers, underscores or hyphens. Start with a letter or number.",
+    "Choose a different username.": "Choose a different username.",
+    "Username unavailable. Choose another and request a new code.": "Username unavailable. Choose another and request a new code.",
+    "Sign in with your new username or your email after saving.": "Sign in with your new username or your email after saving.",
+    "Confirm changing your username to {{username}}.": "Confirm changing your username to {{username}}.",
+    "Use the sample request with your API key.": "Use the sample request with your API key.",
+    "Test mode only sends verification codes to your Resend account email.": "Test mode only sends verification codes to your Resend account email.",
+    "Email registration": "Email registration",
+    "Register by email first, then link this account in your profile.": "Register by email first, then link this account in your profile.",
+    "Use your Resend API key as the SMTP password. The test sender can only email your Resend account. Use a verified domain for public registration.": "Use your Resend API key as the SMTP password. The test sender can only email your Resend account. Use a verified domain for public registration.",
     "360": "360",
     "1000": "1000",
     "10000": "10000",

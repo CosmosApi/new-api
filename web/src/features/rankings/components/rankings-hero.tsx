@@ -42,14 +42,8 @@ export function RankingsHero(props: RankingsHeroProps) {
   const { t } = useTranslation()
 
   return (
-    <section className='border-border/60 flex flex-col gap-6 border-b pb-7 md:flex-row md:items-end md:justify-between'>
+    <section className='ranking-heading flex flex-col gap-6 md:flex-row md:items-end md:justify-between'>
       <div className='space-y-2.5'>
-        <div className='pico-eyebrow inline-flex items-center gap-2 rounded-full border px-3 py-1'>
-          <span className='pico-eyebrow-dot size-1.5 rounded-full' />
-          <span className='font-mono text-[10px] tracking-[0.14em]'>
-            PicoAPI · {t('Your models, connected')}
-          </span>
-        </div>
         <h1 className='font-serif text-[clamp(2.1rem,4.6vw,3.25rem)] leading-[1.08] font-medium tracking-[-0.025em]'>
           {t('Rankings')}
         </h1>
@@ -64,7 +58,7 @@ export function RankingsHero(props: RankingsHeroProps) {
       <div
         role='tablist'
         aria-label={t('Period')}
-        className='pico-surface-panel inline-flex w-fit items-center gap-1 rounded-2xl p-1'
+        className='lake-lens inline-flex w-fit items-center gap-1 rounded-2xl p-1'
       >
         {PERIODS.map((p) => {
           const isActive = props.period === p.id

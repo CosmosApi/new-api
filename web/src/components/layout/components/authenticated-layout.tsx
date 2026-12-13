@@ -52,11 +52,24 @@ const lakeSections: Record<string, string> = {
   '/usage-logs/task': 'tasks',
   '/wallet': 'wallet',
   '/profile': 'profile',
+  '/security': 'security',
+  '/usage-logs/audit': 'audit',
+  '/channels': 'channels',
+  '/models': 'models',
+  '/users': 'users',
+  '/redemption-codes': 'redemptions',
+  '/subscriptions': 'subscriptions',
+  '/system-info': 'system-info',
+  '/task-plugins': 'plugins',
+  '/system-settings': 'settings',
 }
 
 export function AuthenticatedLayout(props: AuthenticatedLayoutProps) {
   const section = useRouterState({
-    select: (state) => lakeSections[state.location.pathname.replace(/\/$/, '')],
+    select: (state) => {
+      const path = state.location.pathname.replace(/\/$/, '')
+      return lakeSections[path] ?? lakeSections[`/${path.split('/')[1]}`]
+    },
   })
   const { resolvedTheme } = useTheme()
   const defaultOpen = getCookie('sidebar_state') !== 'false'

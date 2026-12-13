@@ -38,6 +38,7 @@ export type SecurityProofScope =
   | 'account.binding.unbind'
   | 'account.password.set'
   | 'account.password.change'
+  | 'account.username.change'
   | 'account.delete'
   | 'admin.user.create'
   | 'admin.user.update'
@@ -56,6 +57,7 @@ export type VerificationOperation =
       scope: 'account.binding.bind'
       context: { provider: string; email?: string; code?: string }
     }
+  | { scope: 'account.username.change'; context: { username: string } }
   | { scope: 'account.binding.unbind'; context: { provider_id: number } }
   | { scope: 'admin.user.create'; context: { role: number } }
   | {
@@ -94,6 +96,7 @@ export type VerificationOperation =
         | 'channel.key.read'
         | 'account.binding.bind'
         | 'account.binding.unbind'
+        | 'account.username.change'
         | 'access_token.generate'
         | 'access_token.update'
         | 'access_token.revoke'

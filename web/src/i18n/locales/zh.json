@@ -1,5 +1,18 @@
 {
   "translation": {
+    "Generate randomly": "随机生成",
+    "Generate username": "随机生成用户名",
+    "Change username": "修改用户名",
+    "Use 1–20 letters, numbers, underscores or hyphens. Start with a letter or number.": "用户名为 1–20 个字符，可用中文、字母、数字、下划线或短横线，首字符需为文字或数字。",
+    "Choose a different username.": "请填写不同的用户名。",
+    "Username unavailable. Choose another and request a new code.": "用户名不可用，请换一个并重新获取验证码。",
+    "Sign in with your new username or your email after saving.": "保存后，可使用新用户名或邮箱登录。",
+    "Confirm changing your username to {{username}}.": "请确认将用户名改为 {{username}}。",
+    "Use the sample request with your API key.": "填入 API 密钥，试试示例请求。",
+    "Test mode only sends verification codes to your Resend account email.": "测试模式下，验证码仅发送至你的 Resend 账号邮箱。",
+    "Email registration": "邮箱注册",
+    "Register by email first, then link this account in your profile.": "请先使用邮箱注册，再到个人资料中绑定此账号。",
+    "Use your Resend API key as the SMTP password. The test sender can only email your Resend account. Use a verified domain for public registration.": "SMTP 密码填写 Resend API Key。测试发件地址只能向 Resend 账号邮箱发信，开放注册前请换成已验证域名下的发件地址。",
     "360": "360",
     "1000": "1000",
     "10000": "10000",

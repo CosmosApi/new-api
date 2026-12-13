@@ -129,7 +129,7 @@ export function LanguagePreferencesCard(props: LanguagePreferencesCardProps) {
 
   if (props.embedded) {
     return (
-      <div className='border-border/70 bg-muted/20 rounded-xl border p-3.5 sm:p-4'>
+      <div className='lake-language border-border/70 bg-muted/20 rounded-xl border p-3.5 sm:p-4'>
         {content}
       </div>
     )

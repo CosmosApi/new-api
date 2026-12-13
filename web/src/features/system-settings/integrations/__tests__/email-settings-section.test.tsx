@@ -70,6 +70,22 @@ function renderEmail(values: Partial<EmailValues> = {}) {
 afterEach(() => vi.restoreAllMocks())
 
 describe('email delivery settings', () => {
+  it('prefills Resend SMTP with implicit TLS and preserves a custom sender', async () => {
+    const user = renderEmail()
+    await user.click(screen.getByRole('button', { name: 'Resend SMTP' }))
+    expect(screen.getByRole('textbox', { name: 'SMTP Host' })).toHaveValue(
+      'smtp.resend.com'
+    )
+    expect(screen.getByRole('textbox', { name: 'Username' })).toHaveValue(
+      'resend'
+    )
+    expect(screen.getByRole('textbox', { name: 'From Address' })).toHaveValue(
+      'sender@example.com'
+    )
+    expect(screen.getByRole('radio', { name: /SSL\/TLS/ })).toBeChecked()
+    expect(screen.getByDisplayValue('465')).toBeInTheDocument()
+  })
+
   it('keeps balance notifications editable when Resend is selected', async () => {
     const request = vi
       .spyOn(api, 'put')

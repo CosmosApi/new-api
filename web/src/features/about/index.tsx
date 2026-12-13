@@ -17,14 +17,17 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import { PicoMark } from '@/components/brand/pico-mark'
-import { PublicLayout } from '@/components/layout'
+import { PicoGlyph } from '@/components/brand/pico-mark'
+import { LakePublicLayout } from '@/components/lake/LakePublicLayout'
 import { Footer } from '@/components/layout/components/footer'
 import { PageTransition } from '@/components/page-transition'
 import { RichContent } from '@/components/rich-content'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useSystemConfig } from '@/hooks/use-system-config'
+import { DEFAULT_LOGO } from '@/lib/constants'
 import { isHttpUrl, isLikelyHtml } from '@/lib/content-format'
 import { requireServerSuccess } from '@/lib/server-error-message'
 
@@ -32,25 +35,27 @@ import { getAboutContent } from './api'
 
 function EmptyAboutState() {
   const { t } = useTranslation()
-
+  const { logo, systemName } = useSystemConfig()
   return (
-    <div className='flex min-h-[64vh] items-center justify-center px-4 py-12'>
-      <div className='pico-surface-panel max-w-xl space-y-5 rounded-3xl p-10 text-center'>
-        <div className='flex justify-center'>
-          <PicoMark className='size-14' />
-        </div>
-        <div className='space-y-2'>
-          <h2 className='font-serif text-2xl font-medium tracking-tight'>
-            {t('No About Content Set')}
-          </h2>
-          <p className='text-muted-foreground text-sm leading-relaxed'>
-            {t(
-              'The administrator has not configured any about content yet. You can set it in the settings page, supporting HTML or URL.'
-            )}
-          </p>
-        </div>
-      </div>
-    </div>
+    <main className='lake-about-intro'>
+      <article className='lake-lens'>
+        {logo === DEFAULT_LOGO ? (
+          <PicoGlyph className='h-16' />
+        ) : (
+          <img
+            src={logo}
+            alt=''
+            className='size-16 rounded-2xl object-contain'
+          />
+        )}
+        <h1>{systemName}</h1>
+        <p>{t('One API for the leading AI models')}</p>
+        <nav aria-label={t('About')}>
+          <Link to='/docs'>{t('Documentation')}</Link>
+          <Link to='/pricing'>{t('Model Square')}</Link>
+        </nav>
+      </article>
+    </main>
   )
 }
 
@@ -68,45 +73,45 @@ export function About() {
 
   if (isLoading) {
     return (
-      <PublicLayout>
-        <div className='mx-auto flex max-w-4xl flex-col gap-4 py-12'>
+      <LakePublicLayout variant='about'>
+        <div className='lake-reading mx-auto flex max-w-4xl flex-col gap-4 py-12'>
           <Skeleton className='h-8 w-[45%] rounded-xl' />
           <Skeleton className='h-4 w-full' />
           <Skeleton className='h-4 w-[90%]' />
           <Skeleton className='h-4 w-[80%]' />
         </div>
-      </PublicLayout>
+      </LakePublicLayout>
     )
   }
 
   if (!hasContent) {
     return (
-      <PublicLayout showMainContainer={false}>
+      <LakePublicLayout variant='about'>
         <PageTransition className='pt-16'>
           <EmptyAboutState />
         </PageTransition>
         <Footer />
-      </PublicLayout>
+      </LakePublicLayout>
     )
   }
 
   if (isUrl) {
     return (
-      <PublicLayout showMainContainer={false}>
+      <LakePublicLayout variant='about'>
         <iframe
           src={rawContent}
-          className='h-[calc(100vh-4rem)] w-full border-0 pt-16'
+          className='h-svh w-full border-0 pt-24'
           title={t('About')}
           sandbox='allow-forms allow-popups allow-popups-to-escape-sandbox allow-scripts'
         />
-      </PublicLayout>
+      </LakePublicLayout>
     )
   }
 
   if (contentIsHtml) {
     return (
-      <PublicLayout showMainContainer={false}>
-        <div className='pt-16'>
+      <LakePublicLayout variant='about'>
+        <div className='pt-24'>
           <RichContent
             mode='html'
             htmlVariant='isolated'
@@ -115,13 +120,13 @@ export function About() {
           />
         </div>
         <Footer />
-      </PublicLayout>
+      </LakePublicLayout>
     )
   }
 
   return (
-    <PublicLayout showMainContainer={false}>
-      <PageTransition className='mx-auto max-w-4xl px-4 pt-24 pb-16 sm:px-6'>
+    <LakePublicLayout variant='about'>
+      <PageTransition className='lake-reading mx-auto max-w-4xl px-4 pt-24 pb-16 sm:px-6'>
         <article className='pico-surface-panel rounded-3xl p-7 sm:p-10'>
           <RichContent
             mode='markdown'
@@ -131,6 +136,6 @@ export function About() {
         </article>
       </PageTransition>
       <Footer />
-    </PublicLayout>
+    </LakePublicLayout>
   )
 }

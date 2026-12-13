@@ -16,11 +16,9 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Link } from '@tanstack/react-router'
-import { Activity, ArrowRight, Coins, Layers } from 'lucide-react'
+import { Activity, Coins, Layers } from 'lucide-react'
 import { Trans, useTranslation } from 'react-i18next'
 
-import { Button } from '@/components/ui/button'
 import { toIntlLocale } from '@/i18n/languages'
 import { formatCompactNumber, formatNumber, formatQuota } from '@/lib/format'
 
@@ -30,7 +28,6 @@ import type {
   UsageSummary,
 } from '../../lib/brand-overview'
 import { StatCard } from '../ui/stat-card'
-import { OverviewCard } from './overview-card'
 
 // One sentence per range so each language can phrase the period naturally.
 const SENTENCE_KEYS: Record<OverviewRange, string> = {
@@ -45,8 +42,7 @@ interface UsageSummaryCardProps {
   range: OverviewRange
   summary: UsageSummary
   buckets: TrendBucket[]
-  /** Set while the onboarding card already offers the next step. */
-  hideCallToAction?: boolean
+  firstUse?: boolean
 }
 
 /** The overview's opening line: what was spent, and on what. */
@@ -60,28 +56,8 @@ export function UsageSummaryCard(props: UsageSummaryCardProps) {
     maximumFractionDigits: 1,
   })
 
-  if (current.count === 0) {
-    return (
-      <OverviewCard className='console-empty'>
-        <p className='font-serif text-2xl leading-snug font-medium tracking-tight text-balance md:text-3xl'>
-          {t('No calls in this period yet.')}
-        </p>
-        <p className='text-muted-foreground mt-3 text-sm'>
-          {t(
-            'Create an API key, point your client at this site and your usage will appear here.'
-          )}
-        </p>
-        {!props.hideCallToAction && (
-          <Button size='sm' className='group mt-5' render={<Link to='/keys' />}>
-            {t('Create API Key')}
-            <ArrowRight className='transition-transform group-hover:translate-x-0.5' />
-          </Button>
-        )}
-      </OverviewCard>
-    )
-  }
-
   const delta = (currentValue: number, prior: number) => {
+    if (props.firstUse) return null
     if (prior <= 0) return t('No previous data')
     const value = (currentValue - prior) / prior
     return (
@@ -94,6 +70,9 @@ export function UsageSummaryCard(props: UsageSummaryCardProps) {
   return (
     <>
       <p className='sr-only'>
+        {current.count === 0 && (
+          <span>{t('No calls in this period yet.')}</span>
+        )}
         <Trans
           t={t}
           i18nKey={SENTENCE_KEYS[props.range]}

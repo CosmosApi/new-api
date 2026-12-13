@@ -16,11 +16,13 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Activity, BarChart3, WalletCards } from 'lucide-react'
+import { Activity, BarChart3, Pencil, WalletCards } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { StatusBadge } from '@/components/status-badge'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { IconBadge, type IconBadgeTone } from '@/components/ui/icon-badge'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -30,6 +32,7 @@ import { getRoleLabel } from '@/lib/roles'
 
 import { getDisplayName } from '../lib'
 import type { UserProfile } from '../types'
+import { ChangeUsernameDialog } from './change-username-dialog'
 
 // ============================================================================
 // Profile Header Component
@@ -38,9 +41,15 @@ import type { UserProfile } from '../types'
 interface ProfileHeaderProps {
   profile: UserProfile | null
   loading: boolean
+  onProfileUpdate: () => void
 }
 
-export function ProfileHeader({ profile, loading }: ProfileHeaderProps) {
+export function ProfileHeader({
+  profile,
+  loading,
+  onProfileUpdate,
+}: ProfileHeaderProps) {
+  const [editing, setEditing] = useState(false)
   const { t } = useTranslation()
 
   if (loading) {
@@ -131,8 +140,8 @@ export function ProfileHeader({ profile, loading }: ProfileHeaderProps) {
           </Avatar>
 
           <div className='min-w-0 flex-1 space-y-1.5 sm:space-y-2.5'>
-            <div className='flex min-w-0 items-center gap-2'>
-              <h1 className='truncate font-serif text-xl font-medium tracking-tight sm:text-2xl'>
+            <div className='flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1'>
+              <h1 className='max-w-full truncate font-serif text-xl font-medium tracking-tight max-sm:w-full sm:text-2xl'>
                 {displayName}
               </h1>
               <StatusBadge
@@ -148,11 +157,30 @@ export function ProfileHeader({ profile, loading }: ProfileHeaderProps) {
             </div>
 
             <div className='text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs sm:gap-x-4 sm:text-sm'>
-              <span className='truncate'>@{profile.username}</span>
+              <Button
+                type='button'
+                variant='ghost'
+                size='sm'
+                className='-mx-1 max-w-full min-w-0 gap-1.5 px-1'
+                aria-label={t('Change username')}
+                title={t('Change username')}
+                onClick={() => setEditing(true)}
+              >
+                <span className='truncate'>@{profile.username}</span>
+                <Pencil className='size-3.5' aria-hidden />
+              </Button>
+              {editing && (
+                <ChangeUsernameDialog
+                  key={profile.id}
+                  username={profile.username}
+                  onClose={() => setEditing(false)}
+                  onSuccess={onProfileUpdate}
+                />
+              )}
               {profile.email && (
                 <>
-                  <span>•</span>
-                  <span className='truncate'>{profile.email}</span>
+                  <span className='hidden sm:inline'>•</span>
+                  <span className='max-w-full truncate'>{profile.email}</span>
                 </>
               )}
               {profile.group && (

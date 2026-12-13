@@ -13,10 +13,7 @@ type verificationValue struct {
 	time time.Time
 }
 
-const (
-	EmailVerificationPurpose = "v"
-	PasswordResetPurpose     = "r"
-)
+const PasswordResetPurpose = "r"
 
 var verificationMutex sync.Mutex
 var verificationMap map[string]verificationValue

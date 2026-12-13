@@ -101,6 +101,11 @@ func InitEnv() {
 	}
 	SMTPStartTLSEnabled = GetEnvOrDefaultBool("SMTP_STARTTLS_ENABLE", GetEnvOrDefaultBool("SMTP_STARTTLS_ENABLED", false))
 	SMTPInsecureSkipVerify = GetEnvOrDefaultBool("SMTP_INSECURE_SKIP_VERIFY", GetEnvOrDefaultBool("SMTP_TLS_INSECURE_SKIP_VERIFY", false))
+	if os.Getenv("RESEND_SMTP_KEY") != "" {
+		SMTPServer, SMTPPort, SMTPAccount = "smtp.resend.com", 465, "resend"
+		SMTPFrom = GetEnvOrDefaultString("RESEND_SMTP_FROM", "onboarding@resend.dev")
+		SMTPSSLEnabled, SMTPStartTLSEnabled, SMTPInsecureSkipVerify = true, false, false
+	}
 
 	// Parse requestInterval and set RequestInterval
 	requestInterval, _ = strconv.Atoi(os.Getenv("POLLING_INTERVAL"))

@@ -28,7 +28,7 @@ import '@/styles/lake-overlays.css'
 const HOME_PANES =
   '.lake-lens, .pico-nav-pages, .pico-nav-tools, .pico-nav-mobile'
 const CONSOLE_PANES =
-  '.console-lens, .console-pages, .console-tools, .lake-records > :first-child, [data-slot="sidebar-inner"]'
+  '.console-lens, .console-pages, .console-tools, [data-slot="table-page"][data-has-toolbar] > :first-child, [data-slot="sidebar-inner"]'
 
 export function LakeBackdrop(props: { dark: boolean; consoleView?: boolean }) {
   const imageRef = useRef<HTMLImageElement>(null)
@@ -129,7 +129,7 @@ export function LakeBackdrop(props: { dark: boolean; consoleView?: boolean }) {
     changes.observe(root, { childList: true, subtree: true })
     const motion = new MutationObserver(invalidate)
     const outlet = root.querySelector(
-      '.pico-console-surface > div, .lake-market'
+      '.pico-console-surface > div, .lake-market, .lake-reading'
     )
     if (outlet) {
       motion.observe(outlet, { attributes: true, attributeFilter: ['style'] })

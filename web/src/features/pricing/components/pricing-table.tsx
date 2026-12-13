@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import type { Row, PaginationState } from '@tanstack/react-table'
+import type { PaginationState } from '@tanstack/react-table'
 import { useState, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -88,32 +88,32 @@ export function PricingTable(props: PricingTableProps) {
   )
 
   return (
-    <div className='space-y-4'>
-      <div className='pico-surface-panel overflow-hidden rounded-2xl'>
-        <DataTableView
-          table={table}
-          isLoading={isLoading}
-          emptyTitle={t('No Models Found')}
-          emptyDescription={t('No models match your current filters.')}
-          skeletonKeyPrefix='pricing-skeleton'
-          applyHeaderSize
-          getColumnClassName={(_columnId, kind) =>
-            kind === 'header'
-              ? 'text-muted-foreground font-mono text-[11px] uppercase tracking-wider font-medium'
-              : undefined
-          }
-          renderRow={(row: Row<PricingModel>) => (
-            <DataTableRow
-              key={row.id}
-              row={row}
-              className='hover:bg-primary/5 cursor-pointer transition-colors'
-              onClick={() => handleRowClick(row.original)}
-            />
-          )}
-        />
-      </div>
-
-      {!isLoading && models.length > 0 && <DataTablePagination table={table} />}
+    <div className='market-list space-y-4'>
+      <DataTableView
+        table={table}
+        containerClassName='market-table'
+        tableHeaderClassName='sticky top-0 z-20'
+        pinnedColumns={[{ columnId: 'model_name', side: 'left' }]}
+        isLoading={isLoading}
+        emptyTitle={t('No Models Found')}
+        emptyDescription={t('No models match your current filters.')}
+        skeletonKeyPrefix='pricing-skeleton'
+        renderRow={(row, { getCellClassName }) => (
+          <DataTableRow
+            key={row.id}
+            row={row}
+            className='cursor-pointer transition-colors'
+            getColumnClassName={(id) => getCellClassName(id)}
+            cellRenderColumns={columns}
+            onClick={() => handleRowClick(row.original)}
+          />
+        )}
+      />
+      {!isLoading && models.length > 0 && (
+        <div className='lake-lens market-pagination'>
+          <DataTablePagination table={table} />
+        </div>
+      )}
     </div>
   )
 }

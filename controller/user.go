@@ -83,6 +83,14 @@ func Login(c *gin.Context) {
 		Password: password,
 	}
 	err = user.ValidateAndFill()
+	// Preserve exact legacy usernames. New accounts store normalized emails,
+	// even if the password manager kept the original capitalization.
+	if user.Id == 0 && errors.Is(err, model.ErrInvalidCredentials) && strings.Contains(username, "@") {
+		if email := model.NormalizeEmail(username); email != strings.TrimSpace(username) {
+			user = model.User{Username: email, Password: password}
+			err = user.ValidateAndFill()
+		}
+	}
 	if err != nil {
 		switch {
 		case errors.Is(err, model.ErrDatabase):
@@ -214,87 +222,84 @@ func writeLoginResponse(c *gin.Context, user *model.User, bundle *service.AuthBu
 	})
 }
 
-func Register(c *gin.Context) {
-	if !common.RegisterEnabled {
+const usernameRule = "Use 1–20 letters, numbers, underscores or hyphens. Start with a letter or number."
+
+var accountOrigin = http.NewCrossOriginProtection()
+
+func allowEmailRegistration(c *gin.Context) bool {
+	if !common.RegisterEnabled || !common.PasswordRegisterEnabled || !common.PasswordLoginEnabled {
 		common.ApiErrorT(c, "New user registration has been disabled by administrator")
+		return false
+	}
+	if c.ContentType() != "application/json" || accountOrigin.Check(c.Request) != nil {
+		common.ApiErrorT(c, "Invalid parameters")
+		return false
+	}
+	return true
+}
+
+func Register(c *gin.Context) {
+	if !allowEmailRegistration(c) {
 		return
 	}
-	if !common.PasswordRegisterEnabled {
-		common.ApiErrorT(c, "Password registration has been disabled by administrator, please use third-party account verification")
+	var request struct {
+		Username         string `json:"username"`
+		Email            string `json:"email"`
+		VerificationCode string `json:"verification_code"`
+		Password         string `json:"password"`
+		AffCode          string `json:"aff_code"`
+	}
+	if common.DecodeJson(c.Request.Body, &request) != nil || len(request.AffCode) > 32 {
+		common.ApiErrorT(c, "Invalid parameters")
 		return
 	}
-	var user model.User
-	err := common.DecodeJson(c.Request.Body, &user)
+	username := strings.TrimSpace(request.Username)
+	if !service.ValidUsername(username) {
+		common.ApiErrorT(c, usernameRule)
+		return
+	}
+	email, err := service.ValidateAccountEmail(request.Email)
 	if err != nil {
-		common.ApiErrorT(c, "Invalid parameters")
+		writeSecurityOperationError(c, err)
 		return
 	}
-	user.Username = strings.TrimSpace(user.Username)
-	user.Email = model.NormalizeEmail(user.Email)
-	if user.Username == "" {
-		common.ApiErrorT(c, "Invalid parameters")
+	if err := common.ValidateNewAccountPassword(request.Password); err != nil {
+		common.ApiErrorT(c, "Password must contain between 8 and 128 characters.")
 		return
 	}
-	if err := common.Validate.Struct(&user); err != nil {
-		common.ApiErrorT(c, "Invalid input {{error}}", map[string]any{"error": err.Error()})
+	if err := service.ConsumeRegistrationCode(c.Request.Context(), email, request.VerificationCode); err != nil {
+		common.SysLog(common.LogText("Email registration verification rejected"))
+		common.ApiErrorT(c, "Verification code is incorrect or has expired")
 		return
 	}
-	if common.EmailVerificationEnabled {
-		if user.Email == "" || user.VerificationCode == "" {
-			common.ApiErrorT(c, "Email verification is enabled, please enter email address and verification code")
-			return
-		}
-		if !common.VerifyCodeWithKey(user.Email, user.VerificationCode, common.EmailVerificationPurpose) {
-			common.ApiErrorT(c, "Verification code is incorrect or has expired")
-			return
-		}
-		if err := model.EnsureEmailAvailable(user.Email, 0); err != nil {
-			if errors.Is(err, model.ErrEmailAlreadyTaken) {
-				common.ApiErrorT(c, "Email address is already in use")
-				return
-			}
-			common.ApiErrorT(c, "Database error, please contact the administrator")
-			return
-		}
-	}
-	emailForExistCheck := ""
-	if common.EmailVerificationEnabled {
-		emailForExistCheck = user.Email
-	}
-	exist, err := model.CheckUserExistOrDeleted(user.Username, emailForExistCheck)
+	// Only disclose conflicts after mailbox ownership is proven. A legacy
+	// username matching this address would make email sign-in ambiguous.
+	exists, err := model.CheckUserExistOrDeleted(email, email)
 	if err != nil {
 		common.ApiErrorT(c, "Database error, please contact the administrator")
-		common.SysLog(common.LogText("CheckUserExistOrDeleted error: %v", err))
 		return
 	}
-	if exist {
-		common.ApiErrorT(c, "Username already exists or has been deleted")
+	if exists {
+		common.ApiErrorT(c, "Email address is already in use")
 		return
 	}
-	affCode := user.AffCode // this code is the inviter's code, not the user's own code
-	inviterId, _ := model.GetUserIdByAffCode(affCode)
+	if taken, err := model.CheckUserExistOrDeleted(username, ""); err != nil {
+		common.ApiErrorT(c, "Database error, please contact the administrator")
+		return
+	} else if taken {
+		common.ApiErrorT(c, "Username unavailable. Choose another and request a new code.")
+		return
+	}
+	inviterId, _ := model.GetUserIdByAffCode(request.AffCode)
 	cleanUser := model.User{
-		Username:    user.Username,
-		Password:    user.Password,
-		DisplayName: user.Username,
-		InviterId:   inviterId,
-		Role:        common.RoleCommonUser, // 明确设置角色为普通用户
-	}
-	if common.EmailVerificationEnabled {
-		cleanUser.Email = user.Email
+		Username: username, DisplayName: username, Email: email,
+		Password: request.Password, InviterId: inviterId, Role: common.RoleCommonUser,
 	}
 	if err := cleanUser.Insert(inviterId); err != nil {
 		if errors.Is(err, model.ErrEmailAlreadyTaken) {
 			common.ApiErrorT(c, "Email address is already in use")
 			return
 		}
-		common.ApiError(c, err)
-		return
-	}
-
-	// 获取插入后的用户ID
-	var insertedUser model.User
-	if err := model.DB.Where("username = ?", cleanUser.Username).First(&insertedUser).Error; err != nil {
 		common.ApiErrorT(c, "User registration failed or user ID retrieval failed")
 		return
 	}
@@ -308,7 +313,7 @@ func Register(c *gin.Context) {
 		}
 		// 生成默认令牌
 		token := model.Token{
-			UserId:             insertedUser.Id, // 使用插入后的用户ID
+			UserId:             cleanUser.Id,
 			Name:               i18n.T(c, i18n.MsgUserDefaultTokenName, map[string]any{"Username": cleanUser.Username}),
 			Key:                key,
 			CreatedTime:        common.GetTimestamp(),
@@ -860,6 +865,13 @@ func UpdateSelf(c *gin.Context) {
 		return
 	}
 
+	if _, supplied := requestData["username"]; supplied {
+		user.Username = strings.TrimSpace(user.Username)
+		if !service.ValidUsername(user.Username) {
+			common.ApiErrorT(c, usernameRule)
+			return
+		}
+	}
 	if err := common.Validate.StructExcept(&user, "Password"); err != nil {
 		common.ApiErrorT(c, "Invalid input")
 		return
@@ -867,9 +879,39 @@ func UpdateSelf(c *gin.Context) {
 
 	cleanUser := model.User{
 		Id:          c.GetInt("id"),
-		Username:    user.Username,
 		Password:    user.Password,
 		DisplayName: user.DisplayName,
+	}
+	if user.Username != "" {
+		current, err := model.GetUserById(cleanUser.Id, false)
+		if err != nil {
+			common.ApiErrorT(c, "Update failed")
+			return
+		}
+		if user.Username != current.Username {
+			if passwordRequested || c.ContentType() != "application/json" || accountOrigin.Check(c.Request) != nil {
+				common.ApiErrorT(c, "Invalid parameters")
+				return
+			}
+			defer func() {
+				recordUserSecurityAudit(c, current.Id, "user.username_change", map[string]any{"success": succeeded})
+			}()
+			context, err := common.Marshal(service.UsernameChangeContext{Username: user.Username})
+			if err != nil {
+				common.ApiErrorT(c, "Invalid parameters")
+				return
+			}
+			if middleware.RequireSecurityProof(c, service.VerificationOperation{Scope: service.VerificationScopeUsernameChange, Context: context}) == nil {
+				return
+			}
+			cleanUser.Username = user.Username
+			if cleanUser.DisplayName == "" && current.DisplayName == current.Username {
+				cleanUser.DisplayName = user.Username
+			}
+		} else if len(requestData) == 1 {
+			common.ApiErrorT(c, "Choose a different username.")
+			return
+		}
 	}
 	if user.Password != "" {
 		identity, ok := middleware.GetStepUpIdentity(c)
@@ -917,11 +959,21 @@ func UpdateSelf(c *gin.Context) {
 		return
 	}
 	if err := cleanUser.Update(false); err != nil {
-		common.ApiError(c, err)
+		// Let the unique index arbitrate concurrent changes, including
+		// case-only edits on databases with case-insensitive collations.
+		if cleanUser.Username != "" {
+			if taken, _ := model.CheckUserExistOrDeleted(cleanUser.Username, ""); taken {
+				common.ApiErrorT(c, "Username already exists or has been deleted")
+				return
+			}
+		}
+		common.ApiErrorT(c, "Update failed")
 		return
 	}
-
-	c.JSON(http.StatusOK, gin.H{"success": true, "message": ""})
+	succeeded = true
+	c.JSON(http.StatusOK, gin.H{"success": true, "message": "", "data": gin.H{
+		"username": cleanUser.Username, "display_name": cleanUser.DisplayName,
+	}})
 	return
 }
 

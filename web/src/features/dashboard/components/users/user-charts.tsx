@@ -36,6 +36,7 @@ import {
   saveGranularity,
   processUserChartData,
 } from '@/features/dashboard/lib'
+import { LAKE_CHART_PALETTE } from '@/features/dashboard/lib/brand-chart-palette'
 import type {
   ProcessedUserChartData,
   UserChartsFilters,
@@ -151,14 +152,15 @@ export function UserCharts(props: UserChartsProps) {
         isLoading ? [] : (userData ?? []),
         timeGranularity,
         t,
-        topUserLimit
+        topUserLimit,
+        LAKE_CHART_PALETTE[resolvedTheme]
       ),
-    [userData, isLoading, timeGranularity, t, topUserLimit]
+    [userData, isLoading, timeGranularity, t, topUserLimit, resolvedTheme]
   )
 
   return (
     <div className='space-y-3'>
-      <div className='flex items-center gap-1.5 overflow-x-auto pb-1 sm:gap-2'>
+      <div className='console-lens lake-user-controls flex flex-wrap items-center gap-1.5 sm:gap-2'>
         <Tabs
           value={String(selectedRange)}
           onValueChange={(value) => handleRangeChange(Number(value))}
@@ -226,17 +228,30 @@ export function UserCharts(props: UserChartsProps) {
       <div className='grid gap-3'>
         {USER_CHARTS.map((chart) => {
           const spec = chartData[chart.specKey]
+          const title = spec?.title
+          const subtitle =
+            title &&
+            typeof title === 'object' &&
+            'subtext' in title &&
+            typeof title.subtext === 'string'
+              ? title.subtext
+              : null
 
           return (
             <div
               key={chart.value}
-              className='overflow-hidden rounded-lg border'
+              className='lake-chart lake-user-chart overflow-hidden rounded-lg border'
             >
               <div className='flex w-full items-center gap-2 border-b px-3 py-2 sm:px-5 sm:py-3'>
                 <IconBadge tone='info' size='sm'>
                   <Users />
                 </IconBadge>
                 <div className='text-sm font-semibold'>{t(chart.labelKey)}</div>
+                {subtitle && (
+                  <span className='text-muted-foreground text-xs'>
+                    {subtitle}
+                  </span>
+                )}
               </div>
 
               <div className='h-[300px] p-1.5 sm:h-96 sm:p-2'>
@@ -249,6 +264,7 @@ export function UserCharts(props: UserChartsProps) {
                       key={`user-${chart.value}-${topUserLimit}-${resolvedTheme}`}
                       spec={{
                         ...spec,
+                        title: { visible: false },
                         theme: resolvedTheme === 'dark' ? 'dark' : 'light',
                         background: 'transparent',
                       }}

@@ -1,5 +1,18 @@
 {
   "translation": {
+    "Generate randomly": "ランダム",
+    "Generate username": "ユーザー名をランダムに生成",
+    "Change username": "ユーザー名を変更",
+    "Use 1–20 letters, numbers, underscores or hyphens. Start with a letter or number.": "1〜20 文字の文字・数字・下線・ハイフンを使い、文字または数字で始めてください。",
+    "Choose a different username.": "別のユーザー名を入力してください。",
+    "Username unavailable. Choose another and request a new code.": "このユーザー名は使えません。別の名前を選び、コードを再取得してください。",
+    "Sign in with your new username or your email after saving.": "保存後は新しいユーザー名またはメールアドレスでログインできます。",
+    "Confirm changing your username to {{username}}.": "ユーザー名を {{username}} に変更します。",
+    "Use the sample request with your API key.": "API キーを使ってサンプルを試してください。",
+    "Test mode only sends verification codes to your Resend account email.": "テスト中は Resend アカウントのメールアドレスにのみ認証コードが届きます。",
+    "Email registration": "メール登録",
+    "Register by email first, then link this account in your profile.": "メール登録後、プロフィールでこのアカウントを連携してください。",
+    "Use your Resend API key as the SMTP password. The test sender can only email your Resend account. Use a verified domain for public registration.": "SMTP パスワードに Resend API キーを入力してください。テスト送信先は Resend アカウントのメールに限られます。一般登録には認証済みドメインを使用してください。",
     "360": "360",
     "1000": "1000",
     "10000": "10000",

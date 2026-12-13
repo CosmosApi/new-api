@@ -45,6 +45,7 @@ interface RunwayCardProps {
   /** Hide the top-up link, e.g. on the wallet page that holds the form. */
   hideTopUp?: boolean
   compact?: boolean
+  firstUse?: boolean
   className?: string
 }
 
@@ -119,45 +120,49 @@ export function RunwayCard(props: RunwayCardProps) {
       <p
         className={cn(
           'font-figure text-4xl',
-          state === 'empty' && 'text-destructive'
+          state === 'empty' && !props.firstUse && 'text-destructive'
         )}
       >
         {formatQuota(props.balance)}
       </p>
-      <div
-        className={props.compact ? 'console-runway' : undefined}
-        title={line}
-      >
-        {props.compact && <span>{estimate}</span>}
+      {!props.firstUse && (
         <div
-          role='img'
-          aria-label={line}
+          className={props.compact ? 'console-runway' : undefined}
           title={line}
-          className='flex h-3.5 w-full max-w-80 items-stretch gap-[3px]'
         >
-          {Array.from({ length: RUNWAY_DOTS }, (_, i) => (
-            <span
-              key={`day-${i + 1}`}
-              className={cn(
-                'flex-1 rounded-full transition-colors duration-500',
-                i < lit ? DOT_TONE[state] : 'bg-border'
-              )}
-              style={{ transitionDelay: `${i * 15}ms` }}
-            />
-          ))}
+          {props.compact && <span>{estimate}</span>}
+          <div
+            role='img'
+            aria-label={line}
+            title={line}
+            className='flex h-3.5 w-full max-w-80 items-stretch gap-[3px]'
+          >
+            {Array.from({ length: RUNWAY_DOTS }, (_, i) => (
+              <span
+                key={`day-${i + 1}`}
+                className={cn(
+                  'flex-1 rounded-full transition-colors duration-500',
+                  i < lit ? DOT_TONE[state] : 'bg-border'
+                )}
+                style={{ transitionDelay: `${i * 15}ms` }}
+              />
+            ))}
+          </div>
         </div>
-      </div>
-      <p
-        className={
-          props.compact
-            ? 'sr-only'
-            : 'text-muted-foreground text-sm leading-relaxed'
-        }
-      >
-        {line}
-        {(days ?? 0) > RUNWAY_DOTS &&
-          ` ${t('Each dot is one day; showing the first 30.')}`}
-      </p>
+      )}
+      {!props.firstUse && (
+        <p
+          className={
+            props.compact
+              ? 'sr-only'
+              : 'text-muted-foreground text-sm leading-relaxed'
+          }
+        >
+          {line}
+          {(days ?? 0) > RUNWAY_DOTS &&
+            ` ${t('Each dot is one day; showing the first 30.')}`}
+        </p>
+      )}
       {!props.compact && topUp}
     </OverviewCard>
   )

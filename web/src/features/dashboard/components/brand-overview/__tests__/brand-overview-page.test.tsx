@@ -211,7 +211,7 @@ it('groups smaller slices in the summary and links to the full receipt', async (
   expect(document.querySelector('#model-receipt')).toHaveTextContent('model-5')
 })
 
-it('greets an account without calls with a link to create a key', async () => {
+it('keeps all totals and omits the key prompt when an existing user has an idle period', async () => {
   vi.mocked(getUserQuotaDates).mockResolvedValue({ success: true, data: [] })
 
   await renderPage()
@@ -219,9 +219,8 @@ it('greets an account without calls with a link to create a key', async () => {
   expect(
     await screen.findByText('No calls in this period yet.')
   ).toBeInTheDocument()
-  expect(
-    screen.getByRole('button', { name: 'Create API Key' })
-  ).toHaveAttribute('href', '/keys')
+  expect(screen.getByText('Total tokens')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Create API Key' })).toBeNull()
 })
 
 it('flags a recent call whose upstream answered with another model', async () => {
@@ -268,6 +267,14 @@ it('walks a new account through the first steps, ticking the ones done', async (
       'section'
     ) as HTMLElement
   )
+  expect(card.getByRole('button', { name: 'Copy base URL' })).toBeEnabled()
+  expect(card.getByRole('button', { name: 'Copy code' })).toBeEnabled()
+  expect(
+    screen
+      .getByText('Available Balance')
+      .compareDocumentPosition(card.getByText('1 of 3 steps done')) &
+      Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBeTruthy()
   expect(card.getByText('1 of 3 steps done')).toBeInTheDocument()
   expect(card.getByText('(Done)')).toBeInTheDocument()
   expect(card.getByRole('button', { name: 'Create API Key' })).toHaveAttribute(

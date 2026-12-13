@@ -26,6 +26,7 @@ import {
 } from '@/components/data-table'
 import { GroupBadge } from '@/components/group-badge'
 import { StatusBadge } from '@/components/status-badge'
+import { Button } from '@/components/ui/button'
 import { getLobeIcon } from '@/lib/lobe-icon'
 
 import { parseTags } from '../lib/filters'
@@ -56,29 +57,23 @@ export function usePricingColumns(
       cell: ({ row }) => {
         const model = row.original
         const modelIconKey = model.icon || model.vendor_icon
-        const modelIcon = modelIconKey ? getLobeIcon(modelIconKey, 14) : null
+        const modelIcon = modelIconKey ? getLobeIcon(modelIconKey, 18) : null
 
         return (
-          <div className='flex max-w-full min-w-0 items-center gap-2'>
+          <Button
+            type='button'
+            variant='ghost'
+            aria-haspopup='dialog'
+            className='market-name h-auto min-w-0 justify-start gap-2.5 p-0 text-start'
+          >
             {modelIcon}
-            <span className='truncate font-mono text-sm font-medium'>
+            <span className='min-w-0 [overflow-wrap:anywhere] whitespace-normal'>
               {model.model_name}
             </span>
-          </div>
+          </Button>
         )
       },
       minSize: 200,
-    },
-
-    // Type column
-    {
-      accessorKey: 'quota_type',
-      header: t('Type'),
-      cell: ({ row }) => (
-        <ModelBillingModeBadge model={row.original} className='-ml-1.5' />
-      ),
-      size: 110,
-      enableSorting: false,
     },
 
     // Price column
@@ -102,6 +97,15 @@ export function usePricingColumns(
       cell: ({ row }) => (
         <CachedPriceCell model={row.original} options={options} />
       ),
+      size: 110,
+      enableSorting: false,
+    },
+
+    // Type column
+    {
+      accessorKey: 'quota_type',
+      header: t('Type'),
+      cell: ({ row }) => <ModelBillingModeBadge model={row.original} />,
       size: 110,
       enableSorting: false,
     },

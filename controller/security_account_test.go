@@ -463,6 +463,80 @@ func TestSecurityAccountProfileReadsPasswordStatusInOneQuery(t *testing.T) {
 	}
 }
 
+func TestSecurityAccountUsernameChange(t *testing.T) {
+	user, identity := setupSecurityEnrollmentTest(t)
+	require.NoError(t, model.DB.Model(user).Updates(map[string]any{"email": "original@example.test", "display_name": user.Username}).Error)
+	require.NoError(t, model.DB.AutoMigrate(&model.Token{}))
+	key := model.Token{UserId: user.Id, Key: rand.Text(), UnlimitedQuota: true, ExpiredTime: -1, Status: common.TokenStatusEnabled}
+	require.NoError(t, model.DB.Create(&key).Error)
+	require.NoError(t, model.DB.Create(&model.User{Username: "taken", AffCode: "second"}).Error)
+	change := func(username, proof string) bool {
+		body, err := common.Marshal(map[string]string{"username": username})
+		require.NoError(t, err)
+		response := securityEnrollmentRequest(http.MethodPut, "/api/user/self", string(body), proof, identity, UpdateSelf)
+		var result securityEnrollmentResponse
+		require.NoError(t, common.Unmarshal(response.Body.Bytes(), &result))
+		return result.Success
+	}
+	require.False(t, change("new_user", ""))
+	require.False(t, change("bad@example.test", ""))
+	operation := service.VerificationOperation{Scope: "account.username.change", Context: []byte(`{"username":"new_user"}`)}
+	proof := issueSecurityEnrollmentProof(t, identity, operation, service.VerificationMethodPassword)
+	require.False(t, change("another_user", proof))
+	proof = issueSecurityEnrollmentProof(t, identity, operation, service.VerificationMethodPassword)
+	require.True(t, change(" new_user ", proof))
+	require.False(t, change("new_user", proof))
+	operation.Context = []byte(`{"username":"taken"}`)
+	require.False(t, change("taken", issueSecurityEnrollmentProof(t, identity, operation, service.VerificationMethodPassword)))
+	stored, err := model.GetUserById(user.Id, true)
+	require.NoError(t, err)
+	assert.Equal(t, "new_user", stored.Username)
+	assert.Equal(t, stored.Username, stored.DisplayName)
+	assert.Equal(t, "original@example.test", stored.Email)
+	assert.Equal(t, user.Password, stored.Password)
+	assert.Equal(t, user.AuthVersion, stored.AuthVersion)
+	token, err := model.GetTokenById(key.Id)
+	require.NoError(t, err)
+	assert.Equal(t, stored.Id, token.UserId)
+	assert.Equal(t, key.Id, token.Id)
+	assert.True(t, token.Key == key.Key)
+	assert.Equal(t, common.TokenStatusEnabled, token.Status)
+	for _, login := range []string{stored.Username, stored.Email} {
+		candidate := model.User{Username: login, Password: "enrollment-password"}
+		require.NoError(t, candidate.ValidateAndFill())
+		assert.Equal(t, user.Id, candidate.Id)
+	}
+	previous := model.User{Username: user.Username, Password: "enrollment-password"}
+	require.ErrorIs(t, previous.ValidateAndFill(), model.ErrInvalidCredentials)
+
+	require.NoError(t, model.DB.Model(user).Update("display_name", "Custom display").Error)
+	operation.Context = []byte(`{"username":"New_User"}`)
+	require.True(t, change("New_User", issueSecurityEnrollmentProof(t, identity, operation, service.VerificationMethodPassword)))
+	require.False(t, change("new_user", proof))
+	renamed, err := model.GetUserById(user.Id, false)
+	require.NoError(t, err)
+	assert.Equal(t, "Custom display", renamed.DisplayName)
+	assert.Equal(t, "New_User", renamed.Username)
+}
+
+func TestSelfStatsFollowAccountAfterRename(t *testing.T) {
+	user, identity := setupSecurityEnrollmentTest(t)
+	require.NoError(t, model.LOG_DB.AutoMigrate(&model.Log{}))
+	require.NoError(t, model.LOG_DB.Create(&[]model.Log{
+		{UserId: user.Id, Username: "previous", Type: model.LogTypeConsume, Quota: 47, CreatedAt: time.Now().Unix()},
+		{UserId: user.Id + 1, Username: user.Username, Type: model.LogTypeConsume, Quota: 53, CreatedAt: time.Now().Unix()},
+	}).Error)
+	response := securityEnrollmentRequest(http.MethodGet, "/api/log/self/stat", "", "", identity, GetLogsSelfStat)
+	var result struct {
+		Success bool
+		Data    model.Stat
+	}
+	require.NoError(t, common.Unmarshal(response.Body.Bytes(), &result))
+	require.True(t, result.Success, response.Body.String())
+	assert.EqualValues(t, 47, result.Data.Quota)
+	assert.EqualValues(t, 1, result.Data.Rpm)
+}
+
 func TestSecurityAccountProfileUpdateDoesNotRequireProof(t *testing.T) {
 	user, identity := setupSecurityEnrollmentTest(t)
 	response := securityEnrollmentRequest(http.MethodPut, "/api/user/self", `{"display_name":"Updated"}`, "", identity, UpdateSelf)

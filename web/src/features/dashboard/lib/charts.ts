@@ -726,7 +726,8 @@ export function processUserChartData(
   data: QuotaDataItem[],
   timeGranularity: TimeGranularity = 'day',
   t?: TFunction,
-  limit = 10
+  limit = 10,
+  palette: readonly string[] = USER_COLORS
 ): ProcessedUserChartData {
   const tt: TFunction = t ?? ((x) => x)
   const { config } = getCurrencyDisplay()
@@ -791,7 +792,7 @@ export function processUserChartData(
 
   const userColorMap = topUsers.reduce<Record<string, string>>(
     (acc, user, i) => {
-      acc[user] = USER_COLORS[i % USER_COLORS.length]
+      acc[user] = palette[i % palette.length]
       return acc
     },
     {}
@@ -844,6 +845,7 @@ export function processUserChartData(
       yField: 'User',
       seriesField: 'User',
       direction: 'horizontal',
+      barMaxWidth: 42,
       title: {
         visible: true,
         text: tt('User Consumption Ranking'),
@@ -851,7 +853,8 @@ export function processUserChartData(
       },
       legends: { visible: false },
       bar: {
-        state: { hover: { stroke: '#000', lineWidth: 1 } },
+        style: { cornerRadius: [0, 8, 8, 0] },
+        state: { hover: { stroke: '#ffffff99', lineWidth: 1 } },
       },
       label: {
         visible: true,

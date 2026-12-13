@@ -289,6 +289,7 @@ export function ComboboxInput({
         createPortal(
           <div
             ref={dropdownRef}
+            data-slot='combobox-input-content'
             style={{
               position: 'fixed',
               top: dropdown.top,

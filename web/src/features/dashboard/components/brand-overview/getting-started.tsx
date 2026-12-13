@@ -18,7 +18,15 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Check, X } from 'lucide-react'
+import {
+  ArrowUpRight,
+  Check,
+  KeyRound,
+  Send,
+  Terminal,
+  Wallet,
+  X,
+} from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { CopyButton } from '@/components/copy-button'
@@ -59,16 +67,19 @@ export function GettingStarted(props: GettingStartedProps) {
       : window.location.origin
   const baseUrl = `${address.replace(/\/+$/, '')}/v1`
   const model = models.data?.[0] ?? 'MODEL_NAME'
-  const snippet = [
+  const lines = [
     `curl ${baseUrl}/chat/completions \\`,
     '  -H "Content-Type: application/json" \\',
     '  -H "Authorization: Bearer $API_KEY" \\',
-    `  -d '{"model": "${model}", "messages": [{"role": "user", "content": "Hello"}]}'`,
-  ].join('\n')
+    `  -d '{"model": ${JSON.stringify(model)},`,
+    `       "messages": [{"role": "user", "content": "Hello"}]}'`,
+  ]
+  const snippet = lines.join('\n')
 
   const steps = [
     {
       id: 'key',
+      icon: KeyRound,
       done: props.hasKey,
       title: t('Create an API key'),
       desc: t('One key per project makes spend easy to tell apart.'),
@@ -76,6 +87,7 @@ export function GettingStarted(props: GettingStartedProps) {
     },
     {
       id: 'balance',
+      icon: Wallet,
       done: props.hasBalance,
       title: t('Top up your balance'),
       desc: t('Calls are billed per token from your balance.'),
@@ -83,90 +95,100 @@ export function GettingStarted(props: GettingStartedProps) {
     },
     {
       id: 'call',
+      icon: Send,
       done: props.hasCalls,
       title: t('Send your first request'),
-      desc: t(
-        'Use the command below, or point any OpenAI-compatible client at the base URL.'
-      ),
+      desc: t('Use the sample request with your API key.'),
       action: { label: t('Documentation'), to: '/docs' as const },
     },
   ]
 
+  const completed = steps.filter((step) => step.done).length
+  const next = steps.find((step) => !step.done)
+
   return (
     <OverviewCard
       title={t('Get started with {{name}}', { name: brandName })}
-      description={t('{{done}} of 3 steps done', {
-        done: steps.filter((s) => s.done).length,
-      })}
       actions={
-        <Button
-          variant='ghost'
-          size='icon-sm'
-          aria-label={t('Dismiss')}
-          onClick={props.onDismiss}
-        >
-          <X />
-        </Button>
-      }
-      className={props.className}
-    >
-      <ol className='grid gap-4 md:grid-cols-3'>
-        {steps.map((step, i) => (
-          <li key={step.id} className='flex gap-3'>
-            <span
-              className={cn(
-                'flex size-7 shrink-0 items-center justify-center rounded-full border text-xs font-medium',
-                step.done
-                  ? 'border-primary bg-primary text-primary-foreground'
-                  : 'text-muted-foreground'
-              )}
-            >
-              {step.done ? <Check aria-hidden className='size-4' /> : i + 1}
+        <>
+          <span className='setup-progress'>
+            {t('{{done}} of 3 steps done', { done: completed })}
+            <span aria-hidden>
+              {steps.map((step, index) => (
+                <i key={step.id} data-filled={index < completed || undefined} />
+              ))}
             </span>
-            <div className='min-w-0'>
-              <p
-                className={cn(
-                  'text-sm font-medium',
-                  step.done && 'text-muted-foreground line-through'
-                )}
-              >
+          </span>
+          <Button
+            variant='ghost'
+            size='icon-sm'
+            aria-label={t('Dismiss')}
+            onClick={props.onDismiss}
+          >
+            <X />
+          </Button>
+        </>
+      }
+      className={cn('console-lens console-setup', props.className)}
+      bodyClassName='setup-body'
+    >
+      <ol className='setup-steps'>
+        {steps.map((step) => (
+          <li
+            key={step.id}
+            aria-current={next === step ? 'step' : undefined}
+            data-done={step.done || undefined}
+          >
+            <span className='setup-icon'>
+              {step.done ? <Check aria-hidden /> : <step.icon aria-hidden />}
+            </span>
+            <div>
+              <h4>
                 {step.title}
                 {step.done && <span className='sr-only'> ({t('Done')})</span>}
-              </p>
-              <p className='text-muted-foreground mt-0.5 text-xs leading-relaxed'>
-                {step.desc}
-              </p>
-              {!step.done && (
-                <Button
-                  variant='outline'
-                  size='sm'
-                  className='mt-2'
-                  render={<Link to={step.action.to} />}
-                >
-                  {step.action.label}
-                </Button>
-              )}
+              </h4>
+              <p>{step.desc}</p>
             </div>
+            {!step.done && (
+              <Button
+                variant={next === step ? 'default' : 'ghost'}
+                size='sm'
+                render={<Link to={step.action.to} />}
+                aria-label={step.action.label}
+              >
+                <span>
+                  {step.id === 'key' ? t('Create') : step.action.label}
+                </span>
+                <ArrowUpRight aria-hidden />
+              </Button>
+            )}
           </li>
         ))}
       </ol>
-
-      <div className='bg-muted/40 mt-5 rounded-xl border'>
-        <div className='flex items-center justify-between gap-3 border-b px-4 py-2'>
-          <span className='text-muted-foreground text-xs'>
-            {t('Base URL')}:{' '}
-            <span className='text-foreground font-mono'>{baseUrl}</span>
-          </span>
-          <CopyButton
-            value={snippet}
-            size='sm'
-            tooltip={t('Copy code')}
-            aria-label={t('Copy code')}
-          />
+      <div className='setup-sample'>
+        <div className='setup-url'>
+          <span>{t('Base URL')}</span>
+          <code>{baseUrl}</code>
+          <CopyButton value={baseUrl} size='sm' tooltip={t('Copy base URL')} />
         </div>
-        <pre className='overflow-x-auto px-4 py-3 font-mono text-xs leading-6'>
-          {snippet}
-        </pre>
+        <div className='setup-terminal'>
+          <div>
+            <Terminal aria-hidden className='size-4' />
+            <span>{t('Request example')}</span>
+            <CopyButton value={snippet} size='sm' tooltip={t('Copy code')} />
+          </div>
+          <pre>
+            <code>
+              {lines.map((line, index) => (
+                <span key={line}>
+                  <b>{line.slice(0, 4)}</b>
+                  {line.slice(4)}
+                  {index < lines.length - 1 && '\n'}
+                </span>
+              ))}
+            </code>
+          </pre>
+        </div>
       </div>
     </OverviewCard>
   )

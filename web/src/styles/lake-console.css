@@ -132,7 +132,7 @@ For commercial licensing, please contact support@quantumnous.com
   background: transparent;
   backdrop-filter: none;
 }
-.lake-console :focus-visible {
+.lake-console :focus-visible:not([data-slot='input-group-control']) {
   outline: 3px solid var(--primary);
   outline-offset: 2px;
 }
@@ -396,15 +396,234 @@ For commercial licensing, please contact support@quantumnous.com
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space);
 }
-.console-empty {
-  grid-column: span 3;
+.console-metrics[data-first-use] .console-metric {
+  min-height: 0;
+  padding-block: clamp(14px, 1.5vw, 22px);
 }
-.console-empty > div > p:first-child {
-  font: 620 23px/1.35 var(--font-serif);
+.console-metrics[data-first-use] .console-metric > div:nth-child(2) p:empty,
+.console-metrics[data-first-use] .pico-stat-card > div:last-child {
+  display: none;
 }
-.console-metrics:has(.console-empty) .console-runway {
+.lake-console:has(.console-setup) [data-slot='page-toolbar'] {
+  padding-block: clamp(4px, 2.5vh, 28px) 0;
+}
+.lake-console:has(.console-setup) [data-slot='page-content'] {
+  padding-top: var(--space);
+}
+.console-overview .console-setup {
+  --lens-tint: 0.48;
+  --lens-blur: 6;
+  --setup-pad: clamp(18px, 2vw, 30px);
+  min-width: 0;
+}
+.console-overview .console-setup > header {
+  padding: calc(var(--setup-pad) * 0.8) var(--setup-pad) 0;
+}
+.console-overview .console-setup h3 {
+  text-wrap: balance;
+}
+.setup-progress,
+.setup-progress span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--quiet);
+  font-size: 13px;
+}
+.setup-progress span {
+  gap: 4px;
+}
+.setup-progress i {
+  width: 20px;
+  height: 5px;
+  background: var(--border);
+  border-radius: 3px;
+}
+.setup-progress i[data-filled] {
+  background: var(--overview-accent-2);
+}
+.setup-body {
+  padding: 16px var(--setup-pad) var(--setup-pad);
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
+  gap: clamp(22px, 3vw, 52px);
+}
+.setup-steps {
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+}
+.setup-steps li {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.1vw, 18px);
+  padding-block: 15px;
+}
+.setup-steps li + li {
+  border-top: 1px solid var(--border);
+}
+.setup-steps h4 {
+  font-size: 15px;
+  font-weight: 650;
+}
+.setup-steps p {
+  color: var(--quiet);
+  font-size: 13px;
+  margin-top: 4px;
+  line-height: 1.45;
+}
+.setup-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  color: var(--primary);
+  background: color-mix(in srgb, currentColor 13%, transparent);
+  flex: none;
+}
+.setup-icon svg {
+  width: 21px;
+}
+.setup-steps li:nth-child(2) .setup-icon {
+  color: var(--overview-accent-1);
+}
+.setup-steps li:nth-child(3) .setup-icon {
+  color: var(--overview-accent-3);
+}
+.setup-steps li[data-done] .setup-icon {
+  color: var(--overview-accent-2);
+}
+.setup-steps a {
+  margin-inline-start: auto;
+  color: var(--primary);
+  border-radius: 24px;
+  padding: 0 12px;
+  font-size: 13px;
+  min-height: 34px;
+  white-space: normal;
+}
+.setup-steps li[aria-current] a {
+  background: var(--ink);
+  color: var(--background);
+}
+.setup-steps a:hover {
+  box-shadow: var(--surface-shadow);
+  opacity: 0.88;
+}
+.setup-sample {
+  display: flex;
   flex-direction: column;
-  align-items: stretch;
+  gap: 12px;
+  font-size: 13px;
+  min-width: 0;
+}
+.setup-url,
+.setup-terminal > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 8px 18px;
+  font-weight: 600;
+}
+.setup-url {
+  background: var(--tab);
+  border-radius: 15px;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.setup-url span {
+  flex: none;
+  color: var(--quiet);
+}
+.setup-url code {
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+.setup-sample button {
+  margin-inline-start: auto;
+  border-radius: 10px;
+}
+.setup-terminal {
+  flex: 1;
+  background: linear-gradient(120deg, #122e51f2, #0c1c38ed);
+  color: #edf6ff;
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 1px #afd9ff38;
+}
+.setup-terminal > div {
+  color: #c2dbfa;
+  border-bottom: 1px solid #b0d6ff26;
+}
+.setup-terminal button:hover {
+  color: white;
+  background: #a5caff29;
+}
+.setup-terminal pre {
+  font-size: clamp(12px, 0.84vw, 14px);
+  line-height: 1.85;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 14px 18px 16px;
+}
+.setup-terminal b {
+  font-weight: 550;
+  color: #8be6cf;
+}
+@container content (max-width:940px) {
+  .setup-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding-top: 4px;
+  }
+}
+@container content (max-width:560px) {
+  .console-overview .console-setup > header {
+    flex-wrap: nowrap;
+  }
+  .setup-progress {
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .setup-progress span {
+    display: none;
+  }
+  .setup-icon {
+    width: 34px;
+    border-radius: 11px;
+  }
+  .setup-icon svg {
+    width: 18px;
+  }
+  .setup-steps h4 {
+    font-size: 14px;
+  }
+  .setup-steps p {
+    font-size: 12px;
+  }
+  .setup-steps a span {
+    display: none;
+  }
+  .setup-steps a {
+    padding: 0;
+    width: 34px;
+  }
+  .setup-url {
+    flex-wrap: wrap;
+    column-gap: 8px;
+    row-gap: 2px;
+    padding: 8px 10px;
+  }
+  .setup-url code {
+    flex: 1;
+    min-width: 0;
+    font-size: 12px;
+  }
+  .setup-terminal pre {
+    padding: 12px;
+    line-height: 1.65;
+  }
+  .console-metrics[data-first-use] .balance-metric a {
+    display: none;
+  }
 }
 .console-metrics .console-metric {
   --lens-tint: 0.48;
@@ -861,9 +1080,6 @@ For commercial licensing, please contact support@quantumnous.com
   .console-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .console-empty {
-    grid-column: 1/-1;
-  }
   .console-charts {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1006,12 +1222,6 @@ For commercial licensing, please contact support@quantumnous.com
   .console-runway [role='img'] {
     display: none;
   }
-  .console-metrics:has(.console-empty) .balance-metric {
-    grid-column: 1/-1;
-  }
-  .console-metrics:has(.console-empty) .console-runway [role='img'] {
-    display: flex;
-  }
   .console-average {
     font-size: 12px;
   }
@@ -1049,13 +1259,18 @@ For commercial licensing, please contact support@quantumnous.com
     gap: 5px;
   }
 }
-@media (max-width: 369px) {
+@container system-brand (max-width: 124px) {
   .lake-console .console-brand a > span {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
   }
   .lake-console .console-brand a {
     flex-shrink: 0;
   }
+}
+@media (max-width: 369px) {
   .lake-console .console-range [data-slot='toggle-group-item'] {
     padding-inline: 7px;
   }

@@ -51,7 +51,11 @@ export function Profile() {
       <SectionPageLayout.Title>{t('Profile')}</SectionPageLayout.Title>
       <SectionPageLayout.Content>
         <CardStaggerContainer className='mx-auto flex w-full max-w-7xl flex-col gap-4 sm:gap-5'>
-          <ProfileHeader profile={profile} loading={loading} />
+          <ProfileHeader
+            profile={profile}
+            loading={loading}
+            onProfileUpdate={refreshProfile}
+          />
 
           <CardStaggerItem>
             <div

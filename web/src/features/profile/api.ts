@@ -57,6 +57,27 @@ export async function updateUserProfile(
   return res.data
 }
 
+export function changeUsername(
+  username: string,
+  proofToken: string,
+  signal: AbortSignal
+): Promise<
+  AccountSecurityResult & Pick<UserProfile, 'username' | 'display_name'>
+> {
+  return authResult(
+    api.put(
+      '/api/user/self',
+      { username },
+      {
+        ...authRequestOptions,
+        headers: { 'X-Security-Proof': proofToken },
+        singleUseAuthorization: true,
+        signal,
+      }
+    )
+  )
+}
+
 export function changeAccountPassword(
   data: UpdateUserRequest,
   proofToken: string,
@@ -119,21 +140,6 @@ export function deleteUserAccount(
 // ============================================================================
 // Account Binding APIs
 // ============================================================================
-
-/**
- * Send email verification code
- */
-export async function sendEmailVerification(
-  email: string,
-  turnstileToken?: string
-): Promise<ApiResponse> {
-  const params = new URLSearchParams({ email })
-  if (turnstileToken) {
-    params.append('turnstile', turnstileToken)
-  }
-  const res = await api.get(`/api/verification?${params}`)
-  return res.data
-}
 
 /**
  * Bind email account

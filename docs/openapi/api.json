@@ -400,24 +400,37 @@
       }
     },
     "/api/verification": {
-      "get": {
-        "summary": "发送邮箱验证码",
+      "post": {
+        "summary": "发送注册邮箱验证码",
         "deprecated": false,
-        "description": "🔓 无需鉴权",
+        "description": "无需登录。6 位数字验证码有效期 5 分钟，同一邮箱 60 秒后可重发。重新发送将替换原验证码。",
         "tags": [
           "用户登陆注册"
         ],
         "parameters": [
           {
-            "name": "email",
-            "in": "query",
-            "description": "",
-            "required": true,
+            "name": "X-Turnstile-Token",
+            "in": "header",
+            "description": "开启 Turnstile 时必填，每次请求使用新令牌。",
             "schema": {
               "type": "string"
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email"],
+                "properties": {
+                  "email": { "type": "string", "format": "email", "maxLength": 50 }
+                }
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "成功",
@@ -516,29 +529,46 @@
     },
     "/api/user/register": {
       "post": {
-        "summary": "用户注册",
+        "summary": "通过已验证邮箱注册",
         "deprecated": false,
-        "description": "🔓 无需鉴权",
+        "description": "无需登录。用户名、邮箱、一次性验证码和密码必填。验证失败 5 次后须重新获取验证码。注册成功后可用用户名或邮箱登录。",
         "tags": [
           "用户登陆注册"
         ],
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "X-Turnstile-Token",
+            "in": "header",
+            "description": "开启 Turnstile 时必填，每次请求使用新令牌。",
+            "schema": { "type": "string" }
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
+                "required": ["username", "email", "verification_code", "password"],
                 "properties": {
                   "username": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20,
+                    "description": "以文字或数字开头，允许文字、数字、下划线和短横线。"
                   },
                   "password": {
+                    "minLength": 8,
+                    "maxLength": 128,
                     "type": "string"
                   },
                   "email": {
+                    "format": "email",
+                    "maxLength": 50,
                     "type": "string"
                   },
                   "verification_code": {
+                    "pattern": "^[0-9]{6}$",
                     "type": "string"
                   },
                   "aff_code": {
@@ -1368,11 +1398,18 @@
       "put": {
         "summary": "更新当前用户信息",
         "deprecated": false,
-        "description": "🔐 需要登录（User权限）",
+        "description": "修改用户名时单独提交 username，使用 account.username.change 验证并在 context 中传入新用户名。修改密码需单独验证。",
         "tags": [
           "用户管理"
         ],
-        "parameters": [],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Security-Proof",
+            "description": "改名或修改密码时必填，仅可使用一次。",
+            "schema": { "type": "string" }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {

@@ -29,10 +29,26 @@ export const loginFormSchema = z.object({
   password: z.string().min(1, 'Please enter your password'),
 })
 
+export const usernameSchema = z
+  .string()
+  .trim()
+  .regex(
+    /^[\p{L}\p{Nd}][\p{L}\p{Nd}_-]{0,19}$/u,
+    'Use 1–20 letters, numbers, underscores or hyphens. Start with a letter or number.'
+  )
+
 export const registerFormSchema = z
   .object({
-    username: z.string().min(1, 'Please enter your username'),
-    email: z.string().optional(),
+    username: usernameSchema,
+    email: z
+      .string()
+      .trim()
+      .email('Please enter a valid email address')
+      .max(50, 'Please enter a valid email address')
+      .toLowerCase(),
+    verification_code: z
+      .string()
+      .regex(/^[0-9]{6}$/, 'Enter the 6-digit email verification code.'),
     password: accountPasswordSchema,
     confirmPassword: z.string().min(1, 'Please confirm your password'),
   })
@@ -66,7 +82,7 @@ export const OTP_REGEX = /^\d{6}$/
 // Countdown Constants
 // ============================================================================
 
-export const EMAIL_VERIFICATION_COUNTDOWN = 30 // seconds
+export const EMAIL_VERIFICATION_COUNTDOWN = 60 // seconds
 export const PASSWORD_RESET_COUNTDOWN = 30 // seconds
 
 // ============================================================================

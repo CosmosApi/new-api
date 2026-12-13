@@ -20,7 +20,7 @@ import { Book, Code2, Coins, Database, HelpCircle } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { PublicLayout } from '@/components/layout'
+import { LakePublicLayout } from '@/components/lake/LakePublicLayout'
 import { Footer } from '@/components/layout/components/footer'
 import { PageTransition } from '@/components/page-transition'
 import { cn } from '@/lib/utils'
@@ -62,11 +62,11 @@ export function Docs() {
   }
 
   return (
-    <PublicLayout showMainContainer={false}>
-      <PageTransition className='mx-auto w-full max-w-[1320px] px-4 pt-20 pb-16 sm:px-6 sm:pt-24 lg:px-8'>
+    <LakePublicLayout variant='docs'>
+      <PageTransition className='lake-reading mx-auto w-full max-w-[1320px] px-4 pt-20 pb-16 sm:px-6 sm:pt-24 lg:px-8'>
         <div className='docs-container'>
           {/* Desktop sticky sidebar / mobile horizontal bar */}
-          <aside className='docs-sidebar pico-surface-panel rounded-2xl'>
+          <aside className='docs-sidebar lake-lens rounded-2xl'>
             <div className='docs-sidebar-header'>
               <p className='text-muted-foreground font-mono text-[10px] tracking-[0.18em] uppercase'>
                 PicoAPI
@@ -103,6 +103,6 @@ export function Docs() {
         </div>
       </PageTransition>
       <Footer />
-    </PublicLayout>
+    </LakePublicLayout>
   )
 }

@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/QuantumNous/new-api/common"
+	"github.com/QuantumNous/new-api/constant"
 	"github.com/QuantumNous/new-api/model"
 	"github.com/QuantumNous/new-api/oauth"
 	"github.com/QuantumNous/new-api/service"
@@ -29,6 +30,62 @@ import (
 	"github.com/stretchr/testify/require"
 	"gorm.io/gorm"
 )
+
+func TestEmailOnlyRegistration(t *testing.T) {
+	setupSecurityEnrollmentTest(t)
+	enabled, token := common.RegisterEnabled, constant.GenerateDefaultToken
+	t.Cleanup(func() { common.RegisterEnabled, constant.GenerateDefaultToken = enabled, token })
+	common.RegisterEnabled = true
+	constant.GenerateDefaultToken = false
+	const email = "verified@example.test"
+	const password = "Test-only-strong-pass-28!"
+	var code string
+	require.NoError(t, service.SendRegistrationCode(t.Context(), email, func(value string) error { code = value; return nil }))
+	name := "  山海_47  "
+	register := func(address, otp, origin string) bool {
+		body, err := common.Marshal(map[string]any{"email": address, "username": name, "password": password, "verification_code": otp, "role": common.RoleRootUser})
+		require.NoError(t, err)
+		response := httptest.NewRecorder()
+		c, _ := gin.CreateTestContext(response)
+		c.Request = httptest.NewRequest(http.MethodPost, "/api/user/register", strings.NewReader(string(body)))
+		c.Request.Header.Set("Content-Type", "application/json")
+		if origin != "" {
+			c.Request.Header.Set("Origin", origin)
+		}
+		Register(c)
+		var result struct {
+			Success bool `json:"success"`
+		}
+		require.NoError(t, common.Unmarshal(response.Body.Bytes(), &result))
+		require.Empty(t, response.Header().Values("Set-Cookie"))
+		return result.Success
+	}
+	require.False(t, register("", "", ""))
+	require.False(t, register(email, "", ""))
+	require.False(t, register("another@example.test", code, ""))
+	require.False(t, register(email, code, "https://other.example"))
+	common.RegisterEnabled = false
+	require.False(t, register(email, code, ""))
+	common.RegisterEnabled = true
+	for _, invalid := range []string{"", " ", "a@b", "a b", strings.Repeat("a", 21)} {
+		name = invalid
+		require.False(t, register(email, code, ""))
+	}
+	name = "  山海_47  "
+	require.True(t, register(" Verified@Example.Test ", code, ""))
+	require.False(t, register(email, code, ""))
+	var user model.User
+	require.NoError(t, model.DB.Where("email = ?", email).First(&user).Error)
+	require.Equal(t, "山海_47", user.Username)
+	require.Equal(t, user.Username, user.DisplayName)
+	require.NotContains(t, user.Username, "verified")
+	require.Equal(t, common.RoleCommonUser, user.Role)
+	require.True(t, common.ValidatePasswordAndHash(password, user.Password))
+	require.Error(t, model.UpdateOption("EmailVerificationEnabled", "false"))
+	const other = "other@example.test"
+	require.NoError(t, service.SendRegistrationCode(t.Context(), other, func(value string) error { code = value; return nil }))
+	require.False(t, register(other, code, ""))
+}
 
 func newSecurityLoginPasskey(t *testing.T, userID int) *ecdsa.PrivateKey {
 	t.Helper()
@@ -896,13 +953,12 @@ func TestOAuthLoginLegacyGitHubBindingRequiresAccountEvidence(t *testing.T) {
 		registerEnabled   bool
 		expectLogin       bool
 		expectMigration   bool
-		expectNewAccount  bool
 		expectEmailCalls  int
 		expectAuditParams string
 	}{
-		{name: "numeric legacy value registers a new account", existingGitHubID: "424242", legacyID: "424242", verifiedEmails: []string{"legacy-github@example.com"}, registerEnabled: true, expectLogin: true, expectNewAccount: true},
+		{name: "numeric legacy value requires email registration", existingGitHubID: "424242", legacyID: "424242", verifiedEmails: []string{"legacy-github@example.com"}, registerEnabled: true},
 		{name: "numeric legacy value with registration disabled", existingGitHubID: "424242", legacyID: "424242", verifiedEmails: []string{"legacy-github@example.com"}},
-		{name: "soft-deleted legacy row registers a new account", existingGitHubID: "octocat-legacy", existingDeleted: true, legacyID: "octocat-legacy", verifiedEmails: []string{"legacy-github@example.com"}, registerEnabled: true, expectLogin: true, expectNewAccount: true},
+		{name: "soft-deleted legacy row requires email registration", existingGitHubID: "octocat-legacy", existingDeleted: true, legacyID: "octocat-legacy", verifiedEmails: []string{"legacy-github@example.com"}, registerEnabled: true},
 		{
 			name: "verified email match migrates", existingGitHubID: "octocat-legacy", legacyID: "octocat-legacy",
 			verifiedEmails: []string{"other@example.com", " Legacy-GitHub@Example.com "}, expectLogin: true, expectMigration: true, expectEmailCalls: 1,
@@ -973,13 +1029,9 @@ func TestOAuthLoginLegacyGitHubBindingRequiresAccountEvidence(t *testing.T) {
 				return
 			}
 			assert.Equal(t, test.existingGitHubID, reloaded.GitHubId, "the existing binding must stay untouched")
-			if test.expectNewAccount {
-				var created model.User
-				require.NoError(t, model.DB.Where("github_id = ?", "900001").First(&created).Error)
-				assert.NotEqual(t, existing.Id, created.Id)
-				assert.Equal(t, created.Id, result.Data.User.Id)
-				return
-			}
+			var created int64
+			require.NoError(t, model.DB.Unscoped().Model(&model.User{}).Where("github_id = ?", "900001").Count(&created).Error)
+			assert.Zero(t, created, "an unlinked provider cannot create a new account")
 			assert.Empty(t, response.Header().Values("Set-Cookie"))
 			if test.expectAuditParams != "" {
 				assert.Equal(t, declined, result.Message)

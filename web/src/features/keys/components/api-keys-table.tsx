@@ -340,7 +340,6 @@ export function ApiKeysTable() {
 
   return (
     <DataTablePage
-      className='lake-records'
       table={table}
       columns={columns}
       isLoading={isLoading}

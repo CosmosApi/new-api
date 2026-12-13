@@ -1,5 +1,18 @@
 {
   "translation": {
+    "Generate randomly": "Ngẫu nhiên",
+    "Generate username": "Tạo tên ngẫu nhiên",
+    "Change username": "Đổi tên người dùng",
+    "Use 1–20 letters, numbers, underscores or hyphens. Start with a letter or number.": "Dùng 1–20 chữ cái, số, dấu gạch dưới hoặc gạch nối. Bắt đầu bằng chữ cái hoặc số.",
+    "Choose a different username.": "Hãy chọn tên khác.",
+    "Username unavailable. Choose another and request a new code.": "Tên không khả dụng. Hãy chọn tên khác và yêu cầu mã mới.",
+    "Sign in with your new username or your email after saving.": "Sau khi lưu, đăng nhập bằng tên mới hoặc email.",
+    "Confirm changing your username to {{username}}.": "Xác nhận đổi tên thành {{username}}.",
+    "Use the sample request with your API key.": "Dùng khóa API của bạn với yêu cầu mẫu.",
+    "Test mode only sends verification codes to your Resend account email.": "Chế độ thử nghiệm chỉ gửi mã đến email tài khoản Resend của bạn.",
+    "Email registration": "Đăng ký qua email",
+    "Register by email first, then link this account in your profile.": "Đăng ký bằng email trước rồi liên kết tài khoản này trong hồ sơ.",
+    "Use your Resend API key as the SMTP password. The test sender can only email your Resend account. Use a verified domain for public registration.": "Dùng khóa API Resend làm mật khẩu SMTP. Địa chỉ thử nghiệm chỉ gửi tới tài khoản Resend của bạn. Dùng miền đã xác minh khi mở đăng ký công khai.",
     "360": "360",
     "1000": "1000",
     "10000": "10000",

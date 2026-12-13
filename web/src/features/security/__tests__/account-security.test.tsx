@@ -30,6 +30,7 @@ import { createInstance } from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
+import { ChangeUsernameDialog } from '@/features/profile/components/change-username-dialog'
 import en from '@/i18n/locales/en.json'
 import zh from '@/i18n/locales/zh.json'
 import { api } from '@/lib/api'
@@ -425,6 +426,72 @@ it('regenerates backup codes through scoped verification and keeps the result vi
   await user.click(screen.getByRole('button', { name: 'Done' }))
   expect(close).toHaveBeenCalledWith(false)
   expect(success).toHaveBeenCalledTimes(1)
+})
+
+it('suggests editable usernames and requires confirmation before renaming the account', async () => {
+  const user = userEvent.setup()
+  const scope = 'account.username.change'
+  vi.spyOn(api, 'get').mockResolvedValue({
+    data: {
+      success: true,
+      data: {
+        scope,
+        methods: [{ method: 'password', available: true }],
+        oauth_providers: [],
+        password_encryption_enabled: false,
+      },
+    },
+  })
+  const post = vi.spyOn(api, 'post').mockResolvedValue({
+    data: {
+      success: true,
+      data: {
+        scope,
+        method: 'password',
+        proof_token: 'name-proof',
+        expires_at: Math.floor(Date.now() / 1000) + 60,
+      },
+    },
+  })
+  const put = vi.spyOn(api, 'put').mockResolvedValue({
+    data: {
+      success: true,
+      data: { username: 'LakeFox', display_name: 'LakeFox' },
+    },
+  })
+  const success = vi.fn()
+  render(
+    <ChangeUsernameDialog
+      username='before'
+      onClose={vi.fn()}
+      onSuccess={success}
+    />
+  )
+  const save = screen.getByRole('button', { name: 'Save' })
+  expect(save).toBeDisabled()
+  const input = screen.getByRole('textbox', { name: 'Username' })
+  await user.click(screen.getByRole('button', { name: 'Generate username' }))
+  expect((input as HTMLInputElement).value).toMatch(/^[a-zA-Z]+[0-9]{6}$/)
+  await user.clear(input)
+  await user.type(input, 'LakeFox')
+  await user.click(save)
+  expect(put).not.toHaveBeenCalled()
+  await user.type(
+    await screen.findByLabelText('Password', { selector: 'input' }),
+    'test-only-password'
+  )
+  await user.click(screen.getByRole('button', { name: 'Verify' }))
+  await waitFor(() => expect(success).toHaveBeenCalledOnce())
+  expect(post).toHaveBeenCalledWith(
+    expect.any(String),
+    expect.objectContaining({ scope, context: { username: 'LakeFox' } }),
+    expect.anything()
+  )
+  expect(put).toHaveBeenCalledWith(
+    '/api/user/self',
+    { username: 'LakeFox' },
+    expect.objectContaining({ headers: { 'X-Security-Proof': 'name-proof' } })
+  )
 })
 
 it('allows a common new password after verifying the current password once', async () => {

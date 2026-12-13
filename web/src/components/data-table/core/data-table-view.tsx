@@ -62,7 +62,7 @@ export function DataTableView<TData>(props: DataTableViewProps<TData>) {
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-lg border',
+        '@container overflow-hidden rounded-lg border',
         props.containerClassName
       )}
       {...props.containerProps}
@@ -291,7 +291,7 @@ function renderEmptyState<TData>(
 ) {
   if (props.emptyContent) {
     return (
-      <TableRow>
+      <TableRow className='hover:bg-transparent!'>
         <TableCell colSpan={colSpan} className={props.emptyCellClassName}>
           {props.emptyContent}
         </TableCell>

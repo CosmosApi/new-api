@@ -205,9 +205,7 @@ export function Pricing() {
         <header className='market-head'>
           <div className='market-intro'>
             <div className='max-w-2xl'>
-              <h1 className='font-serif text-[clamp(2.1rem,4.4vw,3.3rem)] leading-[1.08] font-medium tracking-[-0.025em]'>
-                {t('Model Square')}
-              </h1>
+              <h1 lang={locale}>{t('Model Square')}</h1>
               <p className='text-muted-foreground mt-2.5 text-sm leading-relaxed sm:text-base'>
                 {t(
                   'Discover curated AI models, compare pricing and capabilities, and choose the right model for every scenario.'

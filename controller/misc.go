@@ -4,7 +4,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"html"
 	"net/http"
+	"time"
 
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/constant"
@@ -48,30 +50,32 @@ func GetStatus(c *gin.Context) {
 	legalSetting := system_setting.GetLegalSettings()
 
 	data := gin.H{
-		"version":                     common.Version,
-		"start_time":                  common.StartTime,
-		"email_verification":          common.EmailVerificationEnabled,
-		"github_oauth":                common.GitHubOAuthEnabled,
-		"github_client_id":            common.GitHubClientId,
-		"discord_oauth":               system_setting.GetDiscordSettings().Enabled,
-		"discord_client_id":           system_setting.GetDiscordSettings().ClientId,
-		"linuxdo_oauth":               common.LinuxDOOAuthEnabled,
-		"linuxdo_client_id":           common.LinuxDOClientId,
-		"linuxdo_minimum_trust_level": common.LinuxDOMinimumTrustLevel,
-		"telegram_oauth":              common.TelegramOAuthEnabled,
-		"telegram_oauth_configured":   oauth.TelegramConfigurationError() == nil,
-		"telegram_bot_name":           common.TelegramBotName,
-		"theme":                       "default",
-		"system_name":                 common.SystemName,
-		"logo":                        common.Logo,
-		"footer_html":                 common.Footer,
-		"wechat_qrcode":               common.WeChatAccountQRCodeImageURL,
-		"wechat_login":                common.WeChatAuthEnabled,
-		"server_address":              system_setting.ServerAddress,
-		"turnstile_check":             common.TurnstileCheckEnabled,
-		"turnstile_site_key":          common.TurnstileSiteKey,
-		"docs_link":                   operation_setting.GetGeneralSetting().DocsLink,
-		"quota_per_unit":              common.QuotaPerUnit,
+		"version":                      common.Version,
+		"start_time":                   common.StartTime,
+		"email_verification":           true,
+		"registration_email_test_mode": common.OptionMap["EmailProvider"] != "resend" && common.SMTPServer == "smtp.resend.com" && common.SMTPFrom == "onboarding@resend.dev",
+		"oauth_register_enabled":       false,
+		"github_oauth":                 common.GitHubOAuthEnabled,
+		"github_client_id":             common.GitHubClientId,
+		"discord_oauth":                system_setting.GetDiscordSettings().Enabled,
+		"discord_client_id":            system_setting.GetDiscordSettings().ClientId,
+		"linuxdo_oauth":                common.LinuxDOOAuthEnabled,
+		"linuxdo_client_id":            common.LinuxDOClientId,
+		"linuxdo_minimum_trust_level":  common.LinuxDOMinimumTrustLevel,
+		"telegram_oauth":               common.TelegramOAuthEnabled,
+		"telegram_oauth_configured":    oauth.TelegramConfigurationError() == nil,
+		"telegram_bot_name":            common.TelegramBotName,
+		"theme":                        "default",
+		"system_name":                  common.SystemName,
+		"logo":                         common.Logo,
+		"footer_html":                  common.Footer,
+		"wechat_qrcode":                common.WeChatAccountQRCodeImageURL,
+		"wechat_login":                 common.WeChatAuthEnabled,
+		"server_address":               system_setting.ServerAddress,
+		"turnstile_check":              common.TurnstileCheckEnabled,
+		"turnstile_site_key":           common.TurnstileSiteKey,
+		"docs_link":                    operation_setting.GetGeneralSetting().DocsLink,
+		"quota_per_unit":               common.QuotaPerUnit,
 		// 兼容旧前端：保留 display_in_currency，同时提供新的 quota_display_type
 		"display_in_currency":           operation_setting.IsCurrencyDisplay(),
 		"quota_display_type":            operation_setting.GetQuotaDisplayType(),
@@ -87,7 +91,7 @@ func GetStatus(c *gin.Context) {
 		"chats":                         setting.Chats,
 		"demo_site_enabled":             operation_setting.DemoSiteEnabled,
 		"self_use_mode_enabled":         operation_setting.SelfUseModeEnabled,
-		"register_enabled":              common.RegisterEnabled,
+		"register_enabled":              common.RegisterEnabled && common.PasswordRegisterEnabled && common.PasswordLoginEnabled,
 		"password_login_enabled":        common.PasswordLoginEnabled,
 		"password_register_enabled":     common.PasswordRegisterEnabled,
 		"default_use_auto_group":        setting.DefaultUseAutoGroup,
@@ -217,38 +221,41 @@ func GetHomePageContent(c *gin.Context) {
 }
 
 func SendEmailVerification(c *gin.Context) {
-	email, err := service.ValidateAccountEmail(c.Query("email"))
+	if !allowEmailRegistration(c) {
+		return
+	}
+	var request struct {
+		Email string `json:"email"`
+	}
+	if common.DecodeJson(c.Request.Body, &request) != nil {
+		common.ApiErrorT(c, "Invalid parameters")
+		return
+	}
+	email, err := service.ValidateAccountEmail(request.Email)
 	if err != nil {
 		writeSecurityOperationError(c, err)
 		return
 	}
-
-	if model.IsEmailAlreadyTaken(email) {
-		common.ApiErrorT(c, "Email address is already in use")
-		return
-	}
-	code := common.GenerateVerificationCode(6)
-	common.RegisterVerificationCodeWithKey(email, code, common.EmailVerificationPurpose)
-	// The address may not belong to an account yet, so the mail follows the
-	// request language.
-	systemName := map[string]any{"SystemName": common.SystemName}
-	subject := i18n.T(c, i18n.MsgEmailVerificationSubject, systemName)
-	content := fmt.Sprintf("<p>%s</p>"+
-		"<p>%s</p>"+
-		"<p>%s</p>",
-		i18n.T(c, i18n.MsgEmailVerificationGreeting, systemName),
-		i18n.T(c, i18n.MsgEmailVerificationCode, map[string]any{"Code": code}),
-		i18n.T(c, i18n.MsgEmailVerificationValidity, map[string]any{"Minutes": common.VerificationValidMinutes}))
-	err = common.SendEmail(subject, email, content)
-	if err != nil {
-		common.ApiError(c, err)
-		return
-	}
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"message": "",
+	// No account lookup here. Respond identically for existing addresses.
+	err = service.SendRegistrationCode(c.Request.Context(), email, func(code string) error {
+		systemName := map[string]any{"SystemName": html.EscapeString(common.SystemName)}
+		subject := i18n.T(c, i18n.MsgEmailVerificationSubject, map[string]any{"SystemName": common.SystemName})
+		content := fmt.Sprintf("<p>%s</p><p style=\"font-size:22px;letter-spacing:2px\">%s</p><p>%s</p>",
+			i18n.T(c, i18n.MsgEmailVerificationGreeting, systemName),
+			i18n.T(c, i18n.MsgEmailVerificationCode, map[string]any{"Code": code}),
+			i18n.T(c, i18n.MsgEmailVerificationValidity, map[string]any{"Minutes": int(service.RegistrationCodeTTL / time.Minute)}))
+		return common.SendEmail(subject, email, content)
 	})
-	return
+	if errors.Is(err, service.ErrRegistrationCooldown) {
+		common.ApiErrorT(c, "Too many requests")
+		return
+	}
+	if err != nil {
+		common.SysLog(common.LogText("Registration verification email delivery failed"))
+		common.ApiErrorT(c, "Verification email could not be sent. Start email verification again.")
+		return
+	}
+	common.ApiSuccess(c, nil)
 }
 
 func SendPasswordResetEmail(c *gin.Context) {

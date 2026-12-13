@@ -504,7 +504,7 @@ export function ApiKeysMutateDrawer({
           )}
 
           {/* Quota panel */}
-          <div className='border-border/70 bg-muted/20 space-y-3.5 rounded-xl border p-4'>
+          <div className='key-quota-panel border-border/70 bg-muted/20 grid items-start gap-3.5 rounded-xl border p-4 sm:grid-cols-2'>
             <FormField
               control={form.control}
               name='unlimited_quota'
@@ -528,40 +528,40 @@ export function ApiKeysMutateDrawer({
               )}
             />
 
-            {!unlimitedQuota && (
-              <div className='border-border/60 border-t pt-3.5'>
-                <FormField
-                  control={form.control}
-                  name='remain_quota_dollars'
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{quotaLabel}</FormLabel>
-                      <FormControl>
-                        <Input
-                          {...field}
-                          type='number'
-                          step={tokensOnly ? 1 : 0.01}
-                          placeholder={quotaPlaceholder}
-                          onChange={(e) =>
-                            field.onChange(
-                              Number.parseFloat(e.target.value) || 0
-                            )
-                          }
-                        />
-                      </FormControl>
-                      <FormDescription className='text-xs'>
-                        {tokensOnly
-                          ? t('Enter the quota amount in tokens')
-                          : t('Enter the quota amount in {{currency}}', {
-                              currency: currencyLabel,
-                            })}
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-            )}
+            <div className='min-w-0'>
+              <FormField
+                control={form.control}
+                name='remain_quota_dollars'
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{quotaLabel}</FormLabel>
+                    <FormControl>
+                      <Input
+                        {...field}
+                        type='number'
+                        disabled={unlimitedQuota}
+                        value={unlimitedQuota ? '' : (field.value ?? '')}
+                        step={tokensOnly ? 1 : 0.01}
+                        placeholder={
+                          unlimitedQuota ? t('Unlimited') : quotaPlaceholder
+                        }
+                        onChange={(e) =>
+                          field.onChange(Number.parseFloat(e.target.value) || 0)
+                        }
+                      />
+                    </FormControl>
+                    <FormDescription className='sr-only'>
+                      {tokensOnly
+                        ? t('Enter the quota amount in tokens')
+                        : t('Enter the quota amount in {{currency}}', {
+                            currency: currencyLabel,
+                          })}
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
           </div>
 
           {/* Expiration time */}
@@ -656,9 +656,7 @@ export function ApiKeysMutateDrawer({
                       min='1'
                       placeholder={t('Number of keys to create')}
                       onChange={(e) =>
-                        field.onChange(
-                          Number.parseInt(e.target.value, 10) || 1
-                        )
+                        field.onChange(Number.parseInt(e.target.value, 10) || 1)
                       }
                     />
                   </FormControl>

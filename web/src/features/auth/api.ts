@@ -248,8 +248,9 @@ export async function telegramLogin(
 
 // User registration
 export async function register(payload: RegisterPayload): Promise<ApiResponse> {
-  const res = await api.post(`/api/user/register`, payload, {
-    params: { turnstile: payload.turnstile ?? '' },
+  const { turnstile, ...registration } = payload
+  const res = await api.post('/api/user/register', registration, {
+    headers: { 'X-Turnstile-Token': turnstile },
   })
   return res.data
 }
@@ -259,9 +260,13 @@ export async function sendEmailVerification(
   email: string,
   turnstile?: string
 ): Promise<ApiResponse> {
-  const res = await api.get('/api/verification', {
-    params: { email, turnstile },
-  })
+  const res = await api.post(
+    '/api/verification',
+    { email },
+    {
+      headers: { 'X-Turnstile-Token': turnstile },
+    }
+  )
   return res.data
 }
 

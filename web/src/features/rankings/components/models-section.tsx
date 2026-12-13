@@ -21,6 +21,7 @@ import { BarChart3, Trophy } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { LAKE_CHART_PALETTE } from '@/features/dashboard/lib/brand-chart-palette'
 import { useChartTheme } from '@/lib/use-chart-theme'
 import { VCHART_OPTION } from '@/lib/vchart'
 
@@ -86,6 +87,10 @@ export function ModelsSection(props: ModelsSectionProps) {
       yField: 'tokens',
       seriesField: 'model',
       stack: true,
+      color: {
+        type: 'ordinal' as const,
+        range: [...LAKE_CHART_PALETTE[resolvedTheme], '#b89a59', '#6898a2'],
+      },
       legends: { visible: false },
       axes: [
         {
@@ -161,7 +166,7 @@ export function ModelsSection(props: ModelsSectionProps) {
       },
       animationAppear: { duration: 500 },
     }
-  }, [chartGridColor, chartTextColor, orderedPoints, t])
+  }, [chartGridColor, chartTextColor, orderedPoints, resolvedTheme, t])
 
   return (
     <section className='pico-surface-panel overflow-hidden rounded-2xl'>

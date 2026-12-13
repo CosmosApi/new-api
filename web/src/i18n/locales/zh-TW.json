@@ -1,5 +1,18 @@
 {
   "translation": {
+    "Generate randomly": "隨機產生",
+    "Generate username": "隨機產生使用者名稱",
+    "Change username": "變更使用者名稱",
+    "Use 1–20 letters, numbers, underscores or hyphens. Start with a letter or number.": "使用 1–20 個字元，可含中文、字母、數字、底線或連字號，以文字或數字開頭。",
+    "Choose a different username.": "請輸入其他使用者名稱。",
+    "Username unavailable. Choose another and request a new code.": "使用者名稱無法使用，請更換並重新取得驗證碼。",
+    "Sign in with your new username or your email after saving.": "儲存後，即可使用新名稱或電子郵件登入。",
+    "Confirm changing your username to {{username}}.": "請確認將使用者名稱改為 {{username}}。",
+    "Use the sample request with your API key.": "填入 API 金鑰，試試範例請求。",
+    "Test mode only sends verification codes to your Resend account email.": "測試模式下，驗證碼僅寄送至你的 Resend 帳號信箱。",
+    "Email registration": "電子郵件註冊",
+    "Register by email first, then link this account in your profile.": "請先使用電子郵件註冊，再到個人資料綁定此帳號。",
+    "Use your Resend API key as the SMTP password. The test sender can only email your Resend account. Use a verified domain for public registration.": "SMTP 密碼請填入 Resend API Key。測試寄件地址僅能寄給 Resend 帳號信箱，開放註冊前請改用已驗證網域的寄件地址。",
     "360": "360",
     "1000": "1000",
     "10000": "10000",

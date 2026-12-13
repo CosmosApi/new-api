@@ -31,10 +31,10 @@ import '@/styles/lake-public.css'
 
 interface LakePublicLayoutProps {
   children: ReactNode
-  variant: 'login' | 'catalog'
+  variant: 'login' | 'catalog' | 'rankings' | 'docs' | 'about'
 }
 
-/** The scrollable sign-in and catalog pages share a fixed backdrop. */
+/** Public pages keep a fixed background while the content scrolls. */
 export function LakePublicLayout(props: LakePublicLayoutProps) {
   const { resolvedTheme } = useTheme()
   const { logo } = useSystemConfig()

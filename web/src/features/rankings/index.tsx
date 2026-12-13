@@ -19,7 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import { PublicLayout } from '@/components/layout'
+import { LakePublicLayout } from '@/components/lake/LakePublicLayout'
 import { Footer } from '@/components/layout/components/footer'
 import { PageTransition } from '@/components/page-transition'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -57,8 +57,8 @@ export function Rankings() {
   }
 
   return (
-    <PublicLayout showMainContainer={false}>
-      <PageTransition className='relative mx-auto w-full max-w-[1320px] space-y-8 px-4 pt-20 pb-14 sm:px-6 sm:pt-24 xl:px-8'>
+    <LakePublicLayout variant='rankings'>
+      <PageTransition className='lake-reading relative mx-auto w-full max-w-[1320px] space-y-8 px-4 pt-20 pb-14 sm:px-6 sm:pt-24 xl:px-8'>
         <RankingsHero period={period} onPeriodChange={handlePeriodChange} />
 
         {rankingsQuery.isLoading && <RankingsLoading />}
@@ -93,7 +93,7 @@ export function Rankings() {
         )}
       </PageTransition>
       <Footer />
-    </PublicLayout>
+    </LakePublicLayout>
   )
 }
 
