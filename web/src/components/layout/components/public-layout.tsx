@@ -48,6 +48,7 @@ export function PublicLayout(props: PublicLayoutProps) {
         showNotifications={props.showNotifications}
         logo={props.logo}
         siteName={props.siteName}
+        appearance='fusion'
         {...props.headerProps}
       />
 

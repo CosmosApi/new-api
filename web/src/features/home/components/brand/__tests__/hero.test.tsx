@@ -24,9 +24,10 @@ import {
   RouterProvider,
 } from '@tanstack/react-router'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it } from 'vitest'
 
-import { STATUS_QUERY_KEY, type StatusData } from '@/lib/status-query'
+import { STATUS_QUERY_KEY } from '@/lib/status-query'
 
 import { BrandHero } from '../brand-hero'
 
@@ -37,11 +38,11 @@ afterEach(() => {
   localStorage.clear()
 })
 
-async function renderHero(status: StatusData, isAuthenticated = false) {
+async function renderHero(isAuthenticated = false) {
   client = new QueryClient({
     defaultOptions: { queries: { enabled: false, retry: false } },
   })
-  client.setQueryData(STATUS_QUERY_KEY, status)
+  client.setQueryData(STATUS_QUERY_KEY, {})
   const router = createRouter({
     routeTree: createRootRoute({
       component: () => <BrandHero isAuthenticated={isAuthenticated} />,
@@ -56,75 +57,65 @@ async function renderHero(status: StatusData, isAuthenticated = false) {
   )
 }
 
-// Base UI's Button keeps role="button" when it renders an <a>, so the CTA
-// links are queried as buttons and checked by href.
-it('links signed-out visitors to sign-up', async () => {
-  await renderHero({})
-
-  expect(
-    await screen.findByRole('button', { name: 'Get Started' })
-  ).toHaveAttribute('href', '/sign-up')
-  expect(
-    screen.queryByRole('button', { name: 'Go to Dashboard' })
-  ).not.toBeInTheDocument()
-})
-
-it('links signed-in users to the dashboard', async () => {
-  await renderHero({}, true)
-
-  expect(
-    await screen.findByRole('button', { name: 'Go to Dashboard' })
-  ).toHaveAttribute('href', '/dashboard')
-  expect(
-    screen.queryByRole('button', { name: 'Get Started' })
-  ).not.toBeInTheDocument()
-})
-
-it.each([{}, { system_name: 'New API' }, { system_name: '  ' }])(
-  'uses the PicoAPI brand name when the system name is unset or the upstream default (%j)',
-  async (status) => {
-    await renderHero(status)
-
-    expect(
-      await screen.findByText(
-        /^PicoAPI connects straight to each provider's official API/
-      )
-    ).toBeInTheDocument()
-  }
-)
-
-it('uses the system name configured by the operator', async () => {
-  await renderHero({ system_name: 'Acme AI' })
-
-  expect(
-    await screen.findByText(
-      /^Acme AI connects straight to each provider's official API/
-    )
-  ).toBeInTheDocument()
-})
-
-it('names the hero heading with the slogan for the first model', async () => {
-  await renderHero({})
+it('uses the replica enterprise heading and Pico Router kicker', async () => {
+  await renderHero()
 
   expect(
     await screen.findByRole('heading', {
       level: 1,
-      name: 'Imagine without limits, in GPT',
+      name: 'A unified intelligent scheduling platform for enterprise teams',
     })
   ).toBeInTheDocument()
+  expect(screen.getByText('Pico Router')).toBeInTheDocument()
+  expect(
+    screen.queryByText('One address for the models you already use')
+  ).not.toBeInTheDocument()
 })
 
-it('hides the docs link until the operator configures one', async () => {
-  await renderHero({})
+it('links signed-out visitors from Enter Console to sign-in', async () => {
+  await renderHero()
 
-  await screen.findByRole('button', { name: 'Get Started' })
-  expect(screen.queryByRole('button', { name: 'Docs' })).not.toBeInTheDocument()
+  expect(
+    await screen.findByRole('link', { name: 'Enter Console' })
+  ).toHaveAttribute('href', '/sign-in')
 })
 
-it('opens the configured docs link in a new tab', async () => {
-  await renderHero({ docs_link: 'https://docs.example.com' })
+it('links signed-in users from Enter Console to the dashboard', async () => {
+  await renderHero(true)
 
-  const docs = await screen.findByRole('button', { name: 'Docs' })
-  expect(docs).toHaveAttribute('href', 'https://docs.example.com')
-  expect(docs).toHaveAttribute('target', '_blank')
+  expect(
+    await screen.findByRole('link', { name: 'Enter Console' })
+  ).toHaveAttribute('href', '/dashboard')
+})
+
+it('keeps the replica caption, setup line and volume progress', async () => {
+  const user = userEvent.setup()
+  await renderHero()
+
+  expect(
+    await screen.findByRole('heading', { name: 'Pico Router origins' })
+  ).toBeInTheDocument()
+  expect(screen.getByText('01 / 08')).toBeInTheDocument()
+  expect(
+    screen.getByRole('link', { name: /Connect an enterprise line/ })
+  ).toHaveAttribute('href', '#apply')
+
+  for (let step = 0; step < 7; step += 1) {
+    await user.click(screen.getByRole('button', { name: 'Next volume' }))
+  }
+
+  expect(
+    screen.getByRole('heading', { name: 'Three-minute drop-in setup' })
+  ).toBeInTheDocument()
+  expect(
+    screen.getByText('DROP-IN BASE URL / Seamless migration', {
+      selector: '.shelf-meta',
+    })
+  ).toBeInTheDocument()
+  expect(
+    screen.getByText('One-line switch · works with existing SDKs', {
+      selector: '.shelf-sub',
+    })
+  ).toBeInTheDocument()
+  expect(screen.getByText('08 / 08')).toBeInTheDocument()
 })

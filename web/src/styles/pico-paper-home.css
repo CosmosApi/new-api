@@ -1,0 +1,92 @@
+/*
+Copyright (C) 2023-2026 QuantumNous
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as
+published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+For commercial licensing, please contact support@quantumnous.com
+*/
+
+/* Public homepage only. Console pages keep the existing theme. */
+body:has(.pico-paper-home),
+.pico-public:has(.pico-paper-home) {
+  --background: #edebe6;
+  --foreground: #141414;
+  --card: #f7f5f0;
+  --card-foreground: #141414;
+  --muted: #f4f2ed;
+  --muted-foreground: #66635c;
+  --border: #1414141f;
+  --primary: #c96442;
+  --primary-foreground: #fffdf9;
+  --ring: #c96442;
+  background: #edebe6;
+  color: #141414;
+}
+
+body:has(.pico-paper-home) .pico-public-header {
+  background: color-mix(in srgb, #edebe6 88%, transparent);
+  border-bottom: 1px solid #1414141f;
+  color: #141414;
+}
+
+.pico-paper-home {
+  --paper: #edebe6;
+  --sheet: #f4f2ed;
+  --surface: #f7f5f0;
+  --ink: #141414;
+  --muted-ink: #66635c;
+  --terracotta: #c96442;
+  --terracotta-hover: #b15334;
+  --hairline: #1414141f;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.pico-paper-home .text-muted-foreground {
+  color: var(--muted-ink);
+}
+
+.pico-paper-home .bg-primary,
+.pico-paper-home [data-slot='button'].bg-primary {
+  background: var(--terracotta);
+  color: #fffdf9;
+}
+
+.pico-paper-home .bg-primary:hover {
+  background: var(--terracotta-hover);
+}
+
+.pico-paper-kicker {
+  color: var(--terracotta);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.pico-paper-title {
+  font-family: var(--font-serif, "Newsreader", "Noto Serif SC", serif);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+}
+
+.pico-paper-card {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+}
+
+.pico-paper-rule {
+  border-color: var(--hairline);
+}

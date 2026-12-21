@@ -21,21 +21,13 @@ import { useTranslation } from 'react-i18next'
 
 import { PicoMark } from '@/components/brand/pico-mark'
 import { PublicLayout } from '@/components/layout'
-import { Footer } from '@/components/layout/components/footer'
 import { RichContent } from '@/components/rich-content'
 import { useTheme } from '@/context/theme-provider'
 import { isLikelyHtml } from '@/lib/content-format'
 import { useAuthStore } from '@/stores/auth-store'
 
-import {
-  BrandCTA,
-  BrandFeatures,
-  BrandHero,
-  BrandProviders,
-  BrandSecurity,
-  BrandSteps,
-  ContentBackground,
-} from './components/brand'
+import { FusionHome } from './components/fusion/fusion-home'
+import { hideStaticBoot } from './components/fusion/hide-static-boot'
 import { useHomePageContent } from './hooks'
 
 const BRAND_LOGO = <PicoMark className='size-full' />
@@ -69,18 +61,14 @@ export function Home() {
     }
   }, [isUrl, syncIframePreferences])
 
+  useEffect(() => {
+    if (isLoaded && content) {
+      hideStaticBoot(true)
+    }
+  }, [content, isLoaded])
+
   if (!isLoaded) {
-    return (
-      <PublicLayout
-        showMainContainer={false}
-        logo={BRAND_LOGO}
-        siteName='PicoAPI'
-      >
-        <main className='flex min-h-screen items-center justify-center'>
-          <div className='text-muted-foreground'>{t('Loading...')}</div>
-        </main>
-      </PublicLayout>
-    )
+    return <div className='pico-fusion-boot-hold' />
   }
 
   if (content) {
@@ -149,16 +137,9 @@ export function Home() {
       disableAmbientBackdrop
       logo={BRAND_LOGO}
       siteName='PicoAPI'
+      headerProps={{ appearance: 'fusion' }}
     >
-      <BrandHero isAuthenticated={isAuthenticated} />
-      <ContentBackground variant='aurora' className='relative'>
-        <BrandProviders />
-        <BrandFeatures />
-        <BrandSteps />
-        <BrandSecurity />
-        <BrandCTA isAuthenticated={isAuthenticated} />
-        <Footer />
-      </ContentBackground>
+      <FusionHome isAuthenticated={isAuthenticated} />
     </PublicLayout>
   )
 }
