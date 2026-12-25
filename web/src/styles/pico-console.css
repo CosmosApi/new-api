@@ -17,18 +17,89 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 
-/* PicoAPI Next-Gen Console Shell (Linear / Vercel / Anthropic Console inspired):
- * Recessed calm outer chrome + floating rounded inner workspace sheet,
- * illuminated tactile sidebar pills, spotlight Bento cards, and crisp tables. */
+/* Console shell aligned to the Pico Router paper palette used on the
+ * homepage, public pages, and login/register. */
+
+html:has(.pico-console),
+html:has(.pico-console) body,
+html:has(.pico-console) body[data-theme-preset],
+html.dark:has(.pico-console),
+html.dark:has(.pico-console) body,
+html.dark:has(.pico-console) body[data-theme-preset],
+.pico-console {
+  --paper: #edebe6;
+  --sheet: #f4f2ed;
+  --surface: #f7f5f0;
+  --ink: #141414;
+  --muted-ink: #66635c;
+  --terracotta: #c96442;
+  --terracotta-hover: #b15334;
+  --hairline: #1414141f;
+  --card-border: #ddd9d0;
+  --background: #edebe6;
+  --foreground: #141414;
+  --card: #f7f5f0;
+  --card-foreground: #141414;
+  --popover: #f7f5f0;
+  --popover-foreground: #141414;
+  --primary: #c96442;
+  --primary-foreground: #fdf8f3;
+  --secondary: #f4f2ed;
+  --secondary-foreground: #141414;
+  --muted: #f4f2ed;
+  --muted-foreground: #66635c;
+  --accent: #f4f2ed;
+  --accent-foreground: #141414;
+  --border: #1414141f;
+  --input: #d8d4cb;
+  --ring: #c96442;
+  --chart-1: #c96442;
+  --chart-2: #d97757;
+  --chart-3: #66635c;
+  --chart-4: #8a6a4f;
+  --chart-5: #141414;
+  --overview-accent-1: #c96442;
+  --overview-accent-2: #d97757;
+  --overview-accent-3: #66635c;
+  --sidebar: #f4f2ed;
+  --sidebar-foreground: #141414;
+  --sidebar-primary: #c96442;
+  --sidebar-primary-foreground: #fdf8f3;
+  --sidebar-accent: #edebe6;
+  --sidebar-accent-foreground: #141414;
+  --sidebar-border: #1414141f;
+  --sidebar-ring: #c96442;
+  --skeleton-base: #ece8e0;
+  --skeleton-highlight: #f7f5f0;
+  --table-row: #f7f5f0;
+  --table-header: #f4f2ed;
+  --table-header-hover: #efece6;
+  --pico-cyan: #c96442;
+  --pico-console-signal: #c96442;
+  --pico-nav-bg: #edebe6eb;
+  color-scheme: light;
+}
+
+html:has(.pico-console),
+html:has(.pico-console) body,
+html.dark:has(.pico-console),
+html.dark:has(.pico-console) body {
+  background: #edebe6 !important;
+  color: #141414 !important;
+  color-scheme: light;
+}
 
 .pico-console {
-  --app-header-height: 4rem;
-  --pico-console-signal: var(--pico-cyan, #2b8f9a);
-  background: var(--sidebar);
+  --app-header-height: 68px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
 }
 
 .dark .pico-console {
-  --pico-console-signal: #7ed0d4;
+  --pico-console-signal: #c96442;
+  background: var(--paper);
+  color: var(--ink);
 }
 
 .pico-console-header {
@@ -36,6 +107,60 @@ For commercial licensing, please contact support@quantumnous.com
   background: var(--pico-nav-bg);
   backdrop-filter: blur(18px) saturate(1.25);
   height: var(--app-header-height);
+}
+
+.pico-console-header.pico-fusion-header,
+html.dark .pico-console-header.pico-fusion-header {
+  border-bottom: 1px solid #1414141f;
+  background: #edebe6eb;
+  color: #141414;
+  backdrop-filter: blur(10px);
+}
+
+.pico-fusion-console-nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 68px;
+  padding: 0 36px;
+  color: #141414;
+}
+
+.pico-console-header.pico-fusion-header .pico-fusion-nav-brand {
+  justify-self: start;
+}
+
+.pico-console-header.pico-fusion-header .pico-fusion-nav-center {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 18px;
+}
+
+.pico-console-header.pico-fusion-header .pico-fusion-nav-actions {
+  margin-left: auto;
+  gap: 8px;
+}
+
+.pico-console-header.pico-fusion-header button,
+.pico-console-header.pico-fusion-header a {
+  color: inherit;
+}
+
+@media (max-width: 980px) {
+  .pico-console {
+    --app-header-height: 60px;
+  }
+
+  .pico-fusion-console-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    height: 60px;
+    padding: 0 16px;
+  }
 }
 
 .pico-header-divider {
@@ -46,41 +171,39 @@ For commercial licensing, please contact support@quantumnous.com
   transform: rotate(18deg);
 }
 
-/* Floating workspace canvas: clean ambient aurora wash, zero dense dots */
+/* Paper workspace canvas */
 .pico-console .pico-console-surface {
-  background:
-    radial-gradient(
-      ellipse 52% 34% at 92% 0%,
-      color-mix(in oklch, var(--pico-console-signal) 6%, transparent),
-      transparent 66%
-    ),
-    radial-gradient(
-      ellipse 46% 32% at 6% 100%,
-      color-mix(in oklch, var(--primary) 5.5%, transparent),
-      transparent 68%
-    ),
-    var(--background);
+  background: var(--surface);
 }
 
 @media (min-width: 768px) {
   .pico-console .pico-console-surface {
-    border: 1px solid color-mix(in oklch, var(--border) 82%, transparent);
-    box-shadow:
-      0 1px 0 0 color-mix(in oklch, var(--foreground) 4%, transparent) inset,
-      0 12px 36px -22px color-mix(in oklch, var(--foreground) 18%, transparent);
+    border: 1px solid var(--hairline);
+    border-radius: 4px;
+    box-shadow: none;
   }
 
   .dark .pico-console .pico-console-surface {
-    box-shadow:
-      0 1px 0 0 rgb(255 255 255 / 5%) inset,
-      0 16px 44px -20px rgb(0 0 0 / 55%);
+    box-shadow: none;
   }
 }
 
 /* Recessed calm sidebar */
 .pico-console [data-slot='sidebar-inner'] {
-  background: var(--sidebar);
-  border-right: none;
+  background: var(--sheet);
+  border-right: 1px solid var(--hairline);
+}
+
+.pico-console [data-slot='page-title'] {
+  font-family: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.pico-console .rounded-2xl,
+.pico-console .rounded-xl {
+  border-radius: 4px;
 }
 
 :where(.pico-console, .pico-sidebar-content)
@@ -118,21 +241,17 @@ For commercial licensing, please contact support@quantumnous.com
 /* Illuminated tactile active pill (Vercel / Linear signature) */
 :where(.pico-console, .pico-sidebar-content)
   [data-slot='sidebar-menu-button'][data-active] {
-  background: var(--card);
-  color: var(--foreground);
+  background: var(--surface);
+  color: var(--ink);
   font-weight: 600;
-  box-shadow:
-    0 1px 2px rgb(13 22 39 / 6%),
-    0 0 0 1px color-mix(in oklch, var(--border) 88%, transparent) inset;
+  box-shadow: inset 0 0 0 1px var(--hairline);
 }
 
 .dark
   :where(.pico-console, .pico-sidebar-content)
   [data-slot='sidebar-menu-button'][data-active] {
-  background: color-mix(in oklch, var(--card) 92%, var(--primary) 8%);
-  box-shadow:
-    0 2px 8px -4px rgb(0 0 0 / 50%),
-    0 0 0 1px color-mix(in oklch, var(--primary) 26%, var(--border)) inset;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--hairline);
 }
 
 :where(.pico-console, .pico-sidebar-content)
@@ -148,25 +267,18 @@ For commercial licensing, please contact support@quantumnous.com
 }
 
 .pico-model-link {
-  background: linear-gradient(
-    135deg,
-    color-mix(in oklch, var(--primary) 8%, var(--card)),
-    color-mix(in oklch, var(--pico-console-signal) 6%, var(--card))
-  );
-  border: 1px solid color-mix(in oklch, var(--primary) 20%, var(--border));
-  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
   padding: 10px 12px;
   transition:
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 200ms ease,
-    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    background-color 200ms ease;
 }
 
 .pico-model-link:hover {
-  border-color: color-mix(in oklch, var(--primary) 42%, var(--border));
-  box-shadow: 0 8px 20px -14px
-    color-mix(in oklch, var(--primary) 55%, transparent);
-  transform: translateY(-1px);
+  border-color: var(--terracotta);
+  background: var(--sheet);
 }
 
 .pico-model-link > svg:first-child {
@@ -187,19 +299,10 @@ For commercial licensing, please contact support@quantumnous.com
 .pico-bento-card {
   position: relative;
   isolation: isolate;
-  background: linear-gradient(
-    165deg,
-    color-mix(in oklch, var(--card) 98%, var(--pico-console-signal) 2%),
-    var(--card) 60%
-  );
-  border: 1px solid color-mix(in oklch, var(--border) 78%, transparent);
-  box-shadow:
-    0 1px 2px color-mix(in oklch, var(--foreground) 4%, transparent),
-    0 10px 28px -22px color-mix(in oklch, var(--foreground) 16%, transparent);
-  transition:
-    border-color 220ms ease,
-    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  box-shadow: none;
+  transition: border-color 220ms ease;
 }
 
 .pico-bento-card::after {
@@ -224,7 +327,7 @@ For commercial licensing, please contact support@quantumnous.com
 }
 
 .pico-bento-card:hover {
-  border-color: color-mix(in oklch, var(--primary) 26%, var(--border));
+  border-color: var(--terracotta);
 }
 
 .pico-bento-card:hover::after {
@@ -234,33 +337,25 @@ For commercial licensing, please contact support@quantumnous.com
 /* Quick-launch Bento Tile inside Console Overview */
 .pico-quick-tile {
   position: relative;
-  border: 1px solid color-mix(in oklch, var(--border) 75%, transparent);
-  background: color-mix(in oklch, var(--card) 92%, transparent);
-  border-radius: 1rem;
-  box-shadow: 0 1px 2px color-mix(in oklch, var(--foreground) 3%, transparent);
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  border-radius: 4px;
+  box-shadow: none;
   transition:
-    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 200ms ease,
-    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 200ms ease;
 }
 
 .pico-quick-tile:hover {
-  transform: translateY(-2px);
-  border-color: color-mix(in oklch, var(--primary) 42%, var(--border));
-  background: var(--card);
-  box-shadow:
-    0 10px 26px -18px color-mix(in oklch, var(--primary) 45%, transparent),
-    0 1px 2px color-mix(in oklch, var(--foreground) 4%, transparent);
+  border-color: var(--terracotta);
+  background: var(--sheet);
 }
 
 /* Shared console panels & cards */
 .pico-console-panel {
-  border-color: color-mix(in oklch, var(--border) 75%, transparent);
-  background: color-mix(in oklch, var(--card) 92%, transparent);
-  box-shadow:
-    0 1px 2px color-mix(in oklch, var(--foreground) 3%, transparent),
-    0 8px 24px -18px color-mix(in oklch, var(--foreground) 14%, transparent);
+  border-color: var(--hairline);
+  background: var(--surface);
+  box-shadow: none;
 }
 
 .pico-console .pico-stat-card {
@@ -268,16 +363,17 @@ For commercial licensing, please contact support@quantumnous.com
 }
 
 .pico-console [data-slot='card'] {
-  border-radius: 1rem;
-  background-color: color-mix(in oklch, var(--card) 94%, transparent);
-  box-shadow:
-    0 1px 2px color-mix(in oklch, var(--foreground) 3.5%, transparent),
-    0 8px 24px -18px color-mix(in oklch, var(--foreground) 14%, transparent);
+  border-radius: 4px;
+  background-color: var(--surface);
+  border-color: var(--hairline);
+  box-shadow: none;
 }
 
 /* Clean modern data tables inside Console */
 .pico-console [data-slot='table-container'] {
-  border-radius: 1rem;
+  border-radius: 4px;
+  border-color: var(--hairline);
+  background: var(--surface);
 }
 
 .pico-console [data-slot='table'] thead th {
@@ -296,21 +392,10 @@ For commercial licensing, please contact support@quantumnous.com
   justify-content: space-between;
   gap: 20px;
   overflow: hidden;
-  border: 1px solid color-mix(in oklch, var(--primary) 20%, var(--border));
-  border-radius: 20px;
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
   padding: 24px;
-  background:
-    radial-gradient(
-      ellipse at 92% 16%,
-      color-mix(in oklch, var(--pico-console-signal) 11%, transparent),
-      transparent 48%
-    ),
-    radial-gradient(
-      ellipse at 0% 100%,
-      color-mix(in oklch, var(--primary) 9%, transparent),
-      transparent 65%
-    ),
-    var(--card);
+  background: var(--surface);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -362,18 +447,7 @@ For commercial licensing, please contact support@quantumnous.com
 }
 
 .pico-lightbox-stage {
-  background:
-    radial-gradient(
-      ellipse 60% 45% at 88% 8%,
-      color-mix(in oklch, var(--pico-cyan, #2b8f9a) 9%, transparent),
-      transparent 65%
-    ),
-    radial-gradient(
-      ellipse 52% 42% at 10% 94%,
-      color-mix(in oklch, var(--primary) 8%, transparent),
-      transparent 68%
-    ),
-    var(--background);
+  background: var(--paper);
 }
 
 /* Pointer-tracking spotlight sheen for tactile interactive cards */

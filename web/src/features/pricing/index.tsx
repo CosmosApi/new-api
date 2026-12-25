@@ -21,7 +21,8 @@ import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PublicLayout } from '@/components/layout'
-import { Footer } from '@/components/layout/components/footer'
+import { PublicFusionFooter } from '@/components/layout/components/public-fusion-footer'
+import { PublicKicker } from '@/components/layout/components/public-kicker'
 import { PageTransition } from '@/components/page-transition'
 import { toIntlLocale } from '@/i18n/languages'
 import { formatNumber } from '@/lib/format'
@@ -192,7 +193,10 @@ export function Pricing() {
   if (isLoading) {
     return (
       <PublicLayout showMainContainer={false}>
-        <div className='mx-auto w-full max-w-[1440px] px-4 pt-20 pb-12 sm:px-6 lg:px-8'>
+        <div
+          id='top'
+          className='pico-fusion-public mx-auto w-full max-w-[1440px] px-4 pt-20 pb-12 sm:px-6 lg:px-8'
+        >
           <LoadingSkeleton viewMode={viewMode} />
         </div>
       </PublicLayout>
@@ -201,52 +205,36 @@ export function Pricing() {
 
   return (
     <PublicLayout showMainContainer={false}>
-      <PageTransition className='relative mx-auto w-full max-w-[1440px] px-4 pt-20 pb-14 sm:px-6 sm:pt-24 lg:px-8'>
-        {/* Editorial Split Hero */}
-        <header className='border-border/60 mb-6 border-b pb-6 sm:mb-7 sm:pb-7'>
+      <PageTransition
+        id='top'
+        className='pico-fusion-public relative mx-auto w-full max-w-[1440px] px-4 pt-20 pb-14 sm:px-6 sm:pt-24 lg:px-8'
+      >
+        <header className='mb-6 border-b border-[color:var(--hairline)] pb-6 sm:mb-7 sm:pb-7'>
           <div className='flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between'>
             <div className='max-w-2xl'>
-              <div className='pico-eyebrow mb-3.5 inline-flex items-center gap-2 rounded-full border px-3 py-1'>
-                <span className='pico-eyebrow-dot size-1.5 rounded-full' />
-                <span className='font-mono text-[10px] tracking-[0.14em]'>
-                  PicoAPI · {t('One API. Many possibilities.')}
-                </span>
-              </div>
-              <h1 className='font-serif text-[clamp(2.1rem,4.4vw,3.3rem)] leading-[1.08] font-medium tracking-[-0.025em]'>
-                {t('Model Square')}
-              </h1>
-              <p className='text-muted-foreground mt-2.5 text-sm leading-relaxed sm:text-base'>
+              <PublicKicker>
+                Pico Router / {t('Model Square')}
+              </PublicKicker>
+              <h1 className='pico-public-title'>{t('Model Square')}</h1>
+              <p className='pico-public-lead'>
                 {t(
                   'Discover curated AI models, compare pricing and capabilities, and choose the right model for every scenario.'
                 )}
               </p>
             </div>
 
-            {/* Live Catalog Telemetry Strip */}
-            <dl className='pico-surface-panel divide-border/60 grid w-full grid-cols-3 divide-x rounded-2xl lg:w-auto lg:min-w-[340px]'>
-              <div className='px-4 py-3'>
-                <dt className='text-muted-foreground font-mono text-[10px] tracking-[0.12em] uppercase'>
-                  {t('Models')}
-                </dt>
-                <dd className='text-foreground mt-1 font-mono text-xl font-semibold tabular-nums'>
-                  {formatNumber(catalogMetrics.totalModels, locale)}
-                </dd>
+            <dl className='pico-public-stats w-full lg:w-auto'>
+              <div>
+                <dt>{t('Models')}</dt>
+                <dd>{formatNumber(catalogMetrics.totalModels, locale)}</dd>
               </div>
-              <div className='px-4 py-3'>
-                <dt className='text-muted-foreground font-mono text-[10px] tracking-[0.12em] uppercase'>
-                  {t('Vendors')}
-                </dt>
-                <dd className='text-foreground mt-1 font-mono text-xl font-semibold tabular-nums'>
-                  {formatNumber(catalogMetrics.activeVendorCount, locale)}
-                </dd>
+              <div>
+                <dt>{t('Vendors')}</dt>
+                <dd>{formatNumber(catalogMetrics.activeVendorCount, locale)}</dd>
               </div>
-              <div className='px-4 py-3'>
-                <dt className='text-muted-foreground font-mono text-[10px] tracking-[0.12em] uppercase'>
-                  {t('Endpoints')}
-                </dt>
-                <dd className='text-foreground mt-1 font-mono text-xl font-semibold tabular-nums'>
-                  {formatNumber(catalogMetrics.endpointCount, locale)}
-                </dd>
+              <div>
+                <dt>{t('Endpoints')}</dt>
+                <dd>{formatNumber(catalogMetrics.endpointCount, locale)}</dd>
               </div>
             </dl>
           </div>
@@ -411,7 +399,7 @@ export function Pricing() {
           />
         )}
       </PageTransition>
-      <Footer />
+      <PublicFusionFooter />
     </PublicLayout>
   )
 }

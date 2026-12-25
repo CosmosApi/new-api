@@ -21,7 +21,6 @@ import { useRef } from 'react'
 import { BrandHero } from '../brand/brand-hero'
 import { FusionApply } from './fusion-apply'
 import { FusionArchitecture } from './fusion-architecture'
-import { FusionBoot } from './fusion-boot'
 import { FusionCost } from './fusion-cost'
 import { FusionFaq } from './fusion-faq'
 import { FusionFooter } from './fusion-footer'
@@ -44,7 +43,6 @@ export function FusionHome(props: FusionHomeProps) {
 
   return (
     <div className='pico-fusion-home' ref={rootRef} id='top'>
-      <FusionBoot />
       <BrandHero isAuthenticated={props.isAuthenticated} />
       <FusionArchitecture />
       <FusionPool />

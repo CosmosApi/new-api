@@ -32,6 +32,8 @@ For commercial licensing, please contact support@quantumnous.com
 @import './pico-ui.css';
 @import './brand.css';
 @import './pico-fusion-home.css';
+@import './pico-auth.css';
+@import './pico-public-pages.css';
 
 @layer base {
   :root {

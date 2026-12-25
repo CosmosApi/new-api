@@ -26,7 +26,7 @@ export function ModelsContent() {
       <h1>{t('Models')}</h1>
       <p>
         {t(
-          'PicoAPI provides access to the latest models from OpenAI, Anthropic, Google, and more. All models use the same unified API.'
+          'Pico Router provides access to the latest models from OpenAI, Anthropic, Google, and more. All models use the same unified API.'
         )}
       </p>
 

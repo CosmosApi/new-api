@@ -56,7 +56,7 @@ export function AuthenticatedLayout(props: AuthenticatedLayoutProps) {
               className={cn(
                 'pico-console-surface @container/content',
                 'h-[calc(100svh-var(--app-header-height,0px))] md:h-[calc(100svh-var(--app-header-height,0px)-0.5rem)]',
-                'min-h-0 overflow-hidden md:rounded-2xl',
+                'min-h-0 overflow-hidden md:rounded-[4px]',
                 'peer-data-[variant=inset]:h-[calc(100svh-var(--app-header-height,0px)-(var(--spacing)*4))]'
               )}
             >

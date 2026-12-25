@@ -18,7 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useTranslation } from 'react-i18next'
 
-import { cn } from '@/lib/utils'
+import { PublicKicker } from '@/components/layout/components/public-kicker'
 
 import type { RankingPeriod } from '../types'
 
@@ -42,29 +42,21 @@ export function RankingsHero(props: RankingsHeroProps) {
   const { t } = useTranslation()
 
   return (
-    <section className='border-border/60 flex flex-col gap-6 border-b pb-7 md:flex-row md:items-end md:justify-between'>
-      <div className='space-y-2.5'>
-        <div className='pico-eyebrow inline-flex items-center gap-2 rounded-full border px-3 py-1'>
-          <span className='pico-eyebrow-dot size-1.5 rounded-full' />
-          <span className='font-mono text-[10px] tracking-[0.14em]'>
-            PicoAPI · {t('Your models, connected')}
-          </span>
-        </div>
-        <h1 className='font-serif text-[clamp(2.1rem,4.6vw,3.25rem)] leading-[1.08] font-medium tracking-[-0.025em]'>
-          {t('Rankings')}
-        </h1>
-        <p className='text-muted-foreground max-w-2xl text-sm leading-relaxed sm:text-base'>
+    <section className='flex flex-col gap-6 border-b border-[color:var(--hairline)] pb-7 md:flex-row md:items-end md:justify-between'>
+      <div>
+        <PublicKicker>Pico Router / {t('Rankings')}</PublicKicker>
+        <h1 className='pico-public-title'>{t('Rankings')}</h1>
+        <p className='pico-public-lead'>
           {t(
             'Discover the most-used models and rising vendors on the platform, updated from live usage data.'
           )}
         </p>
       </div>
 
-      {/* Tactile segmented period tabs */}
       <div
         role='tablist'
         aria-label={t('Period')}
-        className='pico-surface-panel inline-flex w-fit items-center gap-1 rounded-2xl p-1'
+        className='pico-rankings-tabs'
       >
         {PERIODS.map((p) => {
           const isActive = props.period === p.id
@@ -75,12 +67,6 @@ export function RankingsHero(props: RankingsHeroProps) {
               type='button'
               aria-selected={isActive}
               onClick={() => props.onPeriodChange(p.id)}
-              className={cn(
-                'focus-visible:ring-ring/40 relative rounded-xl px-4 py-2 text-xs font-medium transition-all duration-200 focus-visible:ring-2 focus-visible:outline-none sm:text-sm',
-                isActive
-                  ? 'bg-primary text-primary-foreground shadow-xs'
-                  : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
-              )}
             >
               {t(p.labelKey)}
             </button>

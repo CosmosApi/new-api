@@ -181,7 +181,7 @@ export function BrandOverviewPage() {
       to: '/pricing' as const,
       icon: Sparkles,
       label: t('Model Square'),
-      accent: 'text-[var(--pico-cyan)] bg-[var(--pico-cyan)]/10 border-[var(--pico-cyan)]/20',
+      accent: 'text-primary bg-primary/10 border-primary/20',
     },
     {
       to: '/usage-logs/common' as const,

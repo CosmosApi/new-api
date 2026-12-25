@@ -184,7 +184,7 @@ export function FusionFooter(props: FusionFooterProps) {
           <circle className='or-thin' cx='500' cy='500' r='302' />
           <text className='or-inscription'>
             <textPath href='#or-inscription-path'>
-              PICOAPI · ONE KEY · MANY MODELS · OPENAI COMPATIBLE ·
+              PICO ROUTER · ONE KEY · MANY MODELS · OPENAI COMPATIBLE ·
             </textPath>
           </text>
           <circle className='or-dash' cx='500' cy='500' r='236' />
@@ -228,7 +228,7 @@ export function FusionFooter(props: FusionFooterProps) {
       <div className='claude-footer-scrim' aria-hidden='true' />
       <div className='wrap claude-footer-inner'>
         <div className='claude-footer-hero'>
-          <p className='claude-footer-plate reveal'>PICOAPI · MODEL GATEWAY</p>
+          <p className='claude-footer-plate reveal'>PICO ROUTER · MODEL GATEWAY</p>
           <h2 className='claude-footer-title reveal' style={fusionDelay('.08s')}>
             {t('One address for the models you already use')}
             <span className='claude-footer-title-soft'>
@@ -267,13 +267,13 @@ export function FusionFooter(props: FusionFooterProps) {
               <h3 className='claude-footer-col-title'>{t('Product')}</h3>
               <ul className='claude-footer-col-list'>
                 <li>
-                  <a href='#architecture'>{t('Background and architecture')}</a>
+                  <a href='/#architecture'>{t('Background and architecture')}</a>
                 </li>
                 <li>
                   <Link to='/pricing'>{t('Model Square')}</Link>
                 </li>
                 <li>
-                  <a href='#security'>{t('Security')}</a>
+                  <a href='/#security'>{t('Security')}</a>
                 </li>
                 <li>
                   <Link to='/dashboard'>{t('Console')}</Link>
@@ -284,13 +284,10 @@ export function FusionFooter(props: FusionFooterProps) {
               <h3 className='claude-footer-col-title'>{t('Support')}</h3>
               <ul className='claude-footer-col-list'>
                 <li>
-                  <a href='#faq'>{t('FAQ')}</a>
+                  <a href='/#faq'>{t('FAQ')}</a>
                 </li>
                 <li>
                   <Link to='/docs'>{t('Docs')}</Link>
-                </li>
-                <li>
-                  <Link to='/about'>{t('About')}</Link>
                 </li>
               </ul>
             </div>

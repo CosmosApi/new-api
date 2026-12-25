@@ -16,13 +16,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { render, screen } from '@testing-library/react'
-import { expect, it } from 'vitest'
-
-import { FusionBoot } from '../fusion-boot'
-
-it('skips the boot overlay when reduced motion is preferred', () => {
-  render(<FusionBoot />)
-
-  expect(screen.queryByText('Pico Router')).not.toBeInTheDocument()
-})
+export function PublicKicker(props: { children: React.ReactNode }) {
+  return (
+    <p className='pico-public-kicker'>
+      <i aria-hidden='true' />
+      {props.children}
+    </p>
+  )
+}

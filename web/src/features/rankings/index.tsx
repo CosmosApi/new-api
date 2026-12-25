@@ -20,7 +20,7 @@ import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { PublicLayout } from '@/components/layout'
-import { Footer } from '@/components/layout/components/footer'
+import { PublicFusionFooter } from '@/components/layout/components/public-fusion-footer'
 import { PageTransition } from '@/components/page-transition'
 import { Skeleton } from '@/components/ui/skeleton'
 
@@ -58,7 +58,10 @@ export function Rankings() {
 
   return (
     <PublicLayout showMainContainer={false}>
-      <PageTransition className='relative mx-auto w-full max-w-[1320px] space-y-8 px-4 pt-20 pb-14 sm:px-6 sm:pt-24 xl:px-8'>
+      <PageTransition
+        id='top'
+        className='pico-fusion-public relative mx-auto w-full max-w-[1320px] space-y-8 px-4 pt-20 pb-14 sm:px-6 sm:pt-24 xl:px-8'
+      >
         <RankingsHero period={period} onPeriodChange={handlePeriodChange} />
 
         {rankingsQuery.isLoading && <RankingsLoading />}
@@ -71,7 +74,17 @@ export function Rankings() {
             }
           />
         )}
-        {!rankingsQuery.isLoading && snapshot && (
+        {!rankingsQuery.isLoading && snapshot && isRankingsEmpty(snapshot) && (
+          <div className='pico-public-empty'>
+            <h2>{t('No usage data yet')}</h2>
+            <p>
+              {t(
+                'Rankings will appear here once models start receiving traffic.'
+              )}
+            </p>
+          </div>
+        )}
+        {!rankingsQuery.isLoading && snapshot && !isRankingsEmpty(snapshot) && (
           <>
             <ModelsSection
               history={snapshot.models_history}
@@ -92,9 +105,16 @@ export function Rankings() {
           </>
         )}
       </PageTransition>
-      <Footer />
+      <PublicFusionFooter />
     </PublicLayout>
   )
+}
+
+function isRankingsEmpty(snapshot: {
+  models?: unknown[]
+  vendors?: unknown[]
+}) {
+  return (snapshot.models?.length ?? 0) === 0 && (snapshot.vendors?.length ?? 0) === 0
 }
 
 function RankingsLoading() {
@@ -110,13 +130,9 @@ function RankingsLoading() {
 function RankingsError(props: { message: string }) {
   const { t } = useTranslation()
   return (
-    <div className='bg-card rounded-xl border border-dashed px-6 py-12 text-center'>
-      <h2 className='text-foreground text-base font-semibold'>
-        {t('Unable to load rankings')}
-      </h2>
-      <p className='text-muted-foreground mx-auto mt-2 max-w-md text-sm'>
-        {props.message}
-      </p>
+    <div className='pico-public-empty'>
+      <h2>{t('Unable to load rankings')}</h2>
+      <p>{props.message}</p>
     </div>
   )
 }

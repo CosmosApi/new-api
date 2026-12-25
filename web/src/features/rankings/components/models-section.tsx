@@ -86,6 +86,7 @@ export function ModelsSection(props: ModelsSectionProps) {
       yField: 'tokens',
       seriesField: 'model',
       stack: true,
+      color: ['#c96442', '#141414', '#8a8178', '#d97757', '#66635c', '#b15334', '#c4b8a8', '#3d3832'],
       legends: { visible: false },
       axes: [
         {
@@ -200,7 +201,7 @@ export function ModelsSection(props: ModelsSectionProps) {
             />
           ) : (
             <div className='text-muted-foreground/80 flex h-full items-center justify-center text-xs'>
-              {t('No history data available')}
+              {t('No usage data yet')}
             </div>
           )}
         </div>
@@ -219,7 +220,7 @@ export function ModelsSection(props: ModelsSectionProps) {
         </header>
         {props.rows.length === 0 ? (
           <div className='text-muted-foreground/80 px-5 py-8 text-center text-sm'>
-            {t('No models match the selected filters')}
+            {t('No usage data yet')}
           </div>
         ) : (
           <div className='px-5 pt-1 pb-4'>

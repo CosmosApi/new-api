@@ -17,109 +17,163 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
+import { Activity, Lock, Route } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Skeleton } from '@/components/ui/skeleton'
-import { useSystemConfig } from '@/hooks/use-system-config'
+import { FusionWordmark } from '@/features/home/components/fusion/fusion-wordmark'
+
+import { AuthMesh } from './auth-mesh'
 
 type AuthLayoutProps = {
   children: React.ReactNode
 }
 
+function easeOutCubic(t: number) {
+  return 1 - (1 - t) ** 3
+}
+
 export function AuthLayout({ children }: AuthLayoutProps) {
   const { t } = useTranslation()
-  const { systemName, logo, loading } = useSystemConfig()
+  const rootRef = useRef<HTMLDivElement>(null)
 
-  const brand = (
-    <>
-      <div className='relative h-9 w-9 shrink-0'>
-        {loading ? (
-          <Skeleton className='absolute inset-0 rounded-full' />
-        ) : (
-          <img
-            src={logo}
-            alt={t('Logo')}
-            className='h-9 w-9 rounded-full object-cover'
-          />
-        )}
-      </div>
-      {loading ? (
-        <Skeleton className='h-6 w-24' />
-      ) : (
-        <span className='font-serif text-xl font-medium tracking-tight'>
-          {systemName}
-        </span>
-      )}
-    </>
-  )
+  useEffect(() => {
+    const root = rootRef.current
+    if (!root) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const brands = [...root.querySelectorAll<HTMLElement>('[data-auth-brand]')]
+    const visuals = [...root.querySelectorAll<HTMLElement>('[data-auth-visual]')]
+    const contents = [
+      ...root.querySelectorAll<HTMLElement>('[data-auth-content]'),
+    ]
+    const frames: number[] = []
+
+    const prepare = (el: HTMLElement, x: number, y: number) => {
+      el.style.opacity = '0'
+      el.style.visibility = 'hidden'
+      el.style.transform = `translate(${x}px, ${y}px)`
+    }
+
+    brands.forEach((el) => prepare(el, 0, -12))
+    visuals.forEach((el) => prepare(el, 0, 22))
+    contents.forEach((el) => prepare(el, 18, 0))
+
+    const run = (
+      el: HTMLElement,
+      delay: number,
+      duration: number,
+      fromX: number,
+      fromY: number
+    ) => {
+      const startAt = performance.now() + delay
+      const tick = (now: number) => {
+        if (now < startAt) {
+          frames.push(window.requestAnimationFrame(tick))
+          return
+        }
+        const t = Math.min(1, (now - startAt) / duration)
+        const e = easeOutCubic(t)
+        el.style.opacity = String(e)
+        el.style.visibility = 'inherit'
+        el.style.transform = `translate(${fromX * (1 - e)}px, ${fromY * (1 - e)}px)`
+        if (t < 1) {
+          frames.push(window.requestAnimationFrame(tick))
+          return
+        }
+        el.style.opacity = '1'
+        el.style.transform = 'translate(0px, 0px)'
+      }
+      frames.push(window.requestAnimationFrame(tick))
+    }
+
+    brands.forEach((el) => run(el, 0, 400, 0, -12))
+    visuals.forEach((el, index) => run(el, 200 + index * 70, 560, 0, 22))
+    contents.forEach((el) => run(el, 420, 500, 18, 0))
+
+    return () => {
+      frames.forEach((id) => window.cancelAnimationFrame(id))
+    }
+  }, [])
 
   return (
-    <div className='pico-auth relative min-h-svh overflow-hidden'>
-      <div className='relative z-10 mx-auto grid min-h-svh w-full max-w-[1240px] lg:grid-cols-[1.02fr_0.98fr]'>
-        <aside className='pico-auth-panel hidden flex-col justify-between gap-12 px-12 py-12 lg:flex xl:px-16'>
-          <Link
-            to='/'
-            className='flex w-fit items-center gap-3 transition-opacity hover:opacity-80'
-          >
-            {brand}
+    <div ref={rootRef} className='pico-auth-gateway'>
+      <AuthMesh />
+      <div className='pico-auth-guides' aria-hidden>
+        <div className='v v1' />
+        <div className='v v2' />
+        <div className='h h1' />
+        <div className='h h2' />
+      </div>
+      <main className='pico-auth-shell'>
+        <section className='pico-auth-brand-panel'>
+          <Link to='/' className='pico-auth-brand' data-auth-brand>
+            <FusionWordmark />
           </Link>
-
-          <div className='max-w-[30rem]'>
-            <p className='text-primary font-mono text-[10px] tracking-[0.1em]'>
-              {t('UNIFIED API GATEWAY')}
-            </p>
-            <h2 className='mt-5 text-[2.6rem] leading-[1.2] font-medium tracking-[-0.04em]'>
-              {t('One')}{' '}
-              <span className='text-primary font-serif italic'>{t('Key')}</span>
-              {t(',')}
-              <br />
-              {t('All models at your fingertips.')}
-            </h2>
-            <p className='text-muted-foreground mt-6 max-w-sm text-sm leading-7'>
+          <div className='pico-auth-hero'>
+            <div className='pico-auth-kicker' data-auth-visual>
+              <i aria-hidden />
+              Pico Router / {t('Access gateway')}
+            </div>
+            <h2 data-auth-visual>
               {t(
-                'Connect to OpenAI, Claude, Gemini, DeepSeek and more through a single endpoint. Track usage, manage quotas, and keep your logs unified.'
+                'A unified intelligent scheduling platform for enterprise teams'
+              )}
+            </h2>
+            <p data-auth-visual>
+              {t(
+                'Access your models, usage, and workspace through one secure gateway.'
               )}
             </p>
-
-            <div
-              aria-hidden
-              className='relative mt-10 flex size-[15rem] items-center justify-center'
-            >
-              <div className='pico-auth-disc absolute inset-0 rounded-full' />
-              <div className='pico-auth-ring absolute inset-[18%] rounded-full border border-dashed' />
-              <span className='pico-auth-core relative size-3 rounded-full' />
-            </div>
-
-            <div className='text-muted-foreground mt-10 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[10px] tracking-wider'>
-              {['OpenAI', 'Claude', 'Gemini', 'DeepSeek', 'Grok'].map((provider) => (
-                <span key={provider} className='flex items-center gap-1.5'>
-                  <span
-                    aria-hidden
-                    className='bg-primary/60 size-1 rounded-full'
-                  />
-                  {provider}
-                </span>
-              ))}
+            <div className='pico-auth-stats' data-auth-visual>
+              <div className='pico-auth-stat'>
+                <Activity aria-hidden />
+                <div>
+                  <p className='label'>{t('Network')}</p>
+                  <p className='value'>{t('Online')}</p>
+                </div>
+              </div>
+              <div className='pico-auth-stat'>
+                <Route aria-hidden />
+                <div>
+                  <p className='label'>{t('Endpoint')}</p>
+                  <p className='value'>picorouter.com</p>
+                </div>
+              </div>
+              <div className='pico-auth-stat'>
+                <Lock aria-hidden />
+                <div>
+                  <p className='label'>{t('Session')}</p>
+                  <p className='value'>{t('Protected')}</p>
+                </div>
+              </div>
             </div>
           </div>
-
-          <p className='text-muted-foreground/70 font-mono text-[10px] tracking-wider'>
-            {t('Streamline your AI integration.')}
-          </p>
-        </aside>
-
-        <div className='relative flex items-start justify-center px-4 pt-28 pb-12 sm:px-8 lg:items-center lg:px-10 lg:py-20'>
+          <div className='pico-auth-foot' data-auth-visual>
+            <span>picorouter.com</span>
+            <span>OpenAI · Claude · Gemini · DeepSeek</span>
+          </div>
+        </section>
+        <section className='pico-auth-form-panel'>
           <Link
             to='/'
-            className='absolute top-6 left-4 flex items-center gap-2 transition-opacity hover:opacity-80 sm:left-6 lg:hidden'
+            className='pico-auth-brand pico-auth-mobile-brand'
+            data-auth-brand
           >
-            {brand}
+            <FusionWordmark />
           </Link>
-          <div className='pico-auth-card sm:border-border/75 sm:bg-card/85 w-full max-w-[480px] sm:rounded-[1.5rem] sm:border sm:p-8 sm:backdrop-blur-md'>
+          <div className='pico-auth-card' data-auth-content>
+            <div className='pico-auth-card-head'>
+              <div className='pico-auth-session'>
+                <i aria-hidden />
+                {t('Secure session')}
+              </div>
+              <span className='pico-auth-code'>PR/AUTH</span>
+            </div>
             {children}
           </div>
-        </div>
-      </div>
+        </section>
+      </main>
     </div>
   )
 }

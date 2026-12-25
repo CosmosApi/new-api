@@ -75,8 +75,8 @@ function ModelList(props: {
           key={row.model_name}
           className={
             compact
-              ? 'flex items-center gap-3 py-2'
-              : 'flex items-center gap-3 py-2.5'
+              ? 'pico-rank-row flex items-center gap-3 py-2'
+              : 'pico-rank-row flex items-center gap-3 py-2.5'
           }
         >
           <span className='text-muted-foreground/80 w-6 shrink-0 text-right font-mono text-xs tabular-nums'>

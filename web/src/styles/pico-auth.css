@@ -1,0 +1,458 @@
+/*
+Copyright (C) 2023-2026 QuantumNous
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as
+published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+For commercial licensing, please contact support@quantumnous.com
+*/
+
+html:has(.pico-auth-gateway),
+body:has(.pico-auth-gateway),
+html.dark body:has(.pico-auth-gateway) {
+  background: #edebe6 !important;
+  color: #141414 !important;
+  color-scheme: light;
+}
+
+@media screen and (min-width: 64rem) {
+  html:has(.pico-auth-gateway) {
+    font-size: 85%;
+  }
+}
+
+.pico-auth-gateway {
+  --paper: #edebe6;
+  --sheet: #f4f2ed;
+  --surface: #f7f5f0;
+  --ink: #141414;
+  --muted: #66635c;
+  --terracotta: #c96442;
+  --terracotta-hover: #b15334;
+  --terracotta-soft: #d97757;
+  --hairline: #1414141f;
+  --card-border: #ddd9d0;
+  --background: #edebe6;
+  --foreground: #141414;
+  --card: #f7f5f0;
+  --card-foreground: #141414;
+  --primary: #c96442;
+  --primary-foreground: #fdf8f3;
+  --muted-foreground: #66635c;
+  --border: #1414141f;
+  --input: #d8d4cb;
+  --ring: #c96442;
+  --accent: #f4f2ed;
+  --accent-foreground: #141414;
+  position: relative;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  color-scheme: light;
+  -webkit-font-smoothing: antialiased;
+}
+
+.pico-auth-gateway *,
+.pico-auth-gateway *::before,
+.pico-auth-gateway *::after {
+  box-sizing: border-box;
+}
+
+.pico-auth-mesh {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pico-auth-guides {
+  position: absolute;
+  inset: 0;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.pico-auth-guides .v {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid rgb(20 20 20 / 0.05);
+}
+
+.pico-auth-guides .v1 { left: 12%; }
+.pico-auth-guides .v2 { left: 38%; }
+
+.pico-auth-guides .h {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-top: 1px solid rgb(20 20 20 / 0.05);
+}
+
+.pico-auth-guides .h1 { top: 22%; }
+.pico-auth-guides .h2 { top: 73%; }
+
+.pico-auth-shell {
+  position: relative;
+  z-index: 10;
+  display: grid;
+  min-height: 100dvh;
+}
+
+.pico-auth-brand-panel {
+  display: none;
+}
+
+.pico-auth-brand {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  color: var(--ink);
+  text-decoration: none;
+  transition: opacity 150ms ease;
+}
+
+.pico-auth-brand:hover {
+  opacity: 0.7;
+}
+
+.pico-auth-gateway .pico-fusion-wordmark {
+  color: var(--ink);
+  font-size: 22px;
+}
+
+.pico-auth-gateway .pico-fusion-wordmark em {
+  color: var(--terracotta);
+  font-style: normal;
+}
+
+.pico-auth-gateway .pico-fusion-wordmark small {
+  margin-left: 4px;
+  color: var(--muted);
+  font-size: inherit;
+}
+
+.pico-auth-hero {
+  max-width: 48rem;
+  padding-bottom: 2rem;
+}
+
+.pico-auth-kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.75rem;
+  color: var(--terracotta);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.pico-auth-kicker i {
+  display: block;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--terracotta);
+}
+
+.pico-auth-hero h2 {
+  max-width: 48rem;
+  margin: 0;
+  font-size: 3rem;
+  font-weight: 600;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.pico-auth-hero p {
+  max-width: 36rem;
+  margin: 1.75rem 0 0;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.75rem;
+  text-wrap: pretty;
+}
+
+.pico-auth-stats {
+  display: grid;
+  max-width: 42rem;
+  margin-top: 2.5rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid rgb(20 20 20 / 0.1);
+  border-bottom: 1px solid rgb(20 20 20 / 0.1);
+}
+
+.pico-auth-stat {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 0;
+}
+
+.pico-auth-stat + .pico-auth-stat {
+  border-left: 1px solid rgb(20 20 20 / 0.1);
+  padding-left: 1rem;
+}
+
+.pico-auth-stat:not(:last-child) {
+  padding-right: 1rem;
+}
+
+.pico-auth-stat svg {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
+.pico-auth-stat:nth-child(1) svg { color: #8a6a3d; }
+.pico-auth-stat:nth-child(2) svg { color: var(--terracotta); }
+.pico-auth-stat:nth-child(3) svg { color: #4f4e49; }
+
+.pico-auth-stat .label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.pico-auth-stat .value {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.pico-auth-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgb(20 20 20 / 0.1);
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.pico-auth-form-panel {
+  position: relative;
+  display: flex;
+  min-height: 100dvh;
+  align-items: center;
+  justify-content: center;
+  padding: 5rem 1rem;
+  background: rgb(244 242 237 / 0.72);
+}
+
+.pico-auth-mobile-brand {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.25rem;
+}
+
+.pico-auth-card {
+  width: 100%;
+  max-width: 32rem;
+  padding: 2rem 1.5rem;
+  border: 1px solid var(--card-border);
+  border-radius: 0.65rem;
+  background: var(--surface);
+  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  color: var(--ink);
+}
+
+.pico-auth-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.pico-auth-session {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.pico-auth-session i {
+  display: block;
+  width: 0.375rem;
+  height: 0.375rem;
+  background: var(--terracotta);
+}
+
+.pico-auth-code {
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 11px;
+}
+
+.pico-auth-intro,
+.pico-auth-card .space-y-2,
+.pico-auth-card .space-y-3 {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1.75rem;
+}
+
+.pico-auth-card h1,
+.pico-auth-card h2 {
+  margin: 0;
+  font-size: 1.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0;
+  text-align: left;
+  text-wrap: balance;
+}
+
+.pico-auth-card .space-y-8 > .space-y-2,
+.pico-auth-card .space-y-8 > .space-y-3 {
+  margin-bottom: 0;
+}
+
+.pico-auth-card p {
+  text-wrap: pretty;
+}
+
+.pico-auth-card a {
+  font-weight: 500;
+}
+
+.pico-auth-card form {
+  gap: 1.25rem;
+}
+
+.pico-auth-gateway .pico-auth-card input {
+  height: 3rem;
+  border-color: var(--input);
+  border-radius: 0.65rem;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+.pico-auth-gateway .pico-auth-card input:focus-visible {
+  border-color: var(--terracotta);
+  box-shadow: 0 0 0 3px rgb(201 100 66 / 0.28);
+}
+
+.pico-auth-gateway form button[type='submit'] {
+  height: 3rem;
+  margin-top: 0.5rem;
+  border-radius: 0.65rem;
+  background: var(--terracotta);
+  color: #fdf8f3;
+}
+
+.pico-auth-gateway form button[type='submit']:hover {
+  background: var(--terracotta-hover);
+}
+
+.pico-auth-gateway form button[type='button'][data-slot='button']:not([aria-label='Toggle password visibility']) {
+  min-height: 2.75rem;
+  border-radius: 0.65rem;
+}
+
+[data-auth-brand],
+[data-auth-visual],
+[data-auth-content] {
+  will-change: transform, opacity;
+}
+
+@media (max-width: 767px) {
+  .pico-auth-gateway input,
+  .pico-auth-gateway select,
+  .pico-auth-gateway textarea {
+    font-size: 16px !important;
+  }
+}
+
+@media (min-width: 640px) {
+  .pico-auth-form-panel {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+
+  .pico-auth-mobile-brand {
+    top: 2rem;
+    left: 2rem;
+  }
+
+  .pico-auth-card {
+    padding: 2.5rem 2.25rem;
+  }
+
+  .pico-auth-gateway .pico-auth-card input {
+    font-size: 0.875rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .pico-auth-shell {
+    grid-template-columns: minmax(0, 1.15fr) minmax(31rem, 0.85fr);
+  }
+
+  .pico-auth-brand-panel {
+    display: flex;
+    min-height: 100dvh;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 2.25rem 2.5rem;
+  }
+
+  .pico-auth-mobile-brand {
+    display: none;
+  }
+
+  .pico-auth-form-panel {
+    border-left: 1px solid rgb(20 20 20 / 0.1);
+    padding-left: 3rem;
+    padding-right: 3rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .pico-auth-brand-panel {
+    padding: 3rem 4rem;
+  }
+
+  .pico-auth-hero {
+    padding-bottom: 3.5rem;
+  }
+
+  .pico-auth-hero h2 {
+    font-size: 4.5rem;
+  }
+
+  .pico-auth-hero p {
+    font-size: 1.125rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-auth-brand],
+  [data-auth-visual],
+  [data-auth-content] {
+    opacity: 1 !important;
+    transform: none !important;
+    visibility: visible !important;
+  }
+}

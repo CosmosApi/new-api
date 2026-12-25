@@ -16,14 +16,15 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-export function hideStaticBoot(immediate = false) {
-  const boot = document.querySelector('#pico-static-boot')
-  document.documentElement.classList.remove('pico-home-boot')
-  if (!boot) return
-  if (immediate) {
-    boot.remove()
-    return
-  }
-  boot.classList.add('leaving')
-  window.setTimeout(() => boot.remove(), 700)
+import { FusionFooter } from '@/features/home/components/fusion/fusion-footer'
+import { useAuthStore } from '@/stores/auth-store'
+
+export function PublicFusionFooter() {
+  const { auth } = useAuthStore()
+
+  return (
+    <div className='pico-fusion-home pico-fusion-footer-host'>
+      <FusionFooter isAuthenticated={!!auth.user} />
+    </div>
+  )
 }

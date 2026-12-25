@@ -95,7 +95,7 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
             >
               <h2
                 data-slot='page-title'
-                className='truncate font-serif text-xl font-medium tracking-[-0.02em] sm:text-2xl'
+                className='truncate text-xl font-semibold tracking-[-0.03em] sm:text-2xl'
               >
                 {title}
               </h2>

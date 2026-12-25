@@ -1,0 +1,309 @@
+/*
+Copyright (C) 2023-2026 QuantumNous
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as
+published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+For commercial licensing, please contact support@quantumnous.com
+*/
+
+html:has(.pico-fusion-public),
+body:has(.pico-fusion-public),
+html.dark body:has(.pico-fusion-public),
+.pico-public:has(.pico-fusion-public),
+html.dark .pico-public:has(.pico-fusion-public) {
+  background: #edebe6 !important;
+  color: #141414 !important;
+  color-scheme: light;
+}
+
+.pico-public:has(.pico-fusion-public) .pico-ambient-backdrop {
+  display: none;
+}
+
+.pico-fusion-footer-host.pico-fusion-home {
+  padding-top: 0;
+  background: transparent;
+}
+
+.pico-fusion-public {
+  --paper: #edebe6;
+  --sheet: #f4f2ed;
+  --surface: #f7f5f0;
+  --ink: #141414;
+  --muted: #66635c;
+  --fg: #efe6d4;
+  --terracotta: #c96442;
+  --terracotta-hover: #b15334;
+  --terracotta-soft: #d97757;
+  --hairline: #1414141f;
+  --wrap: 1180px;
+  --serif: "Newsreader", "Noto Serif SC", "Songti SC", Georgia, serif;
+  --sans: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --background: #edebe6;
+  --foreground: #141414;
+  --card: #f7f5f0;
+  --card-foreground: #141414;
+  --primary: #c96442;
+  --primary-foreground: #fdf8f3;
+  --muted-foreground: #66635c;
+  --border: #1414141f;
+  --input: #d8d4cb;
+  --ring: #c96442;
+  --accent: #f4f2ed;
+  --accent-foreground: #141414;
+  color: var(--ink);
+  font-family: var(--sans);
+  color-scheme: light;
+}
+
+.pico-fusion-public .wrap {
+  max-width: var(--wrap);
+  margin: 0 auto;
+}
+
+.pico-public-kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  color: var(--terracotta);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.pico-public-kicker i {
+  display: block;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--terracotta);
+}
+
+.pico-public-title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.pico-public-lead {
+  margin: 0.85rem 0 0;
+  max-width: 40rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.pico-public-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  min-width: min(100%, 22rem);
+  border-top: 1px solid rgb(20 20 20 / 0.1);
+  border-bottom: 1px solid rgb(20 20 20 / 0.1);
+}
+
+.pico-public-stats > div {
+  padding: 0.9rem 0;
+}
+
+.pico-public-stats > div + div {
+  border-left: 1px solid rgb(20 20 20 / 0.1);
+  padding-left: 1rem;
+}
+
+.pico-public-stats dt {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.pico-public-stats dd {
+  margin: 0.3rem 0 0;
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pico-fusion-public .pico-surface-panel,
+.pico-fusion-public .pico-model-card,
+.pico-fusion-public .docs-sidebar,
+.pico-fusion-public .docs-content {
+  border: 1px solid #ddd9d0;
+  border-radius: 0.65rem;
+  background: var(--surface);
+  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.06), 0 8px 10px -6px rgb(0 0 0 / 0.04);
+}
+
+.pico-fusion-public .pico-provider-pill {
+  border: 1px solid var(--hairline);
+  border-radius: 0.45rem;
+  background: transparent;
+}
+
+.pico-fusion-public .pico-provider-pill[data-active='true'] {
+  border-color: var(--terracotta);
+  background: rgb(201 100 66 / 0.08);
+  color: var(--ink);
+}
+
+.pico-fusion-public input[type='text'] {
+  height: 3rem;
+  border-color: var(--input);
+  border-radius: 0.65rem;
+  background: transparent;
+  box-shadow: none;
+}
+
+.pico-fusion-public input[type='text']:focus {
+  border-color: var(--terracotta);
+  box-shadow: 0 0 0 3px rgb(201 100 66 / 0.28);
+}
+
+.pico-fusion-public .pico-model-card {
+  --spot-x: 0;
+  --spot-y: 0;
+}
+
+.pico-fusion-public .pico-model-card::before,
+.pico-fusion-public .pico-model-card::after {
+  display: none;
+}
+
+.pico-fusion-public .pico-model-strip {
+  background: var(--surface);
+}
+
+.pico-fusion-public table {
+  background: transparent;
+}
+
+.pico-fusion-public [data-slot='table-container'],
+.pico-fusion-public .rounded-xl,
+.pico-fusion-public .rounded-2xl {
+  border-radius: 0.65rem;
+}
+
+.pico-rankings-tabs {
+  display: flex;
+  gap: 1.25rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.pico-rankings-tabs button {
+  position: relative;
+  padding: 0.45rem 0 0.7rem;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.pico-rankings-tabs button[aria-selected='true'] {
+  color: var(--ink);
+}
+
+.pico-rankings-tabs button[aria-selected='true']::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: var(--terracotta);
+}
+
+.pico-fusion-public .docs-sidebar .pico-public-title {
+  font-size: 1.35rem;
+}
+
+.pico-fusion-public .docs-nav-item {
+  border-radius: 0;
+  border: 0;
+  border-left: 2px solid transparent;
+}
+
+.pico-fusion-public .docs-nav-item.active {
+  border-left-color: var(--terracotta);
+  background: rgb(201 100 66 / 0.08);
+  color: var(--ink);
+}
+
+.pico-fusion-public .doc-section h1,
+.pico-fusion-public .doc-section h2 {
+  font-family: var(--sans);
+  font-weight: 600;
+}
+
+.pico-fusion-public .doc-code-block {
+  border-radius: 0.65rem;
+  border-color: #ddd9d0;
+  box-shadow: none;
+}
+
+.pico-public-empty {
+  padding: 3.5rem 1.5rem;
+  border: 1px solid #ddd9d0;
+  border-radius: 0.65rem;
+  background: var(--surface);
+  text-align: center;
+}
+
+.pico-public-empty h2,
+.pico-public-empty h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.pico-public-empty p {
+  margin: 0.6rem auto 0;
+  max-width: 28rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.pico-fusion-public .pico-rank-row {
+  border-bottom: 1px solid var(--hairline);
+}
+
+.pico-fusion-public h2.font-serif,
+.pico-fusion-public h3.font-serif,
+.pico-fusion-public .font-serif {
+  font-family: var(--sans);
+  font-weight: 600;
+}
+
+.pico-fusion-public-drawer {
+  background: #f7f5f0 !important;
+  color: #141414 !important;
+  color-scheme: light;
+}
+
+.pico-fusion-public .pico-model-price-well {
+  border: 1px solid #ddd9d0;
+  border-radius: 0.45rem;
+  background: #f4f2ed;
+  box-shadow: none;
+}

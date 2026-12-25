@@ -26,7 +26,7 @@ export function BillingContent() {
       <h1>{t('Billing')}</h1>
       <p>
         {t(
-          'PicoAPI charges only for what you use, billed per token. No subscriptions, no monthly fees, no minimum spend.'
+          'Pico Router charges only for what you use, billed per token. No subscriptions, no monthly fees, no minimum spend.'
         )}
       </p>
 

@@ -39,38 +39,38 @@ const PERIOD_DESCRIPTIONS: Record<RankingPeriod, string> = {
  * legend dots. Falls back to a neutral palette for unknown vendors so that
  * future additions still render. */
 const VENDOR_COLOURS: Record<string, string> = {
-  OpenAI: '#10a37f',
+  OpenAI: '#c96442',
   Anthropic: '#d97757',
-  Google: '#4285f4',
-  DeepSeek: '#7c5cff',
-  Alibaba: '#ff9900',
-  xAI: '#1f2937',
-  Meta: '#1877f2',
-  Moonshot: '#ec4899',
-  Zhipu: '#06b6d4',
-  Mistral: '#ff7000',
-  ByteDance: '#3b82f6',
-  Tencent: '#22c55e',
-  MiniMax: '#a855f7',
-  Cohere: '#fb923c',
-  Baidu: '#ef4444',
-  Others: '#94a3b8',
+  Google: '#141414',
+  DeepSeek: '#8a8178',
+  Alibaba: '#b15334',
+  xAI: '#3d3832',
+  Meta: '#66635c',
+  Moonshot: '#c4b8a8',
+  Zhipu: '#a67c6d',
+  Mistral: '#9a5b45',
+  ByteDance: '#7a7068',
+  Tencent: '#5c564e',
+  MiniMax: '#b08978',
+  Cohere: '#8d6a58',
+  Baidu: '#6f6258',
+  Others: '#cfc8bc',
 }
 
 const FALLBACK_PALETTE = [
-  '#0ea5e9',
-  '#22c55e',
-  '#a855f7',
-  '#f97316',
-  '#14b8a6',
-  '#eab308',
-  '#ec4899',
-  '#84cc16',
-  '#6366f1',
-  '#10b981',
-  '#f43f5e',
-  '#0891b2',
-  '#94a3b8',
+  '#c96442',
+  '#141414',
+  '#8a8178',
+  '#d97757',
+  '#66635c',
+  '#b15334',
+  '#c4b8a8',
+  '#3d3832',
+  '#a67c6d',
+  '#7a7068',
+  '#5c564e',
+  '#b08978',
+  '#cfc8bc',
 ]
 
 function buildVendorColourMap(names: string[]): Record<string, string> {
@@ -238,7 +238,7 @@ export function MarketShareSection(props: MarketShareSectionProps) {
             />
           ) : (
             <div className='text-muted-foreground/80 flex h-full items-center justify-center text-xs'>
-              {t('No history data available')}
+              {t('No usage data yet')}
             </div>
           )}
         </div>
@@ -256,7 +256,7 @@ export function MarketShareSection(props: MarketShareSectionProps) {
         </header>
         {visible.length === 0 ? (
           <div className='text-muted-foreground/80 px-5 py-8 text-center text-sm'>
-            {t('No vendor data available')}
+            {t('No usage data yet')}
           </div>
         ) : (
           <div className='grid grid-cols-1 gap-x-8 px-5 pt-1 pb-4 md:grid-cols-2'>
@@ -278,7 +278,7 @@ function VendorList(props: {
   return (
     <ul>
       {props.rows.map((vendor) => (
-        <li key={vendor.vendor} className='flex items-center gap-3 py-2.5'>
+        <li key={vendor.vendor} className='pico-rank-row flex items-center gap-3 py-2.5'>
           <span className='text-muted-foreground/80 w-6 shrink-0 text-right font-mono text-xs tabular-nums'>
             {vendor.rank}.
           </span>

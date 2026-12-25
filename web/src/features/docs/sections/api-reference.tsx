@@ -26,13 +26,13 @@ export function ApiReferenceContent() {
       <h1>{t('API Reference')}</h1>
       <p>
         {t(
-          'PicoAPI implements the OpenAI API specification. Use your existing OpenAI client libraries by changing only the base URL and API key.'
+          'Pico Router implements the OpenAI API specification. Use your existing OpenAI client libraries by changing only the base URL and API key.'
         )}
       </p>
 
       <h2>{t('Base URL')}</h2>
       <pre>
-        <code>https://api.picoapi.com/v1</code>
+        <code>https://picorouter.com/v1</code>
       </pre>
 
       <h2>{t('Authentication')}</h2>

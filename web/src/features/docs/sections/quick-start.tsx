@@ -26,13 +26,13 @@ export function QuickStartContent() {
       <h1>{t('Quick Start')}</h1>
       <p>
         {t(
-          'PicoAPI provides unified access to major AI models through a single API key. Get started in minutes.'
+          'Pico Router provides unified access to major AI models through a single API key. Get started in minutes.'
         )}
       </p>
 
       <h2>{t('1. Create Your Account')}</h2>
       <p>
-        {t('Sign up at PicoAPI and verify your email. Your account comes with a pre-configured wallet ready to use.')}
+        {t('Sign up at Pico Router and verify your email. Your account comes with a pre-configured wallet ready to use.')}
       </p>
 
       <h2>{t('2. Generate an API Key')}</h2>
@@ -52,7 +52,7 @@ export function QuickStartContent() {
           <span>cURL</span>
         </div>
         <pre>
-          <code>{`curl https://api.picoapi.com/v1/chat/completions \\
+          <code>{`curl https://picorouter.com/v1/chat/completions \\
   -H "Content-Type: application/json" \\
   -H "Authorization: Bearer YOUR_API_KEY" \\
   -d '{
@@ -73,7 +73,7 @@ export function QuickStartContent() {
 
 client = OpenAI(
     api_key="YOUR_API_KEY",
-    base_url="https://api.picoapi.com/v1"
+    base_url="https://picorouter.com/v1"
 )
 
 response = client.chat.completions.create(
@@ -94,7 +94,7 @@ print(response.choices[0].message.content)`}</code>
 
 const client = new OpenAI({
   apiKey: 'YOUR_API_KEY',
-  baseURL: 'https://api.picoapi.com/v1'
+  baseURL: 'https://picorouter.com/v1'
 });
 
 const response = await client.chat.completions.create({

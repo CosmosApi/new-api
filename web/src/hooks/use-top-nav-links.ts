@@ -39,8 +39,7 @@ export type TopNavLink = {
  *   console: true,
  *   pricing: { enabled: true, requireAuth: false },
  *   rankings: { enabled: true, requireAuth: false },
- *   docs: true,
- *   about: true
+ *   docs: true
  * }
  */
 export function useTopNavLinks(): TopNavLink[] {
@@ -86,11 +85,6 @@ export function useTopNavLinks(): TopNavLink[] {
   // Docs (always use internal /docs route, ignore backend docs_link)
   if (modules?.docs !== false) {
     links.push({ title: t('Docs'), href: '/docs' })
-  }
-
-  // About
-  if (modules?.about !== false) {
-    links.push({ title: t('About'), href: '/about' })
   }
 
   return links

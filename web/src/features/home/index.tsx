@@ -21,13 +21,13 @@ import { useTranslation } from 'react-i18next'
 
 import { PicoMark } from '@/components/brand/pico-mark'
 import { PublicLayout } from '@/components/layout'
+import { PageTransition } from '@/components/page-transition'
 import { RichContent } from '@/components/rich-content'
 import { useTheme } from '@/context/theme-provider'
 import { isLikelyHtml } from '@/lib/content-format'
 import { useAuthStore } from '@/stores/auth-store'
 
 import { FusionHome } from './components/fusion/fusion-home'
-import { hideStaticBoot } from './components/fusion/hide-static-boot'
 import { useHomePageContent } from './hooks'
 
 const BRAND_LOGO = <PicoMark className='size-full' />
@@ -60,12 +60,6 @@ export function Home() {
       syncIframePreferences()
     }
   }, [isUrl, syncIframePreferences])
-
-  useEffect(() => {
-    if (isLoaded && content) {
-      hideStaticBoot(true)
-    }
-  }, [content, isLoaded])
 
   if (!isLoaded) {
     return <div className='pico-fusion-boot-hold' />
@@ -139,7 +133,9 @@ export function Home() {
       siteName='PicoAPI'
       headerProps={{ appearance: 'fusion' }}
     >
-      <FusionHome isAuthenticated={isAuthenticated} />
+      <PageTransition>
+        <FusionHome isAuthenticated={isAuthenticated} />
+      </PageTransition>
     </PublicLayout>
   )
 }

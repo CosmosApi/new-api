@@ -25,10 +25,10 @@ export function FaqContent() {
     <div className="doc-section">
       <h1>{t('FAQ')}</h1>
 
-      <h2>{t('What makes PicoAPI different?')}</h2>
+      <h2>{t('What makes Pico Router different?')}</h2>
       <p>
         {t(
-          'PicoAPI gives you one API for every major AI model, using the same OpenAI-compatible format. No need to maintain separate integrations or juggle multiple API keys.'
+          'Pico Router gives you one API for every major AI model, using the same OpenAI-compatible format. No need to maintain separate integrations or juggle multiple API keys.'
         )}
       </p>
 
@@ -42,14 +42,14 @@ export function FaqContent() {
       <h2>{t('Are these official API keys?')}</h2>
       <p>
         {t(
-          'Yes. PicoAPI uses official provider APIs from OpenAI, Anthropic, Google, and others. No resold keys, no model swapping.'
+          'Yes. Pico Router uses official provider APIs from OpenAI, Anthropic, Google, and others. No resold keys, no model swapping.'
         )}
       </p>
 
       <h2>{t('Can I use my existing OpenAI client library?')}</h2>
       <p>
         {t(
-          'Absolutely. Just change the base URL to https://api.picoapi.com/v1 and use your PicoAPI key. The API is fully compatible with OpenAI SDKs.'
+          'Absolutely. Just change the base URL to https://picorouter.com/v1 and use your Pico Router key. The API is fully compatible with OpenAI SDKs.'
         )}
       </p>
 
@@ -109,10 +109,10 @@ export function FaqContent() {
         )}
       </p>
 
-      <h2>{t('Can I use PicoAPI for production?')}</h2>
+      <h2>{t('Can I use Pico Router for production?')}</h2>
       <p>
         {t(
-          'Yes. PicoAPI is designed for production workloads. We provide 99.9% uptime SLA, monitoring, and dedicated support for enterprise accounts.'
+          'Yes. Pico Router is designed for production workloads. We provide 99.9% uptime SLA, monitoring, and dedicated support for enterprise accounts.'
         )}
       </p>
 

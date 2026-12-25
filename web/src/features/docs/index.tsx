@@ -17,11 +17,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Book, Code2, Coins, Database, HelpCircle } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PublicLayout } from '@/components/layout'
-import { Footer } from '@/components/layout/components/footer'
+import { PublicFusionFooter } from '@/components/layout/components/public-fusion-footer'
 import { PageTransition } from '@/components/page-transition'
 import { cn } from '@/lib/utils'
 
@@ -42,9 +42,35 @@ const DOC_SECTIONS = [
   { id: 'faq', icon: HelpCircle, labelKey: 'FAQ' },
 ] as const
 
+const DOC_SECTION_IDS = new Set<string>(DOC_SECTIONS.map((section) => section.id))
+
+function readSectionFromHash(): DocSection {
+  const hash = window.location.hash.replace(/^#/, '')
+  if (DOC_SECTION_IDS.has(hash)) {
+    return hash as DocSection
+  }
+  return 'quick-start'
+}
+
 export function Docs() {
   const { t } = useTranslation()
   const [activeSection, setActiveSection] = useState<DocSection>('quick-start')
+
+  useEffect(() => {
+    const syncFromHash = () => {
+      setActiveSection(readSectionFromHash())
+    }
+    syncFromHash()
+    window.addEventListener('hashchange', syncFromHash)
+    return () => window.removeEventListener('hashchange', syncFromHash)
+  }, [])
+
+  const selectSection = (id: DocSection) => {
+    setActiveSection(id)
+    if (window.location.hash !== `#${id}`) {
+      window.history.replaceState(null, '', `#${id}`)
+    }
+  }
 
   const renderContent = () => {
     switch (activeSection) {
@@ -63,15 +89,18 @@ export function Docs() {
 
   return (
     <PublicLayout showMainContainer={false}>
-      <PageTransition className='mx-auto w-full max-w-[1320px] px-4 pt-20 pb-16 sm:px-6 sm:pt-24 lg:px-8'>
+      <PageTransition
+        id='top'
+        className='pico-fusion-public mx-auto w-full max-w-[1320px] px-4 pt-20 pb-16 sm:px-6 sm:pt-24 lg:px-8'
+      >
         <div className='docs-container'>
-          {/* Desktop sticky sidebar / mobile horizontal bar */}
-          <aside className='docs-sidebar pico-surface-panel rounded-2xl'>
+          <aside className='docs-sidebar'>
             <div className='docs-sidebar-header'>
-              <p className='text-muted-foreground font-mono text-[10px] tracking-[0.18em] uppercase'>
-                PicoAPI
+              <p className='pico-public-kicker'>
+                <i aria-hidden='true' />
+                Pico Router
               </p>
-              <h2 className='mt-1 font-serif text-xl font-medium tracking-tight'>
+              <h2 className='pico-public-title text-[1.35rem]'>
                 {t('Documentation')}
               </h2>
             </div>
@@ -82,7 +111,7 @@ export function Docs() {
                   <button
                     key={id}
                     type='button'
-                    onClick={() => setActiveSection(id)}
+                    onClick={() => selectSection(id)}
                     className={cn('docs-nav-item', isActive && 'active')}
                     aria-current={isActive ? 'page' : undefined}
                   >
@@ -94,15 +123,14 @@ export function Docs() {
             </nav>
           </aside>
 
-          {/* Main editorial reading canvas */}
-          <main className='docs-content pico-surface-panel rounded-2xl'>
+          <main className='docs-content'>
             <div key={activeSection} className='docs-content-inner'>
               {renderContent()}
             </div>
           </main>
         </div>
       </PageTransition>
-      <Footer />
+      <PublicFusionFooter />
     </PublicLayout>
   )
 }

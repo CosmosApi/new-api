@@ -34,17 +34,23 @@ import {
 interface PageTransitionProps {
   children: ReactNode
   className?: string
+  id?: string
 }
 
 export function PageTransition(props: PageTransitionProps) {
   const shouldReduce = useReducedMotion()
 
   if (shouldReduce) {
-    return <div className={props.className}>{props.children}</div>
+    return (
+      <div id={props.id} className={props.className}>
+        {props.children}
+      </div>
+    )
   }
 
   return (
     <motion.div
+      id={props.id}
       initial={MOTION_VARIANTS.pageEnter.initial}
       animate={MOTION_VARIANTS.pageEnter.animate}
       transition={MOTION_TRANSITION.default}

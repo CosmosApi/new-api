@@ -32,10 +32,8 @@ export function SignUp() {
   return (
     <AuthLayout>
       <div className='w-full space-y-8'>
-        <div className='space-y-2'>
-          <h2 className='text-left text-2xl font-semibold tracking-tight'>
-            {t('Create an account')}
-          </h2>
+        <div className='pico-auth-intro'>
+          <h1>{t('Create an account')}</h1>
           <p className='text-muted-foreground text-left text-sm sm:text-base'>
             {t('Already have an account?')}{' '}
             <Link
