@@ -542,7 +542,11 @@ function ModelBackendProviderSection(props: { model: PricingModel }) {
   if (groups.length > 0) {
     cells.push(
       <CatalogInfoCell key='groups' label={t('Groups')}>
-        <CatalogPillList items={groups} />
+        <CatalogPillList
+          items={groups.map((group) =>
+            group === 'default' ? t('Default') : group
+          )}
+        />
       </CatalogInfoCell>
     )
   }
@@ -1714,7 +1718,9 @@ export function ModelDetailsDrawer(props: ModelDetailsDrawerProps) {
               key={props.model.model_name}
               custom={direction}
               initial={
-                reduceMotion ? { opacity: 0 } : { opacity: 0, x: direction * 20 }
+                reduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, x: direction * 20 }
               }
               animate={reduceMotion ? { opacity: 1 } : { opacity: 1, x: 0 }}
               exit={

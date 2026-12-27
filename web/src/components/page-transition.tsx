@@ -35,14 +35,18 @@ interface PageTransitionProps {
   children: ReactNode
   className?: string
   id?: string
+  appearance?: 'public'
 }
 
 export function PageTransition(props: PageTransitionProps) {
   const shouldReduce = useReducedMotion()
 
-  if (shouldReduce) {
+  if (shouldReduce || props.appearance === 'public') {
+    const className = shouldReduce
+      ? props.className
+      : `pico-page-enter ${props.className ?? ''}`
     return (
-      <div id={props.id} className={props.className}>
+      <div id={props.id} className={className}>
         {props.children}
       </div>
     )
@@ -138,7 +142,7 @@ export function TableStaggerContainer(props: StaggerContainerProps) {
   const shouldReduce = useReducedMotion()
 
   if (shouldReduce) {
-    return <>{props.children}</>
+    return props.children
   }
 
   return (

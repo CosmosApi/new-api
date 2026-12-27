@@ -22,18 +22,59 @@ import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { FusionWordmark } from '@/features/home/components/fusion/fusion-wordmark'
+import { usePublicLanguage } from '@/hooks/use-public-language'
 
 import { AuthMesh } from './auth-mesh'
 
 type AuthLayoutProps = {
+  account?: boolean
   children: React.ReactNode
+}
+
+function AccountBrand() {
+  const zh = usePublicLanguage() === 'zh'
+  return (
+    <>
+      <div className='pico-auth-hero' data-auth-visual>
+        <h2>
+          {zh ? (
+            <>
+              让好模型，
+              <br />
+              成为个人和团队的日常。
+            </>
+          ) : (
+            <>
+              Make great models
+              <br />
+              part of every day.
+            </>
+          )}
+        </h2>
+        <p>
+          {zh
+            ? '一个账户，管理模型接入、调用用量与团队协作。'
+            : 'Manage model access, usage and teamwork in one account.'}
+        </p>
+        <div className='account-status'>
+          <i aria-hidden />
+          picorouter.com
+        </div>
+      </div>
+      <div className='account-legal' data-auth-visual>
+        <span>© {new Date().getFullYear()} Pico Router</span>
+        <Link to='/user-agreement'>{zh ? '用户协议' : 'Terms'}</Link>
+        <Link to='/privacy-policy'>{zh ? '隐私政策' : 'Privacy'}</Link>
+      </div>
+    </>
+  )
 }
 
 function easeOutCubic(t: number) {
   return 1 - (1 - t) ** 3
 }
 
-export function AuthLayout({ children }: AuthLayoutProps) {
+export function AuthLayout({ children, account = false }: AuthLayoutProps) {
   const { t } = useTranslation()
   const rootRef = useRef<HTMLDivElement>(null)
 
@@ -43,7 +84,9 @@ export function AuthLayout({ children }: AuthLayoutProps) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     const brands = [...root.querySelectorAll<HTMLElement>('[data-auth-brand]')]
-    const visuals = [...root.querySelectorAll<HTMLElement>('[data-auth-visual]')]
+    const visuals = [
+      ...root.querySelectorAll<HTMLElement>('[data-auth-visual]'),
+    ]
     const contents = [
       ...root.querySelectorAll<HTMLElement>('[data-auth-content]'),
     ]
@@ -97,8 +140,13 @@ export function AuthLayout({ children }: AuthLayoutProps) {
   }, [])
 
   return (
-    <div ref={rootRef} className='pico-auth-gateway'>
-      <AuthMesh />
+    <div
+      ref={rootRef}
+      className={
+        account ? 'pico-auth-gateway pico-account' : 'pico-auth-gateway'
+      }
+    >
+      {!account && <AuthMesh />}
       <div className='pico-auth-guides' aria-hidden>
         <div className='v v1' />
         <div className='v v2' />
@@ -110,58 +158,66 @@ export function AuthLayout({ children }: AuthLayoutProps) {
           <Link to='/' className='pico-auth-brand' data-auth-brand>
             <FusionWordmark />
           </Link>
-          <div className='pico-auth-hero'>
-            <div className='pico-auth-kicker' data-auth-visual>
-              <i aria-hidden />
-              Pico Router / {t('Access gateway')}
-            </div>
-            <h2 data-auth-visual>
-              {t(
-                'A unified intelligent scheduling platform for enterprise teams'
-              )}
-            </h2>
-            <p data-auth-visual>
-              {t(
-                'Access your models, usage, and workspace through one secure gateway.'
-              )}
-            </p>
-            <div className='pico-auth-stats' data-auth-visual>
-              <div className='pico-auth-stat'>
-                <Activity aria-hidden />
-                <div>
-                  <p className='label'>{t('Network')}</p>
-                  <p className='value'>{t('Online')}</p>
+          {account ? (
+            <AccountBrand />
+          ) : (
+            <>
+              <div className='pico-auth-hero'>
+                <div className='pico-auth-kicker' data-auth-visual>
+                  <i aria-hidden />
+                  Pico Router / {t('Access gateway')}
+                </div>
+                <h2 data-auth-visual>
+                  {t(
+                    'A unified intelligent scheduling platform for enterprise teams'
+                  )}
+                </h2>
+                <p data-auth-visual>
+                  {t(
+                    'Access your models, usage, and workspace through one secure gateway.'
+                  )}
+                </p>
+                <div className='pico-auth-stats' data-auth-visual>
+                  <div className='pico-auth-stat'>
+                    <Activity aria-hidden />
+                    <div>
+                      <p className='label'>{t('Network')}</p>
+                      <p className='value'>{t('Online')}</p>
+                    </div>
+                  </div>
+                  <div className='pico-auth-stat'>
+                    <Route aria-hidden />
+                    <div>
+                      <p className='label'>{t('Endpoint')}</p>
+                      <p className='value'>picorouter.com</p>
+                    </div>
+                  </div>
+                  <div className='pico-auth-stat'>
+                    <Lock aria-hidden />
+                    <div>
+                      <p className='label'>{t('Session')}</p>
+                      <p className='value'>{t('Protected')}</p>
+                    </div>
+                  </div>
                 </div>
               </div>
-              <div className='pico-auth-stat'>
-                <Route aria-hidden />
-                <div>
-                  <p className='label'>{t('Endpoint')}</p>
-                  <p className='value'>picorouter.com</p>
-                </div>
+              <div className='pico-auth-foot' data-auth-visual>
+                <span>picorouter.com</span>
+                <span>OpenAI · Claude · Gemini · DeepSeek</span>
               </div>
-              <div className='pico-auth-stat'>
-                <Lock aria-hidden />
-                <div>
-                  <p className='label'>{t('Session')}</p>
-                  <p className='value'>{t('Protected')}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className='pico-auth-foot' data-auth-visual>
-            <span>picorouter.com</span>
-            <span>OpenAI · Claude · Gemini · DeepSeek</span>
-          </div>
+            </>
+          )}
         </section>
         <section className='pico-auth-form-panel'>
-          <Link
-            to='/'
-            className='pico-auth-brand pico-auth-mobile-brand'
-            data-auth-brand
-          >
-            <FusionWordmark />
-          </Link>
+          {!account && (
+            <Link
+              to='/'
+              className='pico-auth-brand pico-auth-mobile-brand'
+              data-auth-brand
+            >
+              <FusionWordmark />
+            </Link>
+          )}
           <div className='pico-auth-card' data-auth-content>
             <div className='pico-auth-card-head'>
               <div className='pico-auth-session'>

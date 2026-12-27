@@ -31,7 +31,7 @@ export function SignIn() {
   const { status } = useStatus()
 
   return (
-    <AuthLayout>
+    <AuthLayout account>
       <div className='w-full space-y-8'>
         <div className='pico-auth-intro'>
           <h1>{t('Sign in')}</h1>

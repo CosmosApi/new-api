@@ -86,7 +86,20 @@ export function ModelsSection(props: ModelsSectionProps) {
       yField: 'tokens',
       seriesField: 'model',
       stack: true,
-      color: ['#c96442', '#141414', '#8a8178', '#d97757', '#66635c', '#b15334', '#c4b8a8', '#3d3832'],
+      color: [
+        '#dd8e73',
+        '#8faac5',
+        '#d5b16d',
+        '#93b09b',
+        '#aa95c8',
+        '#d28e9a',
+        '#7fb1b1',
+        '#b29b88',
+        '#db9db7',
+        '#97b1d1',
+        '#c4a979',
+        '#94beb8',
+      ],
       legends: { visible: false },
       axes: [
         {

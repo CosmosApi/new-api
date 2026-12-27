@@ -280,7 +280,7 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
     <Card
       data-card-hover='false'
       onPointerMove={trackCardSpotlight}
-      className='pico-model-card pico-model-strip group/model min-w-0 gap-0 py-0 ring-border/75 hover:ring-primary/35'
+      className='pico-model-card pico-model-strip group/model ring-border/75 hover:ring-primary/35 min-w-0 gap-0 py-0'
     >
       <div className='grid grid-cols-1 items-center gap-4 px-4 py-4 sm:px-5 lg:grid-cols-[minmax(250px,1.95fr)_minmax(165px,1.05fr)_minmax(240px,1.4fr)_minmax(235px,1.15fr)_auto] lg:gap-5'>
         {/* Zone 1: Model Identity, Vendor & Concise Summary */}
@@ -392,7 +392,7 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
                       className='text-foreground/85 truncate font-medium'
                       title={groups.join(', ')}
                     >
-                      {groups[0]}
+                      {groups[0] === 'default' ? t('Default') : groups[0]}
                     </span>
                     {groups.length > 1 && (
                       <span
@@ -407,7 +407,9 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
               )}
             </dl>
           ) : (
-            <span className='text-muted-foreground/50 font-mono text-xs'>—</span>
+            <span className='text-muted-foreground/50 font-mono text-xs'>
+              —
+            </span>
           )}
         </div>
 

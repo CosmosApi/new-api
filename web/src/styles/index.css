@@ -32,8 +32,12 @@ For commercial licensing, please contact support@quantumnous.com
 @import './pico-ui.css';
 @import './brand.css';
 @import './pico-fusion-home.css';
+@import './pico-rebuild-home.css';
 @import './pico-auth.css';
 @import './pico-public-pages.css';
+@import './pico-rebuild-docs.css';
+@import './pico-rebuild-rankings.css';
+@import './pico-rebuild-account.css';
 
 @layer base {
   :root {
@@ -136,7 +140,7 @@ For commercial licensing, please contact support@quantumnous.com
   /* Prevent focus zoom on mobile devices */
   @media screen and (max-width: 767px) {
     input,
-    select,
+    select:not(:where(.pico-rebuild-home select)),
     textarea {
       font-size: 16px !important;
     }
@@ -617,7 +621,8 @@ For commercial licensing, please contact support@quantumnous.com
     }
   }
 
-  button:not(:disabled):active,
+  /* The public carousel and routing diagram use transforms for positioning. */
+  button:not(:disabled):not(:where(.pico-rebuild-home button)):active,
   [role='button']:not(:disabled):active {
     transform: scale(0.98);
   }

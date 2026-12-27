@@ -1,0 +1,3455 @@
+/*
+Copyright (C) 2023-2026 QuantumNous
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as
+published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+For commercial licensing, please contact support@quantumnous.com
+*/
+:where(.pico-rebuild-home) {
+  font-size: 16px;
+  line-height: 1.5;
+}
+:where(.pico-rebuild-home) :is(h1, h2, h3, h4, h5, th) {
+  font-weight: bold;
+}
+:where(.pico-rebuild-home) svg {
+  display: inline;
+  vertical-align: baseline;
+}
+:where(.pico-rebuild-home) button {
+  text-align: center;
+}
+:where(.pico-rebuild-home) dialog {
+  margin: auto;
+}
+
+.pico-rebuild-home {
+  --paper: #edebe6;
+  --sheet: #f4f2ed;
+  --surface: #f7f5f0;
+  --ink: #141414;
+  --muted: #66635c;
+  --fg: #efe6d4;
+  --terracotta: #c96442;
+  --terracotta-hover: #b15334;
+  --terracotta-soft: #d97757;
+  --rule: #141414d1;
+  --hairline: #1414141f;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --serif: 'Newsreader', 'Noto Serif SC', 'Songti SC', Georgia, serif;
+  --sans:
+    'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+    sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --wrap: 1180px;
+}
+.pico-rebuild-home {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  padding-top: 68px;
+}
+
+.pico-rebuild-home * {
+  box-sizing: border-box;
+}
+.pico-rebuild-home .wrap {
+  max-width: var(--wrap);
+  margin: 0 auto;
+}
+.pico-rebuild-home .hero-heading {
+  font-family: var(--serif);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.22;
+  margin: 0;
+}
+.pico-rebuild-home .section h2 {
+  font-size: clamp(28px, 3vw, 40px);
+  text-wrap: balance;
+}
+.pico-rebuild-home .hero {
+  position: relative;
+  padding: 48px 0 28px;
+  overflow: hidden;
+}
+.pico-rebuild-home .hero-inner {
+  text-align: center;
+  padding: 0 36px;
+}
+.pico-rebuild-home .hero-kicker {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+.pico-rebuild-home .hero-heading {
+  font-size: clamp(32px, 4.4vw, 52px);
+}
+.pico-rebuild-home .hero-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  margin-top: 16px;
+}
+.pico-rebuild-home .hero-console-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 22px;
+  background: var(--ink);
+  color: #f7f5f0;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s var(--ease),
+    transform 0.2s var(--ease);
+}
+.pico-rebuild-home .hero-console-btn:hover {
+  background: #2a2724;
+  transform: translateY(-1px);
+}
+.pico-rebuild-home .hero-direct-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-decoration: none;
+  padding: 2px 4px;
+  transition: color 0.2s var(--ease);
+}
+.pico-rebuild-home .hero-direct-text span {
+  transition: transform 0.22s var(--ease);
+}
+.pico-rebuild-home .hero-direct-text:hover {
+  color: var(--terracotta);
+}
+.pico-rebuild-home .hero-direct-text:hover span {
+  transform: translateX(3px);
+}
+.pico-rebuild-home {
+  --brand: #b34e2c;
+}
+.pico-rebuild-home .hero,
+:where(.pico-rebuild-home) .cost-band,
+:where(.pico-rebuild-home) #access,
+:where(.pico-rebuild-home) #setup,
+:where(.pico-rebuild-home) .questions {
+  border-bottom: 1px solid var(--hairline);
+}
+.pico-rebuild-home .hero {
+  overflow: clip;
+}
+:where(.pico-rebuild-home) #cases .feature-mark strong {
+  white-space: nowrap;
+}
+:where(.pico-rebuild-home) #cases .feature-info p {
+  text-wrap: balance;
+  font-size: clamp(14px, 1.2cqw, 16px);
+  line-height: 1.58;
+}
+:where(.pico-rebuild-home) #cases .feature-card[data-pos='0'] .feature-info h2 {
+  letter-spacing: -0.04em;
+}
+:where(.pico-rebuild-home) .layout {
+  width: min(88%, 1180px);
+  margin: 0 auto;
+}
+:where(.pico-rebuild-home) .section {
+  padding-block: clamp(64px, 6.1vw, 96px);
+}
+:where(.pico-rebuild-home) section[id] {
+  scroll-margin-top: 50px;
+}
+:where(.pico-rebuild-home) .eyebrow {
+  font:
+    620 11.5px/1.6 'Pico Inter',
+    var(--sans);
+  letter-spacing: 0.095em;
+  color: var(--terracotta);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+:where(.pico-rebuild-home) .section h2 {
+  font: 500 clamp(28px, 3vw, 40px) / 1.27 var(--serif);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+:where(.pico-rebuild-home) .intro {
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.9;
+  text-wrap: pretty;
+}
+:where(.pico-rebuild-home) .split,
+:where(.pico-rebuild-home) .questions {
+  display: grid;
+  grid-template-columns: 43% 50%;
+  justify-content: space-between;
+  align-items: center;
+}
+:where(.pico-rebuild-home) .copy,
+:where(.pico-rebuild-home) .code-tabs,
+:where(.pico-rebuild-home) .command,
+:where(.pico-rebuild-home) .legend,
+:where(.pico-rebuild-home) .presets,
+:where(.pico-rebuild-home) .slip-head {
+  display: flex;
+  align-items: center;
+}
+:where(.pico-rebuild-home) .command,
+:where(.pico-rebuild-home) .legend,
+:where(.pico-rebuild-home) .slip-head {
+  justify-content: space-between;
+}
+:where(.pico-rebuild-home) .copy {
+  gap: 9px;
+}
+:where(.pico-rebuild-home) .copy {
+  font-size: 13px;
+}
+:where(.pico-rebuild-home) .copy:hover {
+  opacity: 0.8;
+}
+:where(.pico-rebuild-home) .cost-band .split {
+  grid-template-columns: 44% 46%;
+}
+:where(.pico-rebuild-home) .presets {
+  margin-top: 26px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+:where(.pico-rebuild-home) .presets button {
+  border: 1px solid #c7c2b8;
+  border-radius: 4px;
+  line-height: 1.4;
+  padding: 8px 16px;
+  font-size: 14px;
+  transition: background 0.18s;
+}
+:where(.pico-rebuild-home) .presets button:hover {
+  background: var(--sheet);
+}
+:where(.pico-rebuild-home) .presets button[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}
+:where(.pico-rebuild-home) .slip-head {
+  grid-column: 1/-1;
+  border-bottom: 1px dashed #bdb6a9;
+  padding-bottom: 16px;
+}
+:where(.pico-rebuild-home) .slip-head span:first-child {
+  font: 600 22px var(--serif);
+}
+:where(.pico-rebuild-home) .slip-head span:last-child {
+  color: var(--brand);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+:where(.pico-rebuild-home) .estimate {
+  border-top: 1px solid var(--hairline);
+  padding-top: 24px;
+  font-family: 'Pico Inter', var(--sans);
+}
+:where(.pico-rebuild-home) .estimate output {
+  margin-top: 2px;
+}
+:where(.pico-rebuild-home) .variables {
+  margin-top: 32px;
+}
+:where(.pico-rebuild-home) .variables dt,
+:where(.pico-rebuild-home) code,
+:where(.pico-rebuild-home) pre {
+  font-family: var(--mono);
+}
+:where(.pico-rebuild-home) .variables dt {
+  font-weight: 600;
+  font-size: 14px;
+}
+:where(.pico-rebuild-home) .variables dd {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 4px 0 18px;
+  line-height: 1.8;
+}
+:where(.pico-rebuild-home) .section a {
+  color: var(--brand);
+  font-weight: 550;
+  display: inline-flex;
+  gap: 6px;
+  font-size: 14px;
+}
+:where(.pico-rebuild-home) .section a:hover {
+  text-decoration: underline;
+}
+:where(.pico-rebuild-home) .terminal {
+  border-radius: 5px;
+  overflow: hidden;
+  background: #191715;
+  color: #f2efe6;
+  box-shadow: 0 18px 46px -20px #44301d40;
+}
+:where(.pico-rebuild-home) .code-tabs {
+  padding: 0 24px;
+  gap: 25px;
+  border-bottom: 1px solid #ffffff1c;
+}
+:where(.pico-rebuild-home) .code-tabs button {
+  font-size: 14px;
+  height: 62px;
+  color: #c9bfb2;
+}
+:where(.pico-rebuild-home) .code-tabs [aria-pressed='true'] {
+  color: #fff;
+  box-shadow: 0 -2px #d97757 inset;
+}
+:where(.pico-rebuild-home) .code-tabs .copy {
+  margin-left: auto;
+  font-size: 13px;
+}
+:where(.pico-rebuild-home) .code-tabs button:hover {
+  color: white;
+}
+:where(.pico-rebuild-home) pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-height: 390px;
+  overflow: auto;
+  padding: 24px;
+  font-size: clamp(12px, 1vw, 14px);
+  line-height: 1.8;
+  color: #f0e9da;
+  tab-size: 2;
+}
+:where(.pico-rebuild-home) pre i {
+  color: #9a9386;
+  user-select: none;
+  margin-right: 20px;
+  font-style: normal;
+}
+:where(.pico-rebuild-home) pre .kw {
+  color: #f79067;
+}
+:where(.pico-rebuild-home) pre .str {
+  color: #bbd1b4;
+}
+:where(.pico-rebuild-home) .command {
+  border-top: 1px solid #ffffff21;
+  color: #bfbbb0;
+  gap: 14px;
+  padding: 17px 24px;
+  font-size: 13px;
+}
+:where(.pico-rebuild-home) .command code {
+  color: #fff;
+}
+:where(.pico-rebuild-home) .estimate {
+  margin-top: 34px;
+}
+:where(.pico-rebuild-home) .estimate small,
+:where(.pico-rebuild-home) .legend {
+  font-size: 14px;
+  color: #66635c;
+}
+:where(.pico-rebuild-home) .estimate output {
+  font-size: clamp(36px, 3.4vw, 52px);
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  display: block;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+:where(.pico-rebuild-home) .meter {
+  margin: 14px 0;
+  display: flex;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #4c7168;
+}
+:where(.pico-rebuild-home) .meter[data-empty='true'] {
+  background: #d5d1c9;
+}
+:where(.pico-rebuild-home) .meter span {
+  height: 7px;
+  background: var(--brand);
+  transition: width 0.28s;
+}
+:where(.pico-rebuild-home) .legend {
+  gap: 16px;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+:where(.pico-rebuild-home) .legend span:before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  display: inline-block;
+  border-radius: 50%;
+  background: var(--brand);
+  margin-right: 8px;
+}
+:where(.pico-rebuild-home) .legend span + span:before {
+  background: #4c7168;
+}
+:where(.pico-rebuild-home) .rates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  background: var(--surface);
+  padding: clamp(24px, 3vw, 42px);
+  border: 1px solid #d9d4c9;
+  border-radius: 5px;
+  box-shadow: 0 15px 30px -20px #473d3050;
+}
+:where(.pico-rebuild-home) .rates label {
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 510;
+}
+:where(.pico-rebuild-home) .rates .cache-slider,
+:where(.pico-rebuild-home) .rates p,
+:where(.pico-rebuild-home) .rates a {
+  grid-column: 1/-1;
+}
+:where(.pico-rebuild-home) .num {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+  padding: 12px;
+  border-radius: 4px;
+  background: #fcfbf8;
+  box-shadow: 0 0 0 1px #d9d4c9 inset;
+}
+:where(.pico-rebuild-home) .num:focus-within {
+  box-shadow: 0 0 0 2px var(--brand) inset;
+}
+:where(.pico-rebuild-home) .num input {
+  width: 100%;
+  min-width: 0;
+  font-weight: 600;
+  font-size: 16px;
+  outline: none;
+  appearance: textfield;
+}
+:where(.pico-rebuild-home) .num input::-webkit-inner-spin-button {
+  appearance: none;
+}
+:where(.pico-rebuild-home) .num small {
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 420;
+}
+:where(.pico-rebuild-home) .rates p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.72;
+}
+:where(.pico-rebuild-home) details {
+  border-bottom: 1px solid var(--hairline);
+}
+:where(.pico-rebuild-home) summary {
+  font-size: 17px;
+  cursor: pointer;
+  font-weight: 545;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  list-style: none;
+  padding: 20px 0;
+}
+:where(.pico-rebuild-home) summary::-webkit-details-marker {
+  display: none;
+}
+:where(.pico-rebuild-home) summary:after {
+  content: '+';
+  font: 24px 'Pico Inter';
+  color: var(--brand);
+}
+:where(.pico-rebuild-home) details[open] summary:after {
+  content: '−';
+}
+:where(.pico-rebuild-home) details p {
+  color: var(--muted);
+  padding: 0 32px 22px 0;
+  font-size: 15px;
+  line-height: 1.8;
+}
+:where(.pico-rebuild-home) .questions {
+  grid-template-columns: 36% 60%;
+  align-items: start;
+}
+:where(.pico-rebuild-home) .questions h2 {
+  margin-bottom: 22px;
+}
+:where(.pico-rebuild-home) details:first-child {
+  border-top: 1px solid var(--hairline);
+}
+@media (max-width: 1100px) {
+  :where(.pico-rebuild-home) .layout {
+    width: 90%;
+  }
+  :where(.pico-rebuild-home) .cost-band .split {
+    grid-template-columns: 44% 51%;
+  }
+  :where(.pico-rebuild-home) .split {
+    grid-template-columns: 40% 55%;
+  }
+  :where(.pico-rebuild-home) .rates {
+    padding: 24px;
+    gap: 16px;
+  }
+  :where(.pico-rebuild-home) .presets button {
+    padding-inline: 12px;
+  }
+  :where(.pico-rebuild-home) .code-tabs {
+    padding-inline: 18px;
+    gap: 18px;
+  }
+  :where(.pico-rebuild-home) pre {
+    padding: 20px 16px;
+  }
+  :where(.pico-rebuild-home) pre i {
+    margin-right: 12px;
+  }
+}
+@media (max-width: 980px) {
+  :where(.pico-rebuild-home) .rates {
+    padding: 18px;
+    gap: 12px;
+  }
+  :where(.pico-rebuild-home) .num {
+    padding: 10px;
+  }
+  :where(.pico-rebuild-home) .intro {
+    font-size: 15px;
+  }
+  :where(.pico-rebuild-home) .presets {
+    gap: 6px;
+  }
+  :where(.pico-rebuild-home) .presets button {
+    font-size: 13px;
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 820px) {
+  :where(.pico-rebuild-home) .split,
+  :where(.pico-rebuild-home) .cost-band .split,
+  :where(.pico-rebuild-home) .questions {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  :where(.pico-rebuild-home) .estimate {
+    margin-top: 24px;
+    padding-top: 16px;
+  }
+  :where(.pico-rebuild-home) pre {
+    min-height: 325px;
+  }
+  :where(.pico-rebuild-home) .variables dd:last-child {
+    margin-bottom: 0;
+  }
+}
+@media (max-width: 700px) {
+  .pico-rebuild-home .hero-inner {
+    padding-inline: 16px;
+  }
+  :where(.pico-rebuild-home) #cases .feature-info p {
+    font-size: 13px;
+  }
+  :where(.pico-rebuild-home) #cases .more {
+    height: 36px;
+    margin-top: 15px;
+  }
+  :where(.pico-rebuild-home) .section {
+    padding-block: 46px;
+  }
+  .pico-rebuild-home .section h2 {
+    font-size: clamp(25px, 6.6vw, 30px);
+  }
+  :where(.pico-rebuild-home) .eyebrow {
+    font-size: 11px;
+    margin-bottom: 12px;
+  }
+  :where(.pico-rebuild-home) .intro {
+    margin-top: 14px;
+  }
+  :where(.pico-rebuild-home) .questions {
+    gap: 20px;
+  }
+  :where(.pico-rebuild-home) summary {
+    font-size: 16px;
+  }
+  :where(.pico-rebuild-home) details p {
+    font-size: 14px;
+  }
+  :where(.pico-rebuild-home) .command,
+  :where(.pico-rebuild-home) .code-tabs {
+    padding-inline: 14px;
+    gap: 14px;
+  }
+  :where(.pico-rebuild-home) .command,
+  :where(.pico-rebuild-home) .code-tabs button,
+  :where(.pico-rebuild-home) .code-tabs .copy {
+    font-size: 12px;
+  }
+  :where(.pico-rebuild-home) .code-tabs button {
+    height: 48px;
+  }
+}
+@media (max-width: 490px) {
+  :where(.pico-rebuild-home) .num {
+    flex-direction: column;
+    align-items: start;
+    gap: 2px;
+  }
+  :where(.pico-rebuild-home) .rates .cache-slider .num {
+    flex-direction: row;
+    align-items: center;
+  }
+  :where(.pico-rebuild-home) .rates {
+    padding: 16px;
+  }
+  :where(.pico-rebuild-home) .rates label {
+    font-size: 13px;
+  }
+  :where(.pico-rebuild-home) pre {
+    font-size: 11px;
+    padding: 15px 12px;
+    min-height: 290px;
+  }
+  :where(.pico-rebuild-home) pre code > span {
+    display: block;
+    padding-left: 24px;
+    text-indent: -24px;
+  }
+  :where(.pico-rebuild-home) pre i {
+    margin-right: 9px;
+  }
+}
+@media (max-width: 375px) {
+  :where(.pico-rebuild-home) #cases .feature-info p {
+    font-size: 12px;
+  }
+  :where(.pico-rebuild-home) #cases .more {
+    margin-top: 10px;
+  }
+  :where(.pico-rebuild-home) .copy svg {
+    display: none;
+  }
+  :where(.pico-rebuild-home) .code-tabs {
+    gap: 10px;
+    padding-inline: 10px;
+  }
+  :where(.pico-rebuild-home) .presets button {
+    font-size: 12px;
+    padding-inline: 7px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.pico-rebuild-home) *,
+  :where(.pico-rebuild-home) *:before,
+  :where(.pico-rebuild-home) *:after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Model index and connection diagram */
+:where(.pico-rebuild-home) .sheet {
+  background: var(--sheet);
+  border-block: 1px solid var(--hairline);
+}
+:where(.pico-rebuild-home) .spread,
+:where(.pico-rebuild-home) .tools,
+:where(.pico-rebuild-home) .switches,
+:where(.pico-rebuild-home) .ecosystem,
+:where(.pico-rebuild-home) .ribbon,
+:where(.pico-rebuild-home) .ribbon > div,
+:where(.pico-rebuild-home) .ribbon span,
+:where(.pico-rebuild-home) .price-row strong,
+:where(.pico-rebuild-home) .fraction span {
+  display: flex;
+  align-items: center;
+}
+:where(.pico-rebuild-home) .spread {
+  justify-content: space-between;
+  gap: 16px;
+}
+:where(.pico-rebuild-home) .fine {
+  color: var(--muted);
+  margin-top: 15px;
+  font-size: 14px;
+  line-height: 1.8;
+}
+:where(.pico-rebuild-home) .fine + a,
+:where(.pico-rebuild-home) .intro + a,
+:where(.pico-rebuild-home) .paths + a {
+  margin-top: 25px;
+}
+:where(.pico-rebuild-home) .ecosystem {
+  gap: 44px;
+  padding-block: 40px;
+}
+:where(.pico-rebuild-home) .ribbon-copy {
+  flex: none;
+}
+:where(.pico-rebuild-home) .ribbon-copy h2 {
+  font: 550 23px/1.3 var(--serif);
+}
+:where(.pico-rebuild-home) .ribbon-copy .eyebrow {
+  margin-bottom: 6px;
+}
+:where(.pico-rebuild-home) .ribbon {
+  overflow: hidden;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    black 8%,
+    black 92%,
+    transparent
+  );
+}
+:where(.pico-rebuild-home) .ribbon > div {
+  flex: none;
+  animation: pr-strip 36s linear infinite;
+}
+:where(.pico-rebuild-home) .ribbon:hover > div,
+:where(.pico-rebuild-home) .ribbon[data-still='true'] > div {
+  animation-play-state: paused;
+}
+:where(.pico-rebuild-home) .ribbon span {
+  font:
+    600 24px 'Pico Inter',
+    var(--sans);
+  gap: 10px;
+  letter-spacing: -0.047em;
+  padding-right: 62px;
+  color: #393730;
+  white-space: nowrap;
+}
+:where(.pico-rebuild-home) .ribbon svg {
+  width: 32px;
+  height: 32px;
+}
+:where(.pico-rebuild-home) .ticker-toggle {
+  font: 18px/1 var(--serif);
+  padding: 9px;
+  color: var(--muted);
+}
+@keyframes pr-strip {
+  to {
+    transform: translateX(-100%);
+  }
+}
+:where(.pico-rebuild-home) .network {
+  grid-template-columns: 39% 54%;
+}
+:where(.pico-rebuild-home) .paths {
+  margin-top: 26px;
+}
+:where(.pico-rebuild-home) .paths > div {
+  display: flex;
+  gap: 20px;
+  align-items: baseline;
+  font-size: 14px;
+  line-height: 1.7;
+  padding: 12px 0;
+  border-top: 1px solid var(--hairline);
+}
+:where(.pico-rebuild-home) .paths b {
+  flex-shrink: 0;
+  min-width: 4em;
+  white-space: nowrap;
+  font-weight: 570;
+}
+:where(.pico-rebuild-home) .paths span {
+  color: var(--muted);
+}
+:where(.pico-rebuild-home) .plot {
+  position: relative;
+  border-block: 1px solid #bcb5a8;
+}
+:where(.pico-rebuild-home) .plot-caption,
+:where(.pico-rebuild-home) .route-readout {
+  font: 12px/1.5 var(--mono);
+  color: #746758;
+}
+:where(.pico-rebuild-home) .plot-caption {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 0 10px;
+}
+:where(.pico-rebuild-home) .route-readout {
+  color: var(--brand);
+  text-align: center;
+  padding: 14px 0;
+  font-weight: 550;
+}
+:where(.pico-rebuild-home) .circuit {
+  position: relative;
+}
+:where(.pico-rebuild-home) .circuit > svg {
+  display: block;
+  width: 100%;
+}
+:where(.pico-rebuild-home) .circuit button {
+  display: flex;
+  justify-content: space-between;
+  position: absolute;
+  left: 0;
+  width: 100%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  font-weight: 550;
+}
+:where(.pico-rebuild-home) .circuit button span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 17%;
+  padding: 12px 6px;
+  background: var(--surface);
+  border: 1px solid #cac5bc;
+  border-radius: 5px;
+  line-height: 20px;
+  transition: all 0.25s;
+}
+:where(.pico-rebuild-home) .circuit button span + span {
+  min-width: 21%;
+}
+:where(.pico-rebuild-home) .circuit button:hover span {
+  border-color: var(--terracotta);
+}
+:where(.pico-rebuild-home) .circuit button[aria-pressed='true'] span {
+  color: var(--brand);
+  background: #fff8ee;
+  border-color: var(--terracotta);
+  box-shadow: 0 3px 12px #994d2515;
+}
+:where(.pico-rebuild-home) .circuit button svg,
+:where(.pico-rebuild-home) .fraction svg {
+  width: 19px;
+  height: 19px;
+}
+:where(.pico-rebuild-home) .switches {
+  gap: 4px;
+  flex-wrap: wrap;
+}
+:where(.pico-rebuild-home) .switches button {
+  font:
+    500 14px 'Pico Inter',
+    var(--sans);
+  color: var(--muted);
+  border-radius: 4px;
+  padding: 9px 15px;
+  transition: background 0.18s;
+}
+:where(.pico-rebuild-home) .switches button[aria-pressed='true'] {
+  color: var(--surface);
+  background: #211f1a;
+}
+:where(.pico-rebuild-home) .switches button[aria-pressed='false']:hover {
+  background: #1716100d;
+}
+:where(.pico-rebuild-home) .price-list {
+  margin: 30px 0 56px;
+  border-top: 1px solid var(--ink);
+}
+:where(.pico-rebuild-home) .price-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 34% repeat(3, 1fr) 14%;
+  align-items: center;
+  min-height: 64px;
+  padding: 9px 18px;
+  text-align: right;
+  font:
+    500 15px/1.5 'Pico Inter',
+    var(--sans);
+  font-variant-numeric: tabular-nums;
+  border-bottom: 1px solid var(--hairline);
+  transition: background 0.2s;
+}
+:where(.pico-rebuild-home) .price-row[aria-pressed='true'] {
+  background: #c9644210;
+  box-shadow: inset 3px 0 var(--terracotta);
+}
+:where(.pico-rebuild-home) .price-row:hover:not(.price-label) {
+  background: var(--surface);
+}
+:where(.pico-rebuild-home) .price-label {
+  color: var(--muted);
+  font-size: 13px;
+  min-height: 47px;
+}
+:where(.pico-rebuild-home) .price-row > :first-child {
+  text-align: left;
+}
+:where(.pico-rebuild-home) .price-row strong {
+  gap: 13px;
+  font-weight: 570;
+}
+:where(.pico-rebuild-home) .price-row b {
+  color: var(--brand);
+  font-size: 14px;
+  font-weight: 550;
+}
+:where(.pico-rebuild-home) .price-row small {
+  display: none;
+}
+:where(.pico-rebuild-home) .calculator {
+  scroll-margin-top: 85px;
+}
+:where(.pico-rebuild-home) .calculator h3 {
+  font: 550 clamp(25px, 2.45vw, 33px) / 1.3 var(--serif);
+}
+/* Usage ledger */
+:where(.pico-rebuild-home) .tools {
+  gap: 22px;
+}
+:where(.pico-rebuild-home) select {
+  padding: 8px 10px;
+  border-radius: 4px;
+  border: 1px solid #ccc5b9;
+  background: var(--surface);
+  color: var(--ink);
+  font:
+    500 14px 'Pico Inter',
+    var(--sans);
+  cursor: pointer;
+}
+:where(.pico-rebuild-home) .ledger {
+  display: grid;
+  grid-template-columns: 62% 32%;
+  justify-content: space-between;
+  border-top: 1px solid var(--ink);
+  margin-top: 30px;
+  padding-top: 35px;
+  font:
+    14px/1.6 'Pico Inter',
+    var(--sans);
+}
+:where(.pico-rebuild-home) .metrics {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 32px;
+  color: var(--muted);
+}
+:where(.pico-rebuild-home) .metrics strong {
+  display: block;
+  line-height: 1.35;
+  color: var(--ink);
+  font-weight: 540;
+  font-size: clamp(24px, 2.2vw, 34px);
+  letter-spacing: -0.045em;
+  margin-top: 6px;
+}
+:where(.pico-rebuild-home) .chart-caption {
+  font-size: 13px;
+  color: var(--muted);
+}
+:where(.pico-rebuild-home) .chart-caption b {
+  color: var(--brand);
+  font-weight: 550;
+}
+:where(.pico-rebuild-home) .chart {
+  display: flex;
+  margin-top: 20px;
+  height: 175px;
+}
+:where(.pico-rebuild-home) .axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 12px;
+  width: 40px;
+  margin: -10px 0;
+  color: var(--muted);
+}
+:where(.pico-rebuild-home) .bars {
+  display: flex;
+  flex: 1;
+  background: linear-gradient(#15120f1f 1px, transparent 1px) 0 0/100% 50%;
+  border-bottom: 1px solid #b2ac9d;
+}
+:where(.pico-rebuild-home) .bars button {
+  flex: 1;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+}
+:where(.pico-rebuild-home) .bars i {
+  display: block;
+  width: 68%;
+  max-width: 50px;
+  background: #d9ae94;
+  transition: background 0.2s;
+  transform-origin: bottom;
+  animation: pr-rise-bar 0.46s var(--ease) both;
+  border-radius: 3px 3px 0 0;
+}
+:where(.pico-rebuild-home) .bars [aria-pressed='true'] i {
+  background: var(--terracotta);
+}
+@keyframes pr-rise-bar {
+  from {
+    transform: scaleY(0);
+  }
+}
+:where(.pico-rebuild-home) .axis-foot {
+  margin: 13px 0 0 40px;
+  color: var(--muted);
+  font-size: 12px;
+}
+:where(.pico-rebuild-home) .breakdown {
+  border-left: 1px solid var(--hairline);
+  padding-left: clamp(22px, 3vw, 45px);
+}
+:where(.pico-rebuild-home) .breakdown > .spread b {
+  font: 600 20px/1.3 var(--serif);
+}
+:where(.pico-rebuild-home) .breakdown > .spread span {
+  color: var(--brand);
+  font-size: 12px;
+}
+:where(.pico-rebuild-home) .fraction {
+  margin: 26px 0;
+}
+:where(.pico-rebuild-home) .fraction span {
+  gap: 8px;
+}
+:where(.pico-rebuild-home) .fraction > div:nth-child(2) {
+  height: 5px;
+  background: #19181412;
+  margin: 8px 0 4px;
+}
+:where(.pico-rebuild-home) .fraction i {
+  display: block;
+  height: 100%;
+  transition: width 0.5s var(--ease);
+}
+:where(.pico-rebuild-home) .fraction small {
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+:where(.pico-rebuild-home) .faq-tabs {
+  margin: 28px 0 20px;
+}
+@media (max-width: 1150px) {
+  :where(.pico-rebuild-home) .network {
+    grid-template-columns: 42% 53%;
+  }
+}
+@media (max-width: 980px) {
+  :where(.pico-rebuild-home) .ribbon-copy h2 {
+    font-size: 19px;
+  }
+  :where(.pico-rebuild-home) .ecosystem {
+    gap: 20px;
+  }
+  :where(.pico-rebuild-home) .ribbon span {
+    font-size: 20px;
+    padding-right: 42px;
+  }
+  :where(.pico-rebuild-home) .circuit button {
+    font-size: 12px;
+  }
+  :where(.pico-rebuild-home) .circuit button span {
+    padding: 7px;
+    gap: 4px;
+  }
+  :where(.pico-rebuild-home) .circuit button svg {
+    width: 15px;
+  }
+  :where(.pico-rebuild-home) .plot-caption {
+    font-size: 10px;
+  }
+  :where(.pico-rebuild-home) .ledger {
+    grid-template-columns: 59% 37%;
+  }
+  :where(.pico-rebuild-home) .metrics strong {
+    font-size: 21px;
+  }
+  :where(.pico-rebuild-home) .metrics,
+  :where(.pico-rebuild-home) .ledger {
+    font-size: 13px;
+  }
+  :where(.pico-rebuild-home) .fraction {
+    margin: 21px 0;
+  }
+  :where(.pico-rebuild-home) .price-row {
+    font-size: 14px;
+    padding-inline: 10px;
+  }
+  :where(.pico-rebuild-home) .switches button {
+    padding: 8px 11px;
+  }
+  :where(.pico-rebuild-home) .tools {
+    gap: 12px;
+  }
+}
+@media (max-width: 820px) {
+  :where(.pico-rebuild-home) .network,
+  :where(.pico-rebuild-home) .ledger {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+  }
+  :where(.pico-rebuild-home) .plot {
+    width: min(100%, 580px);
+    margin: auto;
+  }
+  :where(.pico-rebuild-home) .prices > .spread,
+  :where(.pico-rebuild-home) #usage .layout > .spread {
+    align-items: start;
+    flex-direction: column;
+  }
+  :where(.pico-rebuild-home) .breakdown {
+    border-left: none;
+    border-top: 1px solid var(--hairline);
+    padding: 24px 0 0;
+  }
+  :where(.pico-rebuild-home) .price-list {
+    margin-bottom: 35px;
+  }
+}
+@media (max-width: 680px) {
+  :where(.pico-rebuild-home) .ecosystem {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding-block: 28px;
+    gap: 16px;
+  }
+  :where(.pico-rebuild-home) .ribbon {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  :where(.pico-rebuild-home) .ribbon-copy .eyebrow {
+    margin-bottom: 4px;
+  }
+  :where(.pico-rebuild-home) .ribbon span {
+    font-size: 19px;
+    padding-right: 32px;
+  }
+  :where(.pico-rebuild-home) .ribbon svg {
+    width: 24px;
+  }
+  :where(.pico-rebuild-home) .ticker-toggle {
+    justify-self: end;
+  }
+  :where(.pico-rebuild-home) .price-label {
+    display: none;
+  }
+  :where(.pico-rebuild-home) button.price-row {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px 3px;
+    text-align: left;
+    font-size: 13px;
+    padding: 14px 12px;
+  }
+  :where(.pico-rebuild-home) .price-row strong {
+    grid-column: 1/3;
+    gap: 9px;
+    font-size: 14px;
+  }
+  :where(.pico-rebuild-home) .price-row b {
+    grid-column: 3;
+    grid-row: 1;
+    text-align: right;
+    font-size: 12px;
+  }
+  :where(.pico-rebuild-home) .price-row small {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  :where(.pico-rebuild-home) .price-row svg {
+    width: 22px;
+    height: 22px;
+  }
+  :where(.pico-rebuild-home) .switches button {
+    font-size: 12px;
+    padding: 8px 9px;
+  }
+  :where(.pico-rebuild-home) .tools {
+    width: 100%;
+    justify-content: space-between;
+  }
+  :where(.pico-rebuild-home) .fine {
+    font-size: 13px;
+  }
+  :where(.pico-rebuild-home) .ledger {
+    padding-top: 22px;
+  }
+  :where(.pico-rebuild-home) .metrics strong {
+    font-size: clamp(16px, 4.3vw, 22px);
+  }
+  :where(.pico-rebuild-home) .chart {
+    height: 135px;
+  }
+  :where(.pico-rebuild-home) select {
+    font-size: 12px;
+    padding: 8px 6px;
+  }
+  :where(.pico-rebuild-home) .faq-tabs {
+    margin: 12px 0 16px;
+  }
+  :where(.pico-rebuild-home) .circuit button span {
+    padding: 5px 4px;
+  }
+  :where(.pico-rebuild-home) .circuit button {
+    font-size: 11px;
+  }
+  :where(.pico-rebuild-home) .circuit button svg {
+    width: 13px;
+  }
+  :where(.pico-rebuild-home) .route-readout {
+    font-size: 10px;
+  }
+}
+@media (max-width: 420px) {
+  :where(.pico-rebuild-home) .switches button {
+    padding: 7px 6px;
+  }
+  :where(.pico-rebuild-home) .circuit button svg {
+    display: none;
+  }
+  :where(.pico-rebuild-home) .plot-caption {
+    font-size: 9px;
+  }
+  :where(.pico-rebuild-home) .price-row strong {
+    font-size: 13px;
+  }
+  :where(.pico-rebuild-home) .paths > div {
+    gap: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.pico-rebuild-home) .packet,
+  :where(.pico-rebuild-home) .ticker-toggle {
+    display: none;
+  }
+  :where(.pico-rebuild-home) .ribbon {
+    overflow: auto;
+    mask: none;
+  }
+  :where(.pico-rebuild-home) .ribbon > div[aria-hidden='true'] {
+    display: none;
+  }
+}
+:where(.pico-rebuild-home) .cache-slider input {
+  display: block;
+  accent-color: var(--terracotta);
+  width: 100%;
+  margin: 11px 0 0;
+  cursor: pointer;
+}
+:where(.pico-rebuild-home) .cache-slider b {
+  color: var(--brand);
+  font-family: 'Pico Inter', var(--sans);
+}
+html[lang^='en'] :where(.pico-rebuild-home) .paths b {
+  min-width: 8.4em;
+}
+@media (max-width: 540px) {
+  html[lang^='en'] :where(.pico-rebuild-home) .paths > div {
+    display: grid;
+    gap: 3px;
+  }
+}
+/* Enterprise brief */
+:where(.pico-rebuild-home) #apply {
+  padding-block: clamp(54px, 5.7vw, 84px);
+}
+:where(.pico-rebuild-home) .brief-header,
+:where(.pico-rebuild-home) .ticket-heading,
+:where(.pico-rebuild-home) .pick-line,
+:where(.pico-rebuild-home) .pick-line > div + div,
+:where(.pico-rebuild-home) .ticket-progress,
+:where(.pico-rebuild-home) .ticket-progress > span,
+:where(.pico-rebuild-home) .brief-action,
+:where(.pico-rebuild-home) .brief-buttons,
+:where(.pico-rebuild-home) .brief-modal dl > div,
+:where(.pico-rebuild-home) .index-line,
+:where(.pico-rebuild-home) .folio,
+:where(.pico-rebuild-home) #directory:not([hidden]) {
+  display: flex;
+  align-items: center;
+}
+:where(.pico-rebuild-home) .brief-header,
+:where(.pico-rebuild-home) .ticket-heading {
+  justify-content: space-between;
+  gap: 20px;
+}
+:where(.pico-rebuild-home) .brief > .brief-header {
+  align-items: end;
+  margin-bottom: 34px;
+  flex-wrap: wrap;
+}
+:where(.pico-rebuild-home) .brief .brief-header a {
+  color: var(--muted);
+  font:
+    500 15px/1.6 'Pico Inter',
+    var(--sans);
+  padding-bottom: 4px;
+}
+:where(.pico-rebuild-home) .brief .brief-header a:hover {
+  color: var(--brand);
+}
+:where(.pico-rebuild-home) .ticket {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 27%;
+  background: #faf8f2;
+  border-radius: 10px;
+  box-shadow:
+    0 12px 30px -26px #4b382a70,
+    0 0 0 1px #3226181a;
+}
+:where(.pico-rebuild-home) .ticket-body {
+  min-width: 0;
+  padding: 30px clamp(24px, 3.1vw, 48px) 16px;
+}
+:where(.pico-rebuild-home) .ticket-heading {
+  margin-bottom: 15px;
+}
+:where(.pico-rebuild-home) .ticket-heading strong {
+  font: 600 21px var(--serif);
+}
+:where(.pico-rebuild-home) .ticket-heading button,
+:where(.pico-rebuild-home) .adjust {
+  font-size: 13px;
+  color: var(--brand);
+}
+:where(.pico-rebuild-home) .ticket-heading button:disabled {
+  cursor: default;
+  color: #807b72;
+}
+:where(.pico-rebuild-home) .ticket-heading button span {
+  display: inline-block;
+  margin-left: 5px;
+  font: 18px/1 'Pico Inter';
+  vertical-align: -1px;
+  transition: transform 0.35s;
+}
+:where(.pico-rebuild-home) .ticket-heading button:enabled:hover span {
+  transform: rotate(-75deg);
+}
+:where(.pico-rebuild-home) .pick-line {
+  gap: 18px;
+  min-height: 83px;
+  border-top: 1px solid #2922151c;
+  padding: 16px 0;
+  font-size: 15px;
+  font-weight: 540;
+}
+:where(.pico-rebuild-home) .pick-line > div:first-child {
+  flex: 0 0 18%;
+}
+:where(.pico-rebuild-home) .pick-line small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 400;
+  margin-top: 4px;
+}
+:where(.pico-rebuild-home) .pick-line > div + div {
+  gap: 9px;
+  flex-wrap: wrap;
+}
+:where(.pico-rebuild-home) .pick-line button {
+  border: 1px solid #d6d0c6;
+  border-radius: 20px;
+  padding: 8px 15px;
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 450;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+:where(.pico-rebuild-home) .pick-line button:hover {
+  border-color: #c57a5e;
+}
+:where(.pico-rebuild-home) .pick-line button[aria-pressed='true'] {
+  background: #fae5d7;
+  color: #963c1c;
+  border-color: #ca6c47;
+  box-shadow: inset 0 0 0 0.25px currentColor;
+}
+:where(.pico-rebuild-home) .ticket-stub {
+  position: relative;
+  background: #f6e5d9;
+  border-radius: 0 10px 10px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-left: 1px dashed #bd9b83;
+  padding: 20px;
+}
+:where(.pico-rebuild-home) .ticket-stub:before,
+:where(.pico-rebuild-home) .ticket-stub:after {
+  content: '';
+  width: 24px;
+  height: 24px;
+  position: absolute;
+  background: var(--paper);
+  left: -12.5px;
+  border-radius: 50%;
+}
+:where(.pico-rebuild-home) .ticket-stub:before {
+  top: -12px;
+  box-shadow: inset 0 -1px #3f230c24;
+}
+:where(.pico-rebuild-home) .ticket-stub:after {
+  bottom: -12px;
+  box-shadow: inset 0 1px #3f230c24;
+}
+:where(.pico-rebuild-home) .paper-plane {
+  width: min(97%, 240px);
+  overflow: visible;
+}
+:where(.pico-rebuild-home) .flight {
+  animation: pr-dash-travel 6s linear infinite;
+}
+:where(.pico-rebuild-home) .fold {
+  animation: pr-plane-flight 5s ease-in-out infinite;
+  transform-origin: 65% 45%;
+}
+@keyframes pr-dash-travel {
+  to {
+    stroke-dashoffset: -60;
+  }
+}
+@keyframes pr-plane-flight {
+  50% {
+    transform: translate(5px, -5px) rotate(3deg);
+  }
+}
+:where(.pico-rebuild-home) .stub-actions {
+  text-align: center;
+}
+:where(.pico-rebuild-home) .ticket-progress {
+  font-size: 12px;
+  font-weight: 480;
+  gap: 10px;
+  justify-content: center;
+  color: #794329;
+  margin: 0 0 15px;
+  font-variant-numeric: tabular-nums;
+}
+:where(.pico-rebuild-home) .ticket-progress > span {
+  gap: 3px;
+}
+:where(.pico-rebuild-home) .ticket-progress i {
+  width: 15px;
+  height: 4px;
+  border-radius: 3px;
+  background: #d7bfae;
+  transition: background 0.2s;
+}
+:where(.pico-rebuild-home) .ticket-progress i[data-checked='true'] {
+  background: var(--terracotta);
+}
+:where(.pico-rebuild-home) .brief-action {
+  padding: 14px 24px;
+  justify-content: center;
+  gap: 24px;
+  font-weight: 550;
+  background: #1b1916;
+  color: #fffaf2;
+  font-size: 14px;
+  border-radius: 5px;
+  transition: background 0.2s;
+  line-height: 1.3;
+}
+:where(.pico-rebuild-home) .stub-actions .brief-action {
+  min-width: 192px;
+  margin: auto;
+}
+:where(.pico-rebuild-home) .brief-action:hover {
+  background: #a74727;
+}
+:where(.pico-rebuild-home) .brief-action span {
+  font-size: 16px;
+  line-height: 1;
+}
+:where(.pico-rebuild-home) .stub-actions p {
+  font-size: 12px;
+  color: #796355;
+  margin-top: 12px;
+}
+:where(.pico-rebuild-home) .brief-modal {
+  width: min(92%, 540px);
+  border-radius: 10px;
+  max-height: 90dvh;
+  overscroll-behavior: contain;
+  box-shadow: 0 24px 90px #20160626;
+}
+:where(.pico-rebuild-home) .brief-modal[open] {
+  animation: pr-unfold 0.28s var(--ease);
+}
+@keyframes pr-unfold {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+:where(.pico-rebuild-home) .brief-modal form {
+  padding: clamp(20px, 4.8vw, 35px);
+}
+:where(.pico-rebuild-home) .brief-modal h3 {
+  font: 600 27px/1.2 var(--serif);
+}
+:where(.pico-rebuild-home) .brief-modal dl {
+  margin: 20px 0 10px;
+  border-block: 1px dashed #b3a99c;
+  padding-block: 9px;
+}
+:where(.pico-rebuild-home) .brief-modal dl > div {
+  align-items: baseline;
+  gap: 20px;
+  padding: 7px 0;
+  font-size: 14px;
+}
+:where(.pico-rebuild-home) .brief-modal dt {
+  color: var(--muted);
+  flex: 0 0 26%;
+}
+:where(.pico-rebuild-home) .brief-modal dd {
+  font-weight: 540;
+}
+:where(.pico-rebuild-home) .supplement {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 24px;
+  font-size: 14px;
+}
+:where(.pico-rebuild-home) .supplement label {
+  min-width: 0;
+}
+:where(.pico-rebuild-home) .supplement small {
+  font-size: 12px;
+  color: var(--muted);
+}
+:where(.pico-rebuild-home) .supplement label:last-child {
+  grid-column: 1/-1;
+}
+:where(.pico-rebuild-home) .supplement input,
+:where(.pico-rebuild-home) .supplement textarea {
+  background: #fffdf9;
+  border: 1px solid #d4cfc4;
+  border-radius: 4px;
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  margin-top: 6px;
+  resize: vertical;
+}
+:where(.pico-rebuild-home) .brief-modal p {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--muted);
+  margin-block: 14px 22px;
+}
+:where(.pico-rebuild-home) .brief-buttons {
+  gap: 24px;
+  flex-wrap: wrap;
+}
+/* Footer wordmark */
+:where(.pico-rebuild-home) .imprint {
+  font:
+    14px 'Pico Inter',
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  color: #25241f;
+}
+:where(.pico-rebuild-home) .imprint nav,
+:where(.pico-rebuild-home) .folio {
+  gap: clamp(18px, 3vw, 42px);
+  flex-wrap: wrap;
+}
+:where(.pico-rebuild-home) .index-line,
+:where(.pico-rebuild-home) .folio {
+  border-top: 1px solid #b9b3a7;
+  padding: 21px 0;
+}
+:where(.pico-rebuild-home) .imprint nav a,
+:where(.pico-rebuild-home) .imprint nav button {
+  line-height: 1.65;
+  font-weight: 510;
+}
+:where(.pico-rebuild-home) .imprint a:hover,
+:where(.pico-rebuild-home) .index-line button:hover,
+:where(.pico-rebuild-home) .index-line button[aria-expanded='true'] {
+  color: #ad4d2b;
+}
+:where(.pico-rebuild-home) .to-top {
+  margin-left: auto;
+}
+:where(.pico-rebuild-home) .index-line span {
+  display: inline-block;
+  margin-left: 3px;
+  color: #b74e2a;
+  font: 18px/1 'Pico Inter';
+  vertical-align: -1px;
+}
+:where(.pico-rebuild-home) #directory:not([hidden]) {
+  border-top: 1px dashed #c9c2b4;
+  font-size: 13px;
+  color: #635d54;
+  padding-top: 22px;
+  row-gap: 16px;
+}
+:where(.pico-rebuild-home) .folio {
+  border-color: #cfc9be;
+  font-size: 13px;
+  color: #625f56;
+  padding-bottom: 28px;
+}
+:where(.pico-rebuild-home) .folio span {
+  margin-right: auto;
+}
+
+@media (max-width: 1100px) {
+  :where(.pico-rebuild-home) .ticket {
+    grid-template-columns: minmax(0, 1fr) 255px;
+  }
+  :where(.pico-rebuild-home) .pick-line > div:first-child {
+    flex-basis: 16%;
+  }
+  :where(.pico-rebuild-home) .pick-line button {
+    font-size: 13px;
+    padding-inline: 12px;
+  }
+  :where(.pico-rebuild-home) .pick-line > div + div {
+    gap: 7px;
+  }
+  :where(.pico-rebuild-home) .ticket-stub {
+    padding-inline: 15px;
+  }
+}
+@media (max-width: 930px) {
+  :where(.pico-rebuild-home) .ticket {
+    grid-template-columns: 1fr;
+  }
+  :where(.pico-rebuild-home) .ticket-stub {
+    border-left: 0;
+    border-top: 1px dashed #bd9b83;
+    border-radius: 0 0 10px 10px;
+    flex-direction: row;
+    justify-content: space-evenly;
+  }
+  :where(.pico-rebuild-home) .ticket {
+    overflow: clip;
+  }
+  :where(.pico-rebuild-home) .ticket-stub:before,
+  :where(.pico-rebuild-home) .ticket-stub:after {
+    top: -12.5px;
+  }
+  :where(.pico-rebuild-home) .ticket-stub:after {
+    left: auto;
+    right: -12px;
+  }
+  :where(.pico-rebuild-home) .paper-plane {
+    max-width: 180px;
+  }
+  :where(.pico-rebuild-home) .brief > .brief-header {
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+}
+@media (max-width: 680px) {
+  :where(.pico-rebuild-home) .brief .brief-header a {
+    font-size: 13px;
+  }
+  :where(.pico-rebuild-home) .ticket-body {
+    padding: 20px 18px 8px;
+  }
+  :where(.pico-rebuild-home) .ticket-heading strong {
+    font-size: 18px;
+  }
+  :where(.pico-rebuild-home) .pick-line {
+    display: block;
+  }
+  :where(.pico-rebuild-home) .pick-line > div:first-child {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    margin-bottom: 10px;
+  }
+  :where(.pico-rebuild-home) .pick-line small {
+    margin: 0;
+  }
+  :where(.pico-rebuild-home) .pick-line button {
+    padding: 7px 11px;
+  }
+  :where(.pico-rebuild-home) .ticket-stub {
+    padding: 22px 15px;
+    gap: 8px;
+  }
+  :where(.pico-rebuild-home) .paper-plane {
+    width: 36%;
+  }
+  :where(.pico-rebuild-home) .stub-actions .brief-action {
+    padding: 13px 15px;
+    gap: 12px;
+    min-width: 0;
+    width: 100%;
+    font-size: 13px;
+  }
+  :where(.pico-rebuild-home) .ticket-progress {
+    margin-bottom: 10px;
+  }
+  :where(.pico-rebuild-home) .stub-actions p {
+    font-size: 11px;
+    margin-top: 8px;
+  }
+  :where(.pico-rebuild-home) .imprint nav,
+  :where(.pico-rebuild-home) .folio {
+    font-size: 13px;
+    gap: 12px 20px;
+  }
+  :where(.pico-rebuild-home) .imprint .index-line {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px 4px;
+  }
+  :where(.pico-rebuild-home) .index-line button {
+    text-align: left;
+  }
+  :where(.pico-rebuild-home) .to-top {
+    margin-left: 0;
+  }
+  :where(.pico-rebuild-home) .folio {
+    font-size: 12px;
+  }
+  :where(.pico-rebuild-home) .imprint .folio {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    gap: 13px 4px;
+  }
+  :where(.pico-rebuild-home) .folio a:nth-of-type(odd) {
+    justify-self: end;
+  }
+
+  :where(.pico-rebuild-home) .supplement {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  :where(.pico-rebuild-home) .supplement input,
+  :where(.pico-rebuild-home) .supplement textarea {
+    font-size: 16px;
+  }
+  :where(.pico-rebuild-home) .brief-modal dl > div {
+    gap: 8px;
+    font-size: 13px;
+  }
+  :where(.pico-rebuild-home) .brief-modal dt {
+    flex-basis: 30%;
+  }
+  :where(.pico-rebuild-home) .brief-buttons {
+    gap: 14px;
+  }
+  :where(.pico-rebuild-home) .brief-buttons .brief-action {
+    font-size: 13px;
+    padding: 12px 14px;
+  }
+}
+@media (max-width: 370px) {
+  :where(.pico-rebuild-home) .paper-plane {
+    width: 30%;
+  }
+  :where(.pico-rebuild-home) .ticket-progress > span {
+    display: none;
+  }
+  :where(.pico-rebuild-home) .imprint .index-line {
+    font-size: 12px;
+  }
+  .pico-rebuild-home .brief h2 {
+    font-size: 23px;
+  }
+  :where(.pico-rebuild-home) .brief-modal h3 {
+    font-size: 22px;
+  }
+}
+
+/* Project budget prints */
+:where(.pico-rebuild-home) #access.allocations {
+  border-bottom: 0;
+}
+:where(.pico-rebuild-home) .allocations,
+:where(.pico-rebuild-home) .inspector {
+  padding-block: clamp(44px, 4.3vw, 74px);
+}
+:where(.pico-rebuild-home) .reset-demo,
+:where(.pico-rebuild-home) .print-id,
+:where(.pico-rebuild-home) .print-figures,
+:where(.pico-rebuild-home) .key-state,
+:where(.pico-rebuild-home) .rule-choice,
+:where(.pico-rebuild-home) .trace-result strong,
+:where(.pico-rebuild-home) .inspector-title label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+:where(.pico-rebuild-home) .reset-demo,
+:where(.pico-rebuild-home) .key-state,
+:where(.pico-rebuild-home) .inspector-title label {
+  font-size: 13px;
+  white-space: nowrap;
+}
+:where(.pico-rebuild-home) .reset-demo {
+  color: var(--muted);
+  padding: 10px 0;
+}
+:where(.pico-rebuild-home) .reset-demo:hover,
+:where(.pico-rebuild-home) .rule-choice:hover {
+  color: var(--brand);
+}
+:where(.pico-rebuild-home) .project-prints {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 1.6vw, 24px);
+  margin: 30px 0 24px;
+}
+:where(.pico-rebuild-home) [data-project='0'] {
+  --dye: #a74725;
+  --stock: #f5d6bf;
+}
+:where(.pico-rebuild-home) [data-project='1'] {
+  --dye: #2c655a;
+  --stock: #cde1d6;
+}
+:where(.pico-rebuild-home) [data-project='2'] {
+  --dye: #614f8c;
+  --stock: #ded7f1;
+}
+:where(.pico-rebuild-home) .project-print {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  padding: clamp(17px, 1.7vw, 26px);
+  border: 1px solid color-mix(in srgb, var(--dye) 24%, transparent);
+  border-radius: 12px;
+  background: linear-gradient(115deg, #fff9, transparent 86%), var(--stock);
+  color: var(--dye);
+  transition:
+    transform 0.25s var(--ease),
+    box-shadow 0.25s;
+}
+:where(.pico-rebuild-home) .project-print[aria-pressed='true'] {
+  border-color: var(--dye);
+  box-shadow:
+    0 0 0 3px var(--paper),
+    0 0 0 4px var(--dye),
+    0 12px 24px #41261910;
+}
+:where(.pico-rebuild-home) .engraving {
+  position: absolute;
+  right: 5%;
+  width: 38%;
+  top: 45%;
+  transform: translateY(-50%);
+  opacity: 0.82;
+  pointer-events: none;
+  transition: transform 0.65s var(--ease);
+}
+@media (hover: hover) {
+  :where(.pico-rebuild-home) .project-print:hover {
+    transform: translateY(-3px);
+  }
+  :where(.pico-rebuild-home) .project-print:hover .engraving {
+    transform: translateY(-50%) rotate(14deg);
+  }
+}
+:where(.pico-rebuild-home) .print-id {
+  font: 500 13px var(--mono);
+}
+:where(.pico-rebuild-home) .project-print strong {
+  color: var(--ink);
+  font: 600 clamp(20px, 1.9vw, 28px) / 1.3 var(--serif);
+  margin: 25px 0 5px;
+}
+:where(.pico-rebuild-home) .print-owner {
+  font:
+    500 14px/1.5 'Pico Inter',
+    var(--sans);
+}
+:where(.pico-rebuild-home) .print-check {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  border: 1px solid color-mix(in srgb, var(--dye) 45%, transparent);
+  background: var(--stock);
+  width: 23px;
+  height: 23px;
+}
+:where(.pico-rebuild-home) [aria-pressed='true'] .print-check {
+  background: var(--dye);
+  color: white;
+}
+:where(.pico-rebuild-home) .print-figures {
+  margin: 30px 0 10px;
+  gap: 12px;
+  font:
+    500 13px/1.4 'Pico Inter',
+    var(--sans);
+}
+:where(.pico-rebuild-home) .print-figures span:last-child {
+  font-size: 16px;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+}
+:where(.pico-rebuild-home) .print-figures small {
+  font-size: 13px;
+  font-weight: 450;
+}
+:where(.pico-rebuild-home) .print-bar {
+  height: 5px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--dye) 15%, transparent);
+}
+:where(.pico-rebuild-home) .print-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: currentColor;
+  transition: width 0.2s var(--ease);
+}
+:where(.pico-rebuild-home) .limit-strip {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto auto;
+  align-items: center;
+  gap: clamp(18px, 3vw, 50px);
+  font-size: 14px;
+  padding: 9px 0;
+}
+:where(.pico-rebuild-home) .limit-strip code {
+  font: 600 14px var(--mono);
+  color: var(--dye);
+}
+:where(.pico-rebuild-home) .limit-strip div:first-child span {
+  display: block;
+  margin-top: 5px;
+  font:
+    13px 'Pico Inter',
+    var(--sans);
+  color: var(--muted);
+}
+:where(.pico-rebuild-home) .limit-strip label {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+:where(.pico-rebuild-home) .limit-strip input {
+  min-width: 40px;
+  width: 0;
+  flex: 1;
+  height: 26px;
+  margin: 0;
+  accent-color: var(--dye);
+  cursor: pointer;
+}
+:where(.pico-rebuild-home) .limit-strip b {
+  display: inline-block;
+  min-width: 4ch;
+  font:
+    600 15px 'Pico Inter',
+    var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+:where(.pico-rebuild-home) .limit-balance b {
+  margin-left: 6px;
+}
+:where(.pico-rebuild-home) .key-state {
+  justify-content: center;
+  padding: 10px 15px;
+  border-radius: 6px;
+  border: 1px solid #28241c40;
+}
+:where(.pico-rebuild-home) .key-state:hover {
+  background: var(--surface);
+}
+
+/* Request trace */
+:where(.pico-rebuild-home) .inspector-title label {
+  gap: 14px;
+  color: var(--muted);
+}
+:where(.pico-rebuild-home) .request-tabs {
+  display: flex;
+  gap: 30px;
+  margin-top: 22px;
+  border-bottom: 1px solid var(--hairline);
+}
+:where(.pico-rebuild-home) .request-tabs button {
+  font-size: 14px;
+  padding: 12px 3px 14px;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+:where(.pico-rebuild-home) .request-tabs button[aria-pressed='true'] {
+  color: var(--brand);
+  border-color: currentColor;
+  font-weight: 600;
+}
+:where(.pico-rebuild-home) .request-tabs button:hover {
+  color: var(--brand);
+}
+:where(.pico-rebuild-home) .check-path {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 36px 0 28px;
+  text-align: center;
+}
+:where(.pico-rebuild-home) .check-path li,
+:where(.pico-rebuild-home) .trace-result {
+  --tone: #2c6a59;
+  --wash: #dfebe2;
+}
+:where(.pico-rebuild-home) .check-path li[data-state='stop'],
+:where(.pico-rebuild-home) .trace-result[data-denied='true'] {
+  --tone: #a13e21;
+  --wash: #f7e4d7;
+}
+:where(.pico-rebuild-home) .check-path li[data-state='skip'] {
+  --tone: #77736b;
+  --wash: #e9e6df;
+}
+:where(.pico-rebuild-home) .check-station {
+  position: relative;
+}
+:where(.pico-rebuild-home) .check-symbol {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 56px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--wash);
+  color: var(--tone);
+  margin: auto;
+  border: 1px solid color-mix(in srgb, var(--tone) 25%, transparent);
+}
+:where(.pico-rebuild-home) .check-symbol span {
+  position: absolute;
+  bottom: -2px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  background: var(--tone);
+  color: #fff;
+  border: 2px solid var(--sheet);
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+}
+:where(.pico-rebuild-home) .check-line {
+  position: absolute;
+  inset: 50% auto auto calc(50% + 41px);
+  width: calc(100% - 82px);
+  border-top: 1px dashed #bdb9b0;
+}
+:where(.pico-rebuild-home) [data-state='pass'] .check-line {
+  border-top: 1px solid #8cb4a5;
+}
+:where(.pico-rebuild-home) .check-line i {
+  position: absolute;
+  display: block;
+  width: 7px;
+  height: 7px;
+  top: -4px;
+  border-radius: 50%;
+  background: var(--tone);
+  animation: pr-signal 0.34s linear both;
+}
+@keyframes pr-signal {
+  from {
+    left: 0;
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  to {
+    left: 100%;
+    opacity: 0;
+  }
+}
+:where(.pico-rebuild-home) .check-caption h3 {
+  font:
+    600 17px/1.5 'Pico Inter',
+    var(--sans);
+  margin-top: 14px;
+}
+:where(.pico-rebuild-home) .check-caption p {
+  font:
+    400 14px/1.5 'Pico Inter',
+    var(--sans);
+  color: var(--muted);
+  margin: 5px 0 8px;
+}
+:where(.pico-rebuild-home) .check-caption a,
+:where(.pico-rebuild-home) .rule-choice {
+  font:
+    500 13px/1.5 'Pico Inter',
+    var(--sans);
+  padding: 8px 0;
+}
+:where(.pico-rebuild-home) .rule-choice span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1px solid #aeaaa2;
+}
+:where(.pico-rebuild-home) .rule-choice[aria-pressed='true'] span {
+  background: #3b3934;
+  border-color: #3b3934;
+  color: white;
+}
+:where(.pico-rebuild-home) .trace-result {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 18px 22px;
+  background: var(--wash);
+  color: var(--tone);
+  font-size: 14px;
+  line-height: 1.65;
+  border-radius: 7px;
+}
+:where(.pico-rebuild-home) .trace-result strong {
+  flex: none;
+  font-weight: 600;
+}
+@media (max-width: 980px) {
+  :where(.pico-rebuild-home) .limit-strip {
+    gap: 18px;
+    font-size: 13px;
+  }
+  :where(.pico-rebuild-home) .limit-strip label {
+    gap: 10px;
+  }
+  :where(.pico-rebuild-home) .limit-strip a {
+    font-size: 13px;
+  }
+  :where(.pico-rebuild-home) .project-print strong {
+    font-size: 18px;
+  }
+  :where(.pico-rebuild-home) .print-owner,
+  :where(.pico-rebuild-home) .print-id {
+    font-size: 12px;
+  }
+  :where(.pico-rebuild-home) .print-check {
+    top: 12px;
+    right: 12px;
+  }
+  :where(.pico-rebuild-home) .check-caption a,
+  :where(.pico-rebuild-home) .rule-choice {
+    font-size: 12px;
+  }
+}
+@media (max-width: 820px) {
+  :where(.pico-rebuild-home) .limit-strip {
+    grid-template-columns: 1fr auto auto;
+    gap: 14px;
+  }
+  :where(.pico-rebuild-home) .limit-strip label {
+    grid-row: 1;
+    grid-column: 1/3;
+  }
+  :where(.pico-rebuild-home) .limit-strip div:first-child {
+    grid-row: 2;
+  }
+  :where(.pico-rebuild-home) .limit-strip a {
+    justify-self: end;
+  }
+  :where(.pico-rebuild-home) .inspector-title {
+    align-items: start;
+    flex-direction: column;
+  }
+}
+@media (max-width: 730px) {
+  :where(.pico-rebuild-home) .project-prints {
+    grid-template-columns: 1fr;
+    gap: 13px;
+    margin: 24px 0 16px;
+  }
+  :where(.pico-rebuild-home) .project-print {
+    padding: 14px 18px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 6px;
+  }
+  :where(.pico-rebuild-home) .print-id,
+  :where(.pico-rebuild-home) .print-figures,
+  :where(.pico-rebuild-home) .print-bar {
+    grid-column: 1/-1;
+  }
+  :where(.pico-rebuild-home) .project-print strong {
+    margin: 0;
+    font-size: 20px;
+  }
+  :where(.pico-rebuild-home) .print-figures {
+    margin: 0;
+    font-size: 12px;
+  }
+  :where(.pico-rebuild-home) .print-figures span:last-child,
+  :where(.pico-rebuild-home) .print-figures small {
+    font-size: 13px;
+  }
+  :where(.pico-rebuild-home) .engraving {
+    width: 84px;
+    right: 7%;
+    top: 43%;
+  }
+  :where(.pico-rebuild-home) .print-check {
+    width: 20px;
+    height: 20px;
+    top: 10px;
+    right: 10px;
+  }
+  :where(.pico-rebuild-home) .allocations-header {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  :where(.pico-rebuild-home) .reset-demo {
+    font-size: 12px;
+  }
+  :where(.pico-rebuild-home) .inspector-title label {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  :where(.pico-rebuild-home) .inspector-title select {
+    max-width: 75%;
+    font-size: 12px;
+  }
+  :where(.pico-rebuild-home) .request-tabs {
+    gap: 0;
+    justify-content: space-between;
+    margin-top: 15px;
+  }
+  :where(.pico-rebuild-home) .request-tabs button {
+    padding: 12px 0;
+    font-size: 12px;
+  }
+  :where(.pico-rebuild-home) .check-path {
+    grid-template-columns: 1fr;
+    margin: 15px 0;
+    text-align: left;
+  }
+  :where(.pico-rebuild-home) .check-path li {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 20px;
+    align-items: stretch;
+  }
+  :where(.pico-rebuild-home) .check-station {
+    display: flex;
+    align-items: center;
+  }
+  :where(.pico-rebuild-home) .check-symbol {
+    width: 44px;
+  }
+  :where(.pico-rebuild-home) .check-symbol > svg {
+    width: 21px;
+  }
+  :where(.pico-rebuild-home) .check-line {
+    inset: calc(50% + 30px) auto auto 50%;
+    width: 0;
+    height: calc(100% - 60px);
+    border-top: 0;
+    border-left: 1px dashed #bdb9b0;
+  }
+  :where(.pico-rebuild-home) [data-state='pass'] .check-line {
+    border-top: 0;
+    border-left: 1px solid #8cb4a5;
+  }
+  :where(.pico-rebuild-home) .check-line i {
+    display: none;
+  }
+  :where(.pico-rebuild-home) .check-caption {
+    min-height: 86px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-content: center;
+    column-gap: 6px;
+    row-gap: 3px;
+  }
+  :where(.pico-rebuild-home) .check-caption h3 {
+    font-size: 15px;
+    margin: 0;
+  }
+  :where(.pico-rebuild-home) .check-caption p {
+    font-size: 12px;
+    margin: 0;
+    grid-column: 1;
+  }
+  :where(.pico-rebuild-home) .check-caption a,
+  :where(.pico-rebuild-home) .rule-choice {
+    grid-row: 1/3;
+    grid-column: 2;
+    align-self: center;
+    justify-self: end;
+    gap: 5px;
+    text-align: left;
+  }
+  :where(.pico-rebuild-home) .trace-result {
+    flex-direction: column;
+    align-items: start;
+    font-size: 13px;
+    gap: 6px;
+    padding: 15px 17px;
+  }
+}
+@media (max-width: 480px) {
+  :where(.pico-rebuild-home) .engraving {
+    width: clamp(68px, 21vw, 82px);
+    right: 7%;
+  }
+  :where(.pico-rebuild-home) .project-print {
+    padding: 14px;
+    column-gap: 8px;
+  }
+  :where(.pico-rebuild-home) .limit-strip {
+    gap: 10px;
+  }
+  :where(.pico-rebuild-home) .limit-strip label {
+    grid-column: 1/-1;
+  }
+  :where(.pico-rebuild-home) .limit-strip .limit-balance {
+    grid-row: 2;
+    grid-column: 2;
+  }
+  :where(.pico-rebuild-home) .limit-strip div:first-child {
+    grid-column: 1;
+  }
+  :where(.pico-rebuild-home) .key-state {
+    grid-row: 2;
+    grid-column: 3;
+    padding: 9px 8px;
+    gap: 4px;
+  }
+  :where(.pico-rebuild-home) .limit-strip a {
+    grid-row: 3;
+    grid-column: 1/-1;
+    justify-self: center;
+    padding: 6px;
+  }
+}
+@media (max-width: 400px) {
+  :where(.pico-rebuild-home) .project-print strong {
+    font-size: 17px;
+  }
+  :where(.pico-rebuild-home) .print-owner {
+    font-size: 11px;
+  }
+  :where(.pico-rebuild-home) .check-caption {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: 0;
+    justify-content: center;
+    min-height: 98px;
+  }
+  :where(.pico-rebuild-home) .check-caption a,
+  :where(.pico-rebuild-home) .rule-choice {
+    align-self: start;
+    padding: 5px 0;
+  }
+  :where(.pico-rebuild-home) .request-tabs button {
+    font-size: 11px;
+  }
+  :where(.pico-rebuild-home) .limit-strip {
+    font-size: 12px;
+    gap: 7px;
+  }
+  :where(.pico-rebuild-home) .limit-strip code,
+  :where(.pico-rebuild-home) .limit-strip div:first-child span {
+    font-size: 12px;
+  }
+  :where(.pico-rebuild-home) .limit-strip b {
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.pico-rebuild-home) .check-line i {
+    display: none;
+  }
+  :where(.pico-rebuild-home) .project-print,
+  :where(.pico-rebuild-home) .engraving,
+  :where(.pico-rebuild-home) .print-bar i {
+    transition: none;
+  }
+  :where(.pico-rebuild-home) .project-print:hover {
+    transform: none;
+  }
+  :where(.pico-rebuild-home) .project-print:hover .engraving {
+    transform: translateY(-50%);
+  }
+}
+
+@font-face {
+  font-family: 'Pico Inter';
+  src: url('../assets/inter.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+:where(.pico-rebuild-home) * {
+  box-sizing: border-box;
+}
+:where(.pico-rebuild-home) h1,
+:where(.pico-rebuild-home) h2,
+:where(.pico-rebuild-home) h3,
+:where(.pico-rebuild-home) h4,
+:where(.pico-rebuild-home) h5,
+:where(.pico-rebuild-home) p,
+:where(.pico-rebuild-home) dl,
+:where(.pico-rebuild-home) dd,
+:where(.pico-rebuild-home) ul,
+:where(.pico-rebuild-home) ol,
+:where(.pico-rebuild-home) figure,
+:where(.pico-rebuild-home) pre {
+  margin: 0;
+}
+:where(.pico-rebuild-home) ul,
+:where(.pico-rebuild-home) ol {
+  list-style: none;
+  padding: 0;
+}
+html:has(main.pico-rebuild-home) {
+  scroll-behavior: smooth;
+  scroll-padding-top: 24px;
+}
+:where(.pico-rebuild-home) button,
+:where(.pico-rebuild-home) input,
+:where(.pico-rebuild-home) textarea {
+  font: inherit;
+  color: inherit;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+:where(.pico-rebuild-home) button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+:where(.pico-rebuild-home) a {
+  color: inherit;
+  text-decoration: none;
+}
+:where(.pico-rebuild-home) :focus-visible {
+  outline: 2px solid #c96442;
+  outline-offset: 4px;
+}
+html:has(.pico-rebuild-home dialog[open]) {
+  overflow: hidden;
+}
+.pico-rebuild-home .hero {
+  padding: clamp(48px, 6.2vh, 83px) 0 clamp(44px, 6.4vh, 90px);
+}
+.pico-rebuild-home .hero-heading {
+  font-weight: 600;
+  font-size: clamp(32px, 3.65vw, 54px);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.pico-rebuild-home .hero-kicker {
+  font-family: 'Pico Inter', var(--sans);
+  font-size: 12px;
+  margin-bottom: 17px;
+  gap: 10px;
+}
+.pico-rebuild-home .hero-kicker span:nth-child(even) {
+  color: var(--terracotta);
+}
+.pico-rebuild-home .hero-actions {
+  margin-top: 15px;
+  gap: 11px;
+}
+.pico-rebuild-home .hero-console-btn {
+  height: 43px;
+  min-width: 148px;
+  border-radius: 5px;
+  font-size: 14px;
+}
+:where(.pico-rebuild-home) .feature-deck {
+  max-width: 1280px;
+  margin: clamp(34px, 4.8vh, 62px) auto 0;
+  width: 81%;
+  font-family: 'Pico Inter', var(--sans);
+  user-select: none;
+  container-type: inline-size;
+}
+:where(.pico-rebuild-home) .tracks {
+  position: relative;
+  height: clamp(255px, 24cqw, 305px);
+  touch-action: pan-y pinch-zoom;
+  --card: 51cqw;
+  --edge: 10.75cqw;
+  --extra: 0px;
+  --outer: 0px;
+  --inner: calc((100cqw - var(--card)) / 2 - var(--edge));
+  --offset: calc(var(--card) / 2);
+}
+/* Spread the side covers into the margins without resizing the main card. */
+@media (min-width: 1200px) {
+  :where(.pico-rebuild-home) .tracks {
+    --span: min(45vw, 800px);
+    --extra: calc(var(--span) - 50cqw);
+    --side: calc(var(--span) - var(--card) / 2);
+    --outer: calc(var(--side) * 0.27);
+    --edge: calc(var(--side) * 0.33);
+    --inner: calc(var(--side) - var(--outer) - var(--edge));
+  }
+}
+:where(.pico-rebuild-home) .feature-card {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--card);
+  height: 100%;
+  transform: translateX(-50%);
+  border-radius: clamp(21px, 2cqw, 30px);
+  overflow: hidden;
+  contain: paint;
+  isolation: isolate;
+  cursor: pointer;
+  background:
+    radial-gradient(ellipse 54% 55% at 81% 59%, var(--glow), transparent),
+    linear-gradient(114deg, var(--light), var(--base));
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition:
+    transform 0.67s var(--ease),
+    opacity 0.42s ease,
+    box-shadow 0.55s ease;
+}
+:where(.pico-rebuild-home) .feature-card[data-pos='0'] {
+  z-index: 4;
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 24px 34px -26px var(--shade),
+    0 10px 36px -16px #29261519;
+}
+/* Keep each preview opaque so the next card never shows through it. */
+:where(.pico-rebuild-home) .feature-card:not([data-pos='0']) {
+  --scale: 0.87;
+  --inset: calc(var(--edge) + var(--outer) - var(--extra));
+  --strip: calc(var(--inner) / var(--scale));
+  z-index: 3;
+}
+:where(.pico-rebuild-home) .feature-card:is([data-pos='2'], [data-pos='-2']) {
+  --scale: 0.74;
+  --inset: calc(var(--outer) - var(--extra));
+  --strip: calc(var(--edge) / var(--scale));
+  z-index: 2;
+}
+:where(.pico-rebuild-home) .feature-card:is([data-pos='3'], [data-pos='-3']) {
+  --scale: 0.63;
+  --inset: calc(-1 * var(--extra));
+  --strip: calc(var(--outer) / var(--scale));
+  z-index: 1;
+}
+:where(.pico-rebuild-home)
+  .feature-card:is([data-pos='-1'], [data-pos='-2'], [data-pos='-3']) {
+  transform: translateX(calc(-50cqw + var(--inset) - (1 - var(--scale)) * 50%))
+    scale(var(--scale));
+}
+:where(.pico-rebuild-home)
+  .feature-card:is([data-pos='1'], [data-pos='2'], [data-pos='3']) {
+  transform: translateX(calc(50cqw - var(--inset) - (1 + var(--scale)) * 50%))
+    scale(var(--scale));
+}
+@media (width < 1200px) {
+  :where(.pico-rebuild-home) .feature-card:is([data-pos='3'], [data-pos='-3']) {
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+    transform: translateX(-50%) scale(0.65);
+  }
+}
+:where(.pico-rebuild-home) .feature-card[data-pos='-4'] {
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  transform: translateX(-50%) scale(0.65);
+}
+:where(.pico-rebuild-home) .feature-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--paper);
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+:where(.pico-rebuild-home)
+  .feature-card:is([data-pos='-1'], [data-pos='1'])::after {
+  opacity: 0.18;
+}
+:where(.pico-rebuild-home)
+  .feature-card:is([data-pos='-2'], [data-pos='2'])::after {
+  opacity: 0.3;
+}
+:where(.pico-rebuild-home)
+  .feature-card:is([data-pos='-3'], [data-pos='3'])::after {
+  opacity: 0.4;
+}
+:where(.pico-rebuild-home)
+  .feature-card:is([data-pos='-3'], [data-pos='3'])
+  .feature-mark {
+  font-size: 16px;
+}
+:where(.pico-rebuild-home) .feature-info {
+  position: absolute;
+  top: 50%;
+  left: 5.7%;
+  width: 54%;
+  transform: translateY(-50%);
+}
+:where(.pico-rebuild-home) .feature-mark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.25;
+  font-size: clamp(13px, 1.05cqw, 16px);
+  font-weight: 600;
+  letter-spacing: 0.018em;
+}
+:where(.pico-rebuild-home) .feature-mark svg {
+  width: 1.6em;
+  height: 1.6em;
+  color: var(--accent);
+}
+:where(.pico-rebuild-home) .feature-mark strong {
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+:where(.pico-rebuild-home) .feature-mark span {
+  border-left: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  padding-left: 14px;
+  margin-left: 4px;
+  color: var(--accent);
+  font-size: 0.92em;
+}
+:where(.pico-rebuild-home) .feature-info h2 {
+  font-size: clamp(27px, 2.75cqw, 42px);
+  line-height: 1.2;
+  font-weight: 680;
+  letter-spacing: -0.05em;
+  margin: 0.5em 0 0.34em;
+  text-wrap: balance;
+}
+:where(.pico-rebuild-home) .feature-info p {
+  font-size: clamp(15px, 1.24cqw, 19px);
+  line-height: 1.55;
+  letter-spacing: 0.012em;
+  color: #151515b0;
+  font-weight: 450;
+}
+:where(.pico-rebuild-home) .feature-info small {
+  display: none;
+  font-size: 12px;
+  letter-spacing: 0.115em;
+  color: var(--accent);
+  font-weight: 600;
+  margin-top: 24px;
+}
+/* The flanking cards share a compact cover layout. */
+:where(.pico-rebuild-home) .feature-card:not([data-pos='0']) .feature-info {
+  top: 14%;
+  width: var(--strip);
+  left: 0;
+  transform: none;
+}
+:where(.pico-rebuild-home) .feature-card:not([data-pos='0']) .feature-mark {
+  justify-content: center;
+  gap: 0.55em;
+  font-size: clamp(13px, 1.22cqw, 16px);
+  color: var(--accent);
+}
+:where(.pico-rebuild-home) .feature-card:not([data-pos='0']) .feature-mark span,
+:where(.pico-rebuild-home)
+  .feature-card:not([data-pos='0'])
+  .feature-info
+  > :not(.feature-mark) {
+  display: none;
+}
+:where(.pico-rebuild-home) .feature-card:not([data-pos='0']) .feature-art {
+  left: 0;
+  width: var(--strip);
+  padding-inline: calc(var(--strip) * 0.055);
+  top: 58%;
+}
+:where(.pico-rebuild-home)
+  .feature-card:is([data-pos='1'], [data-pos='2'], [data-pos='3'])
+  :is(.feature-art, .feature-info) {
+  left: auto;
+  right: 0;
+}
+:where(.pico-rebuild-home)
+  .feature-card[data-pos='-1']
+  :is(.feature-art, .feature-info) {
+  margin-left: -0.7cqw;
+}
+:where(.pico-rebuild-home)
+  .feature-card[data-pos='1']
+  :is(.feature-art, .feature-info) {
+  margin-right: -0.7cqw;
+}
+:where(.pico-rebuild-home) .feature-card[data-pos='0'] .feature-info {
+  animation: pr-feature-enter 0.52s var(--ease) both;
+}
+:where(.pico-rebuild-home) .feature-card .more,
+:where(.pico-rebuild-home) .deck-controls button,
+:where(.pico-rebuild-home) .step-next,
+:where(.pico-rebuild-home) .step-back,
+:where(.pico-rebuild-home) .reader-actions button,
+:where(.pico-rebuild-home) .dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+:where(.pico-rebuild-home) .feature-card .more {
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 550;
+  color: white;
+  background: #161615;
+  padding: 0 21px;
+  border-radius: 30px;
+  margin-top: clamp(22px, 2.1cqw, 31px);
+  height: 43px;
+  transition: transform 0.2s;
+}
+:where(.pico-rebuild-home) .more svg,
+:where(.pico-rebuild-home) .reader-actions svg {
+  width: 16px;
+  height: 16px;
+}
+:where(.pico-rebuild-home) .feature-card .more:hover {
+  transform: translateY(-2px);
+  background: #373531;
+}
+:where(.pico-rebuild-home) .feature-art {
+  position: absolute;
+  z-index: -1;
+  right: 3.8%;
+  top: 50%;
+  width: 40%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+:where(.pico-rebuild-home) .lake .sculpture {
+  transform: translateX(4%) scale(0.91);
+}
+:where(.pico-rebuild-home) .sculpture {
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+:where(.pico-rebuild-home) .sculpture .stack,
+:where(.pico-rebuild-home) .sculpture .cast {
+  transform-origin: center;
+  transform-box: fill-box;
+}
+:where(.pico-rebuild-home)
+  .feature-deck[data-running='true']
+  [data-pos='0']
+  .stack {
+  animation: pr-drift 6s ease-in-out infinite;
+}
+:where(.pico-rebuild-home)
+  .feature-deck[data-running='true']
+  [data-pos='0']
+  .cast {
+  animation: pr-shadow 6s ease-in-out infinite;
+}
+@keyframes pr-drift {
+  0%,
+  100% {
+    transform: translateY(2px) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-9px) rotate(2deg);
+  }
+}
+@keyframes pr-shadow {
+  0%,
+  100% {
+    opacity: 0.95;
+  }
+  50% {
+    opacity: 0.65;
+    transform: scaleX(0.85);
+  }
+}
+@keyframes pr-feature-enter {
+  from {
+    opacity: 0;
+    translate: 10px 5px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+:where(.pico-rebuild-home) .step-back,
+:where(.pico-rebuild-home) .step-next {
+  width: 40px;
+  height: 40px;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 100%;
+  background: #fffffff0;
+  box-shadow: 0 3px 15px #29261515;
+  z-index: 6;
+  transition: background 0.16s;
+}
+:where(.pico-rebuild-home) .step-back {
+  left: calc(50% - var(--offset));
+}
+:where(.pico-rebuild-home) .step-next {
+  left: calc(50% + var(--offset));
+}
+:where(.pico-rebuild-home) .step-back svg,
+:where(.pico-rebuild-home) .step-next svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.25;
+}
+:where(.pico-rebuild-home) .deck-controls,
+:where(.pico-rebuild-home) .steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+:where(.pico-rebuild-home) .deck-controls {
+  margin-top: 18px;
+  gap: 8px;
+}
+:where(.pico-rebuild-home) .steps button {
+  padding: 0 5px;
+  height: 32px;
+}
+:where(.pico-rebuild-home) .steps button:after {
+  content: '';
+  width: 20px;
+  height: 4px;
+  border-radius: 10px;
+  background: #14141430;
+  transition:
+    width 0.4s,
+    background 0.3s;
+}
+:where(.pico-rebuild-home) .steps button[aria-current='true']:after {
+  background: #c96442;
+  width: 40px;
+}
+:where(.pico-rebuild-home) .playback {
+  width: 32px;
+  height: 32px;
+}
+:where(.pico-rebuild-home) .playback svg {
+  width: 16px;
+  height: 16px;
+}
+@media (hover: hover) {
+  :where(.pico-rebuild-home) .feature-card:not([data-pos='0']):hover::after {
+    opacity: 0.04;
+  }
+  :where(.pico-rebuild-home) .steps button[aria-current='false']:hover:after {
+    background: #17171770;
+  }
+  :where(.pico-rebuild-home) .step-back:hover,
+  :where(.pico-rebuild-home) .step-next:hover {
+    background: #fff;
+  }
+}
+:where(.pico-rebuild-home) dialog {
+  margin: auto;
+  border: none;
+  background: #f7f5f0;
+  color: #171717;
+  outline: 0;
+  max-width: 100%;
+  padding: 0;
+}
+:where(.pico-rebuild-home) dialog::backdrop {
+  background: #1817144d;
+  backdrop-filter: blur(3px);
+}
+:where(.pico-rebuild-home) .dialog-open {
+  overflow: hidden;
+}
+:where(.pico-rebuild-home) .reader {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  height: 100dvh;
+  max-height: 100dvh;
+  width: min(100%, 510px);
+  font-family: 'Pico Inter', var(--sans);
+  background: linear-gradient(170deg, var(--base), #f9f8f4 46%);
+}
+:where(.pico-rebuild-home) .reader[open] {
+  animation: pr-open-panel 0.42s var(--ease);
+}
+@keyframes pr-open-panel {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+:where(.pico-rebuild-home) .reader-inner {
+  padding: clamp(22px, 4vw, 38px);
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+:where(.pico-rebuild-home) .reader-bar,
+:where(.pico-rebuild-home) .reader-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+:where(.pico-rebuild-home) .reader-bar {
+  justify-content: space-between;
+}
+:where(.pico-rebuild-home) .reader-bar .feature-mark {
+  font-size: 15px;
+}
+:where(.pico-rebuild-home) .dismiss,
+:where(.pico-rebuild-home) .reader-actions button {
+  background: #ffffff9a;
+  border: 1px solid #211a121f;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  font: 24px/1 'Pico Inter';
+}
+:where(.pico-rebuild-home) .reader-main {
+  margin: 60px 0 40px;
+  animation: pr-feature-enter 0.32s ease both;
+}
+:where(.pico-rebuild-home) .reader-main small {
+  color: var(--accent);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+:where(.pico-rebuild-home) .reader-main h2 {
+  font-size: 34px;
+  letter-spacing: -0.045em;
+  margin: 12px 0;
+}
+:where(.pico-rebuild-home) .reader-main strong {
+  font-weight: 500;
+  color: var(--muted);
+}
+:where(.pico-rebuild-home) .reader-main p {
+  line-height: 1.95;
+  margin: 28px 0;
+  font-size: 16px;
+}
+:where(.pico-rebuild-home) .reader-main ul {
+  margin-bottom: 24px;
+  font-size: 14px;
+  border-bottom: 1px solid var(--hairline);
+}
+:where(.pico-rebuild-home) .reader-main li {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  line-height: 1.75;
+  padding: 15px 0;
+  border-top: 1px solid var(--hairline);
+}
+:where(.pico-rebuild-home) .reader-main li:before {
+  content: '✳';
+  color: var(--accent);
+}
+:where(.pico-rebuild-home) .reader-actions {
+  margin-top: auto;
+}
+:where(.pico-rebuild-home) .reader-actions a {
+  font-size: 14px;
+  font-weight: 550;
+  margin-left: auto;
+}
+:where(.pico-rebuild-home) .jade {
+  --light: #f9fcfb;
+  --base: #dbf0e8;
+  --glow: #b6dece;
+  --line: #c0d1c7;
+  --accent: #19463c;
+  --shade: #1a473d2b;
+}
+:where(.pico-rebuild-home) .rust {
+  --light: #fffaf7;
+  --base: #ffe4d5;
+  --glow: #ffc09e;
+  --line: #f2c4ae;
+  --accent: #8b341a;
+  --shade: #86391929;
+}
+:where(.pico-rebuild-home) .iris {
+  --light: #f9fbfe;
+  --base: #dce8fb;
+  --glow: #b9cff5;
+  --line: #c5c9d1;
+  --accent: #24325b;
+  --shade: #1c2b5829;
+}
+:where(.pico-rebuild-home) .violet {
+  --light: #fcfbff;
+  --base: #efe7fd;
+  --glow: #dcc4fb;
+  --line: #d8cbe8;
+  --accent: #52338a;
+  --shade: #52378929;
+}
+:where(.pico-rebuild-home) .cobalt {
+  --light: #f9fcff;
+  --base: #daedff;
+  --glow: #a9d5ff;
+  --line: #bfcdee;
+  --accent: #1b409e;
+  --shade: #26479929;
+}
+:where(.pico-rebuild-home) .gold {
+  --light: #fffdf7;
+  --base: #faecc8;
+  --glow: #f4d28b;
+  --line: #d9cba4;
+  --accent: #8d571d;
+  --shade: #64452b30;
+}
+:where(.pico-rebuild-home) .rose {
+  --light: #fffafb;
+  --base: #f8e1e6;
+  --glow: #f6c5d3;
+  --line: #e6c1cd;
+  --accent: #883c58;
+  --shade: #812e4a33;
+}
+:where(.pico-rebuild-home) .lake {
+  --light: #f8fcff;
+  --base: #d4edf1;
+  --glow: #b0dfea;
+  --line: #b4d5db;
+  --accent: #1d5968;
+  --shade: #143b4933;
+}
+@media (min-width: 981px) {
+  :where(.pico-rebuild-home) .feature-card[data-pos='0'] .feature-art {
+    width: 43%;
+    right: 1.8%;
+  }
+  :where(.pico-rebuild-home) .feature-card[data-pos='0'] .feature-info h2 {
+    font-size: clamp(24px, 2.56cqw, 33px);
+  }
+  :where(.pico-rebuild-home) .feature-card[data-pos='0'] .feature-info p {
+    font-size: clamp(14px, 1.32cqw, 17px);
+  }
+}
+@media (max-width: 1150px) {
+  :where(.pico-rebuild-home) .feature-deck {
+    width: clamp(81%, calc(630px + 26.2%), 94%);
+  }
+}
+@media (max-width: 980px) {
+  .pico-rebuild-home {
+    padding-top: 60px;
+  }
+  :where(.pico-rebuild-home) .tracks {
+    --card: 59cqw;
+    --edge: 9cqw;
+  }
+  :where(.pico-rebuild-home)
+    .feature-card:not([data-pos='0'])
+    .feature-mark
+    svg {
+    display: none;
+  }
+  :where(.pico-rebuild-home) .feature-card[data-pos='0'] .feature-info h2 {
+    font-size: clamp(21px, 3cqw, 27px);
+  }
+  :where(.pico-rebuild-home) .feature-card[data-pos='0'] .feature-art {
+    right: 1%;
+  }
+  :where(.pico-rebuild-home) .step-back,
+  :where(.pico-rebuild-home) .step-next {
+    width: 34px;
+    height: 34px;
+  }
+  .pico-rebuild-home .hero-heading {
+    font-size: clamp(29px, 4.7vw, 42px);
+  }
+}
+@media (max-width: 700px) {
+  .pico-rebuild-home .hero {
+    padding: 44px 0 38px;
+  }
+  .pico-rebuild-home .hero-heading {
+    max-width: 15em;
+    margin: 0 auto;
+    line-height: 1.3;
+    font-size: clamp(26px, 6.8vw, 36px);
+  }
+  .pico-rebuild-home .hero-kicker {
+    font-size: 10.5px;
+    gap: 5px;
+    letter-spacing: 0;
+  }
+  :where(.pico-rebuild-home) .feature-deck {
+    margin-top: 30px;
+    width: 98%;
+  }
+  :where(.pico-rebuild-home) .tracks {
+    --card: 74cqw;
+    --edge: 5.5cqw;
+    --offset: calc(var(--card) / 2 + 9px);
+    height: 248px;
+  }
+  :where(.pico-rebuild-home) .feature-info {
+    left: 6%;
+    width: 59%;
+  }
+  :where(.pico-rebuild-home) .feature-info h2 {
+    font-size: clamp(21px, 5.7cqw, 27px);
+    letter-spacing: -0.045em;
+  }
+  :where(.pico-rebuild-home) .feature-info p {
+    font-size: 13px;
+  }
+  :where(.pico-rebuild-home) .feature-mark {
+    font-size: 12px;
+    gap: 6px;
+  }
+  :where(.pico-rebuild-home) .feature-mark span {
+    padding-left: 7px;
+    margin-left: 1px;
+  }
+  :where(.pico-rebuild-home) .feature-card .more {
+    height: 38px;
+    font-size: 12px;
+    gap: 8px;
+    margin-top: 20px;
+    padding: 0 16px;
+  }
+  :where(.pico-rebuild-home) .feature-art {
+    width: 49%;
+    right: -8%;
+    top: 49%;
+  }
+  :where(.pico-rebuild-home) .feature-card:not([data-pos='0']) .feature-info {
+    display: none;
+  }
+  :where(.pico-rebuild-home) .feature-card:not([data-pos='0']) .feature-art {
+    width: 38%;
+    opacity: 0.74;
+    top: 50%;
+  }
+  :where(.pico-rebuild-home)
+    .feature-card:is([data-pos='-1'], [data-pos='-2'])
+    .feature-art {
+    left: -14%;
+  }
+  :where(.pico-rebuild-home)
+    .feature-card:is([data-pos='1'], [data-pos='2'])
+    .feature-art {
+    right: -14%;
+  }
+  :where(.pico-rebuild-home) .feature-card[data-pos='0'] .feature-info h2 {
+    font-size: clamp(19px, 5.25cqw, 26px);
+  }
+  :where(.pico-rebuild-home) .feature-card[data-pos='0'] .feature-art {
+    width: 46%;
+    right: -5%;
+  }
+  :where(.pico-rebuild-home) .step-back,
+  :where(.pico-rebuild-home) .step-next {
+    width: 29px;
+    height: 29px;
+  }
+  :where(.pico-rebuild-home) .step-back svg,
+  :where(.pico-rebuild-home) .step-next svg {
+    width: 16px;
+    height: 16px;
+  }
+  :where(.pico-rebuild-home) .deck-controls {
+    margin-top: 11px;
+    gap: 4px;
+  }
+  :where(.pico-rebuild-home) .steps button {
+    padding: 0 4px;
+  }
+  :where(.pico-rebuild-home) .steps button:after {
+    width: 16px;
+  }
+  :where(.pico-rebuild-home) .steps button[aria-current='true']:after {
+    width: 30px;
+  }
+  :where(.pico-rebuild-home) .reader-main {
+    margin: 36px 0;
+  }
+  :where(.pico-rebuild-home) .reader-main h2 {
+    font-size: 28px;
+  }
+  .pico-rebuild-home .hero-actions {
+    margin-top: 12px;
+  }
+}
+@media (max-width: 375px) {
+  :where(.pico-rebuild-home) .feature-card .feature-mark span {
+    font-size: 10px;
+  }
+  :where(.pico-rebuild-home) .feature-info h2 {
+    font-size: 19px;
+  }
+  :where(.pico-rebuild-home) .feature-info p {
+    font-size: 12px;
+  }
+  .pico-rebuild-home .hero-kicker {
+    font-size: 9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(main.pico-rebuild-home) {
+    scroll-behavior: auto;
+  }
+  :where(.pico-rebuild-home) .feature-deck *:after {
+    transition: none !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .pico-rebuild-home .hero-heading span {
+    display: block;
+  }
+  :where(.pico-rebuild-home) .feature-info {
+    width: 56%;
+  }
+  html[lang^='en'] :where(.pico-rebuild-home) .feature-info h2 {
+    font-size: clamp(17px, 5vw, 23px);
+  }
+  html[lang^='en'] :where(.pico-rebuild-home) .feature-mark span {
+    display: none;
+  }
+}
+
+/* Fusion theme switch */
+html.dark .pico-rebuild-home {
+  --paper: #201f1e;
+  --sheet: #292826;
+  --surface: #33312f;
+  --ink: #f7f3ed;
+  --muted: #c6bfb5;
+  --hairline: #ffffff27;
+  --brand: #f69c79;
+  --terracotta: #f08d6b;
+}
+html.dark
+  :where(.pico-rebuild-home)
+  :is(
+    .imprint,
+    .ribbon span,
+    .estimate small,
+    .legend,
+    #directory:not([hidden]),
+    .key-state
+  ) {
+  color: var(--ink);
+}
+html.dark
+  :where(.pico-rebuild-home)
+  :is(.hero-console-btn, .switches button[aria-pressed='true']) {
+  color: #201f1e;
+  background: #faf3e9;
+}
+html.dark
+  :where(.pico-rebuild-home)
+  :is(
+    .feature-card,
+    .project-print,
+    .ticket,
+    .reader,
+    .brief-modal,
+    .check-symbol,
+    .price-row svg
+  ) {
+  color-scheme: light;
+  --ink: #141414;
+  --surface: #f7f5f0;
+  --muted: #66635c;
+  --hairline: #1414141f;
+  --paper: #edebe6;
+}
+html.dark :where(.pico-rebuild-home) .feature-card,
+html.dark :where(.pico-rebuild-home) .ticket,
+html.dark :where(.pico-rebuild-home) .brief-modal,
+html.dark :where(.pico-rebuild-home) .step-back,
+html.dark :where(.pico-rebuild-home) .step-next {
+  color: #171615;
+}
+html.dark :where(.pico-rebuild-home) :is(.fraction, .price-row) svg {
+  background: #faf4ed;
+  border-radius: 50%;
+  padding: 2px;
+}
+html.dark :where(.pico-rebuild-home) .steps button[aria-current='false']:after {
+  background: #fff4;
+}
+html.dark :where(.pico-rebuild-home) .key-state {
+  border-color: var(--hairline);
+}
+html.dark :where(.pico-rebuild-home) .plot-caption {
+  color: var(--muted);
+}
+html.dark :where(.pico-rebuild-home) .circuit button[aria-pressed='true'] span {
+  background: #522f21;
+}
+html.dark :where(.pico-rebuild-home) :is(.ticket, .brief-modal, .reader) {
+  --brand: #a94824;
+}
+html.dark :where(.pico-rebuild-home) .limit-strip code {
+  color: var(--ink);
+}
+html.dark :where(.pico-rebuild-home) .limit-strip input {
+  accent-color: var(--terracotta);
+}
+html.dark :where(.pico-rebuild-home) .to-top:hover {
+  color: var(--brand);
+}
+/* Compact text-only public footer */
+:where(.pico-rebuild-home) .imprint {
+  background: transparent;
+}
+:where(.pico-rebuild-home) .imprint .index-line {
+  border-color: #8885;
+  padding-block: 17px;
+}
+:where(.pico-rebuild-home) .imprint .folio {
+  border: 0;
+  padding-top: 5px;
+}
+:where(.pico-rebuild-home) .imprint #directory {
+  padding-bottom: 21px;
+}
+html.dark :where(.pico-rebuild-home) .imprint .folio {
+  color: var(--muted);
+}
+
+@media (max-width: 700px) {
+  .pico-rebuild-home {
+    padding-top: 56px;
+  }
+}
+.pico-rebuild-home.pico-rebuild-footer {
+  padding-top: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pico-page-enter {
+    animation: pico-page-arrive 0.45s ease-out both;
+  }
+  @keyframes pico-page-arrive {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* The other public pages have a narrower footer than the home page. */
+:is(.pico-fusion-public, .pico-docs-shell) + .pico-rebuild-footer .layout {
+  width: min(88%, 1180px);
+}
+@media (max-width: 700px) {
+  :is(.pico-fusion-public, .pico-docs-shell)
+    + .pico-rebuild-footer
+    .index-line {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    font-size: 13px;
+    gap: 12px 4px;
+  }
+  :is(.pico-fusion-public, .pico-docs-shell)
+    + .pico-rebuild-footer
+    .index-line
+    button {
+    text-align: left;
+  }
+  :is(.pico-fusion-public, .pico-docs-shell) + .pico-rebuild-footer .to-top {
+    margin-left: 0;
+  }
+  :is(.pico-fusion-public, .pico-docs-shell) + .pico-rebuild-footer .folio {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    gap: 10px 4px;
+    font-size: 12px;
+  }
+}

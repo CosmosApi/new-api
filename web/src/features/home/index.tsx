@@ -27,7 +27,7 @@ import { useTheme } from '@/context/theme-provider'
 import { isLikelyHtml } from '@/lib/content-format'
 import { useAuthStore } from '@/stores/auth-store'
 
-import { FusionHome } from './components/fusion/fusion-home'
+import { RebuildFusionHome } from './components/fusion/rebuild-home'
 import { useHomePageContent } from './hooks'
 
 const BRAND_LOGO = <PicoMark className='size-full' />
@@ -133,8 +133,8 @@ export function Home() {
       siteName='PicoAPI'
       headerProps={{ appearance: 'fusion' }}
     >
-      <PageTransition>
-        <FusionHome isAuthenticated={isAuthenticated} />
+      <PageTransition appearance='public'>
+        <RebuildFusionHome isAuthenticated={isAuthenticated} />
       </PageTransition>
     </PublicLayout>
   )

@@ -1,0 +1,327 @@
+/* Rankings visual refresh. The data blocks and interactions remain unchanged. */
+.pico-fusion-public.pico-rebuild-rankings {
+  --rank-panel: #f8f6f1;
+  --rank-panel-soft: #f1eee8;
+  --rank-line: #d9d3ca;
+  --rank-muted: #756f67;
+  --rank-ink: #1d1b19;
+  --rank-accent: #c96442;
+  --rank-accent-soft: #f0ddd2;
+}
+.pico-fusion-public.pico-rebuild-rankings > * {
+  position: relative;
+}
+.pico-fusion-public.pico-rebuild-rankings .pico-public-title {
+  font-size: clamp(2.25rem, 4.5vw, 3.4rem);
+  font-weight: 550;
+  letter-spacing: -0.055em;
+}
+.pico-fusion-public.pico-rebuild-rankings .pico-public-lead {
+  max-width: 34rem;
+  color: var(--rank-muted);
+  font-size: 0.9rem;
+}
+.pico-fusion-public.pico-rebuild-rankings .pico-rankings-tabs {
+  gap: 0;
+  padding: 0.22rem;
+  border: 1px solid var(--rank-line);
+  border-radius: 0.55rem;
+  background: var(--rank-panel-soft);
+}
+.pico-fusion-public.pico-rebuild-rankings .pico-rankings-tabs button {
+  min-width: 3.6rem;
+  padding: 0.48rem 0.75rem;
+  border-radius: 0.34rem;
+  color: var(--rank-muted);
+  font-size: 0.78rem;
+  transition:
+    background 180ms ease,
+    color 180ms ease;
+}
+.pico-fusion-public.pico-rebuild-rankings
+  .pico-rankings-tabs
+  button[aria-selected='true'] {
+  color: var(--rank-ink);
+  background: var(--rank-panel);
+  box-shadow: 0 1px 2px rgb(39 31 24 / 0.08);
+}
+.pico-fusion-public.pico-rebuild-rankings
+  .pico-rankings-tabs
+  button[aria-selected='true']::after {
+  display: none;
+}
+.pico-fusion-public.pico-rebuild-rankings .pico-surface-panel {
+  border: 1px solid var(--rank-line);
+  border-radius: 0.9rem;
+  background: var(--rank-panel);
+  box-shadow: 0 12px 28px rgb(54 43 34 / 0.055);
+}
+.pico-fusion-public.pico-rebuild-rankings .pico-surface-panel > header {
+  padding-top: 1.35rem;
+  padding-bottom: 1.05rem;
+}
+.pico-fusion-public.pico-rebuild-rankings .pico-surface-panel > header h2,
+.pico-fusion-public.pico-rebuild-rankings
+  .pico-surface-panel
+  > div
+  > header
+  h3 {
+  color: var(--rank-ink);
+  font-family: var(--sans);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.pico-fusion-public.pico-rebuild-rankings .pico-surface-panel > header p,
+.pico-fusion-public.pico-rebuild-rankings .pico-surface-panel > div > header p {
+  color: var(--rank-muted);
+}
+.pico-fusion-public.pico-rebuild-rankings
+  .pico-surface-panel
+  > header
+  .font-mono {
+  color: var(--rank-ink);
+  font-size: 1.75rem;
+  letter-spacing: -0.04em;
+}
+.pico-fusion-public.pico-rebuild-rankings
+  .pico-surface-panel
+  > header
+  .uppercase {
+  color: var(--rank-muted);
+  letter-spacing: 0.16em;
+}
+.pico-fusion-public.pico-rebuild-rankings .pico-surface-panel .border-t {
+  border-color: var(--rank-line);
+}
+.pico-fusion-public.pico-rebuild-rankings .pico-rank-row {
+  border-color: var(--rank-line);
+  transition:
+    background 160ms ease,
+    padding 160ms ease;
+}
+.pico-fusion-public.pico-rebuild-rankings .pico-rank-row:hover {
+  background: var(--rank-panel-soft);
+}
+.pico-fusion-public.pico-rebuild-rankings .pico-rank-row .font-mono {
+  color: var(--rank-ink);
+}
+.pico-fusion-public.pico-rebuild-rankings .pico-rank-row > :first-child {
+  color: var(--rank-muted);
+}
+.pico-fusion-public.pico-rebuild-rankings .pico-rank-row a:hover {
+  color: var(--rank-accent);
+}
+.pico-fusion-public.pico-rebuild-rankings
+  .pico-rank-row
+  .text-muted-foreground\/80 {
+  color: var(--rank-muted);
+}
+.pico-fusion-public.pico-rebuild-rankings .pico-surface-panel .text-primary,
+.pico-fusion-public.pico-rebuild-rankings .pico-surface-panel .text-amber-500 {
+  color: var(--rank-accent);
+}
+.pico-fusion-public.pico-rebuild-rankings
+  .pico-surface-panel
+  .text-emerald-500 {
+  color: #62806d;
+}
+.pico-fusion-public.pico-rebuild-rankings .pico-surface-panel .text-rose-500 {
+  color: #b4675b;
+}
+.pico-fusion-public.pico-rebuild-rankings
+  .pico-surface-panel
+  .text-emerald-600 {
+  color: #55755f;
+}
+.pico-fusion-public.pico-rebuild-rankings .pico-surface-panel .text-rose-600 {
+  color: #a4544b;
+}
+.pico-fusion-public.pico-rebuild-rankings .pico-surface-panel .rounded-2xl {
+  border-radius: 0;
+}
+.pico-fusion-public.pico-rebuild-rankings > .grid > .pico-surface-panel {
+  border-radius: 0.9rem;
+}
+.pico-fusion-public.pico-rebuild-rankings .pico-public-empty {
+  border-color: var(--rank-line);
+  border-radius: 0.9rem;
+  background: var(--rank-panel);
+  box-shadow: 0 12px 28px rgb(54 43 34 / 0.045);
+}
+@media (max-width: 640px) {
+  .pico-fusion-public.pico-rebuild-rankings .pico-rankings-tabs {
+    width: 100%;
+  }
+  .pico-fusion-public.pico-rebuild-rankings .pico-rankings-tabs button {
+    flex: 1;
+    min-width: 0;
+    padding-inline: 0.35rem;
+  }
+}
+html.dark .pico-fusion-public.pico-rebuild-rankings {
+  --rank-panel: #2b2926;
+  --rank-panel-soft: #35312d;
+  --rank-line: #ffffff1c;
+  --rank-muted: #bdb4aa;
+  --rank-ink: #f7f1e8;
+  --rank-accent-soft: #563529;
+}
+
+/* Rankings information layers */
+.pico-rebuild-rankings .rankings-overview {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.pico-rebuild-rankings .rankings-stat {
+  min-height: 7.5rem;
+  padding: 1rem 1.1rem 0.95rem;
+  border: 1px solid var(--rank-line);
+  border-radius: 0.8rem;
+  background: var(--rank-panel);
+  box-shadow: 0 8px 20px rgb(54 43 34 / 0.035);
+}
+.pico-rebuild-rankings .rankings-stat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--rank-muted);
+  font-size: 0.73rem;
+  letter-spacing: 0.03em;
+}
+.pico-rebuild-rankings .rankings-stat-head svg {
+  width: 1rem;
+  height: 1rem;
+  stroke-width: 1.7;
+}
+.pico-rebuild-rankings .rankings-stat strong {
+  display: block;
+  margin-top: 0.85rem;
+  color: var(--rank-ink);
+  font-family: var(--mono);
+  font-size: clamp(1.45rem, 2.2vw, 2rem);
+  font-weight: 650;
+  letter-spacing: -0.06em;
+  line-height: 1;
+}
+.pico-rebuild-rankings .rankings-stat small {
+  display: block;
+  margin-top: 0.5rem;
+  color: var(--rank-muted);
+  font-size: 0.7rem;
+}
+.pico-rebuild-rankings .rankings-stat-terracotta .rankings-stat-head svg,
+.pico-rebuild-rankings .rankings-highlight-terracotta strong {
+  color: var(--rank-accent);
+}
+.pico-rebuild-rankings .rankings-stat-sage .rankings-stat-head svg,
+.pico-rebuild-rankings .rankings-highlight-sage strong {
+  color: #62806d;
+}
+.pico-rebuild-rankings .rankings-stat-blue .rankings-stat-head svg,
+.pico-rebuild-rankings .rankings-highlight-blue strong {
+  color: #6d87a5;
+}
+.pico-rebuild-rankings .rankings-stat-gold .rankings-stat-head svg {
+  color: #b08745;
+}
+.pico-rebuild-rankings .rankings-highlights {
+  display: grid;
+  grid-template-columns: minmax(7rem, 0.24fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: stretch;
+  padding: 1rem 0;
+  border-top: 1px solid var(--rank-line);
+  border-bottom: 1px solid var(--rank-line);
+}
+.pico-rebuild-rankings .rankings-section-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.15rem;
+  color: var(--rank-muted);
+  font-size: 0.74rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.pico-rebuild-rankings .rankings-section-label svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  color: var(--rank-accent);
+  stroke-width: 1.8;
+}
+.pico-rebuild-rankings .rankings-highlight-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+}
+.pico-rebuild-rankings .rankings-highlight {
+  min-width: 0;
+  padding: 0.15rem 1.2rem;
+  border-left: 1px solid var(--rank-line);
+}
+.pico-rebuild-rankings .rankings-highlight small,
+.pico-rebuild-rankings .rankings-highlight span {
+  display: block;
+  color: var(--rank-muted);
+  font-size: 0.7rem;
+}
+.pico-rebuild-rankings .rankings-highlight strong {
+  display: block;
+  margin-top: 0.35rem;
+  overflow: hidden;
+  font-size: 0.95rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pico-rebuild-rankings .rankings-highlight span {
+  margin-top: 0.35rem;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+}
+.pico-rebuild-rankings .rankings-primary-panel,
+.pico-rebuild-rankings .rankings-secondary-panel {
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .pico-rebuild-rankings .rankings-overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pico-rebuild-rankings .rankings-highlights {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+  .pico-rebuild-rankings .rankings-highlight-list {
+    border-top: 1px solid var(--rank-line);
+    padding-top: 0.75rem;
+  }
+}
+@media (max-width: 560px) {
+  .pico-rebuild-rankings .rankings-overview {
+    gap: 0.55rem;
+  }
+  .pico-rebuild-rankings .rankings-stat {
+    min-height: 6.8rem;
+    padding: 0.85rem;
+  }
+  .pico-rebuild-rankings .rankings-stat strong {
+    font-size: 1.35rem;
+  }
+  .pico-rebuild-rankings .rankings-highlight-list {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+  .pico-rebuild-rankings .rankings-highlight {
+    padding: 0 0 0.75rem;
+    border-left: 0;
+    border-bottom: 1px solid var(--rank-line);
+  }
+  .pico-rebuild-rankings .rankings-highlight:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+}

@@ -222,7 +222,7 @@ export function PricingToolbar(props: PricingToolbarProps) {
     { value: FILTER_ALL, label: t('All Groups') },
     ...props.groups.map((group) => ({
       value: group,
-      label: group,
+      label: group === 'default' ? t('Default') : group,
       meta: formatGroupRatio(props.groupRatios?.[group]),
     })),
   ]

@@ -175,7 +175,8 @@ export function BrandOverviewPage() {
       to: '/wallet' as const,
       icon: Wallet,
       label: t('Wallet'),
-      accent: 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
+      accent:
+        'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
     },
     {
       to: '/pricing' as const,
@@ -184,10 +185,11 @@ export function BrandOverviewPage() {
       accent: 'text-primary bg-primary/10 border-primary/20',
     },
     {
-      to: '/usage-logs/common' as const,
+      to: '/usage-logs' as const,
       icon: FileText,
       label: t('Usage Logs'),
-      accent: 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20',
+      accent:
+        'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20',
     },
     {
       to: '/docs' as const,

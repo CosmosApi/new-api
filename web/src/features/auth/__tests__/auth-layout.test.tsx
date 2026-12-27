@@ -31,11 +31,11 @@ beforeEach(() => {
   HTMLCanvasElement.prototype.getContext = () => null
 })
 
-async function renderAuthLayout() {
+async function renderAuthLayout(account = false) {
   const router = createRouter({
     routeTree: createRootRoute({
       component: () => (
-        <AuthLayout>
+        <AuthLayout account={account}>
           <h1>Sign in</h1>
         </AuthLayout>
       ),
@@ -49,7 +49,9 @@ async function renderAuthLayout() {
 it('reuses the rebuilt gateway layout with Pico Router branding', async () => {
   await renderAuthLayout()
 
-  expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
+  expect(
+    await screen.findByRole('heading', { name: 'Sign in' })
+  ).toBeInTheDocument()
   expect(screen.getAllByText(/Router/).length).toBeGreaterThan(0)
   expect(
     screen.getByRole('heading', {
@@ -63,5 +65,27 @@ it('reuses the rebuilt gateway layout with Pico Router branding', async () => {
   expect(screen.getAllByText('picorouter.com').length).toBeGreaterThan(0)
   expect(screen.queryByText('ZCloudAPI')).not.toBeInTheDocument()
   expect(screen.queryByText('有邀请码？')).not.toBeInTheDocument()
-  expect(screen.queryByText('One Key, All models at your fingertips.')).not.toBeInTheDocument()
+  expect(
+    screen.queryByText('One Key, All models at your fingertips.')
+  ).not.toBeInTheDocument()
+})
+
+it('retains the secure form and legal links in the sign-in and sign-up layout', async () => {
+  await renderAuthLayout(true)
+  expect(
+    await screen.findByRole('heading', { name: 'Sign in' })
+  ).toBeInTheDocument()
+  expect(screen.getByText('PR/AUTH')).toBeInTheDocument()
+  expect(
+    screen.getByText('Manage model access, usage and teamwork in one account.')
+  ).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute(
+    'href',
+    '/privacy-policy'
+  )
+  expect(screen.getByRole('link', { name: 'Terms' })).toHaveAttribute(
+    'href',
+    '/user-agreement'
+  )
+  expect(screen.queryByText('Local preview ready')).not.toBeInTheDocument()
 })

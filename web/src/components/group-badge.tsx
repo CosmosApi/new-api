@@ -75,7 +75,9 @@ function getGroupLabel(params: {
   if (params.labelOverride) return params.labelOverride
   if (params.isEmptyGroup) return params.t('User Group')
   if (params.isAutoGroup) return params.t('Auto')
-  return params.groupName ?? ''
+  return params.groupName === 'default'
+    ? params.t('Default')
+    : (params.groupName ?? '')
 }
 
 export function GroupBadge(props: GroupBadgeProps) {

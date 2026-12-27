@@ -39,38 +39,38 @@ const PERIOD_DESCRIPTIONS: Record<RankingPeriod, string> = {
  * legend dots. Falls back to a neutral palette for unknown vendors so that
  * future additions still render. */
 const VENDOR_COLOURS: Record<string, string> = {
-  OpenAI: '#c96442',
-  Anthropic: '#d97757',
-  Google: '#141414',
-  DeepSeek: '#8a8178',
-  Alibaba: '#b15334',
-  xAI: '#3d3832',
-  Meta: '#66635c',
-  Moonshot: '#c4b8a8',
-  Zhipu: '#a67c6d',
-  Mistral: '#9a5b45',
-  ByteDance: '#7a7068',
-  Tencent: '#5c564e',
-  MiniMax: '#b08978',
-  Cohere: '#8d6a58',
-  Baidu: '#6f6258',
-  Others: '#cfc8bc',
+  OpenAI: '#dd8e73',
+  Anthropic: '#db9b7f',
+  Google: '#8faac5',
+  DeepSeek: '#93b09b',
+  Alibaba: '#d5b16d',
+  xAI: '#aa95c8',
+  Meta: '#9aa4a4',
+  Moonshot: '#7fb1b1',
+  Zhipu: '#d28e9a',
+  Mistral: '#b99078',
+  ByteDance: '#94beb8',
+  Tencent: '#9a8db8',
+  MiniMax: '#d3a27e',
+  Cohere: '#b39a86',
+  Baidu: '#97b1d1',
+  Others: '#d5c5ad',
 }
 
 const FALLBACK_PALETTE = [
-  '#c96442',
-  '#141414',
-  '#8a8178',
-  '#d97757',
-  '#66635c',
-  '#b15334',
-  '#c4b8a8',
-  '#3d3832',
-  '#a67c6d',
-  '#7a7068',
-  '#5c564e',
-  '#b08978',
-  '#cfc8bc',
+  '#dd8e73',
+  '#8faac5',
+  '#93b09b',
+  '#db9b7f',
+  '#9aa4a4',
+  '#d5b16d',
+  '#7fb1b1',
+  '#aa95c8',
+  '#d28e9a',
+  '#94beb8',
+  '#9a8db8',
+  '#d3a27e',
+  '#d5c5ad',
 ]
 
 function buildVendorColourMap(names: string[]): Record<string, string> {
@@ -278,7 +278,10 @@ function VendorList(props: {
   return (
     <ul>
       {props.rows.map((vendor) => (
-        <li key={vendor.vendor} className='pico-rank-row flex items-center gap-3 py-2.5'>
+        <li
+          key={vendor.vendor}
+          className='pico-rank-row flex items-center gap-3 py-2.5'
+        >
           <span className='text-muted-foreground/80 w-6 shrink-0 text-right font-mono text-xs tabular-nums'>
             {vendor.rank}.
           </span>

@@ -1,0 +1,253 @@
+/* Keep the repository's split shell and unadorned mobile layout. */
+.pico-account {
+  --serif: 'Newsreader', 'Noto Serif SC', 'Songti SC', Georgia, serif;
+  --link: #ad4728;
+  font-family: 'Pico Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+.pico-account .pico-auth-guides {
+  opacity: 0.38;
+}
+.pico-account .pico-auth-brand-panel {
+  padding: clamp(34px, 5.2vh, 68px) clamp(48px, 5vw, 100px);
+}
+.pico-account .pico-fusion-wordmark {
+  font-size: 30px;
+  letter-spacing: -0.05em;
+}
+.pico-account .pico-auth-hero {
+  max-width: none;
+  padding-bottom: 16px;
+}
+html[lang] .pico-account .pico-auth-hero h2 {
+  max-width: none;
+  font: 560 clamp(37px, 3.92vw, 76px) / 1.4 var(--serif);
+  letter-spacing: -0.04em;
+  text-wrap: initial;
+}
+.pico-account .pico-auth-hero p {
+  max-width: none;
+  font-size: clamp(15px, 1.18vw, 20px);
+  line-height: 1.85;
+  margin-top: 23px;
+}
+.pico-account .account-status,
+.pico-account .account-legal {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+.pico-account .account-status {
+  margin-top: 40px;
+  gap: 10px;
+}
+.pico-account .account-status i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #497968;
+  box-shadow: 0 0 0 4px #49796815;
+}
+.pico-account .account-legal {
+  gap: 24px;
+  font-size: 12px;
+}
+.pico-account .account-legal span {
+  margin-right: auto;
+}
+.pico-account .account-legal a:hover {
+  color: var(--link);
+}
+.pico-account .pico-auth-form-panel {
+  padding: 44px clamp(32px, 4.6vw, 86px);
+  background: #f4f2edb8;
+}
+.pico-account .pico-auth-card {
+  max-width: 456px;
+  background: #faf9f5;
+  border: 1px solid #dcd8ce;
+  border-radius: 14px;
+  padding: clamp(30px, 2.9vw, 46px);
+  box-shadow: 0 12px 32px -18px rgba(50, 38, 22, 0.12);
+}
+.pico-account h1 {
+  font: 600 32px/1.3 var(--serif);
+  letter-spacing: -0.025em;
+  outline: none;
+}
+.pico-account .pico-auth-intro p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.pico-account .pico-auth-intro p a {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.pico-account .pico-auth-intro p a:hover {
+  color: var(--terracotta);
+}
+.pico-account form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.pico-account [data-slot='form-item'] {
+  display: grid;
+  gap: 9px;
+  font-size: 14px;
+}
+.pico-account [data-slot='form-item'] > label {
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.5;
+}
+.pico-account [data-slot='form-item'] > a[href*='forgot-password'] {
+  top: 1.5px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.pico-account [data-slot='form-item'] > a[href*='forgot-password']:hover {
+  color: var(--link);
+}
+.pico-account .pico-auth-card input:not([type='checkbox']):not([type='radio']) {
+  border: 1px solid #d9d4ca;
+  border-radius: 7px;
+  background: #fffefa;
+  padding: 0 14px;
+  height: 46px;
+  font-size: 14px;
+  box-shadow: none;
+  transition:
+    border-color 0.18s,
+    box-shadow 0.18s;
+}
+.pico-account
+  .pico-auth-card
+  .relative
+  input:not([type='checkbox']):not([type='radio']) {
+  padding-right: 44px;
+}
+.pico-account [data-slot='form-item'] button[aria-label] {
+  width: 36px;
+  height: 36px;
+  min-height: 0;
+  right: 5px;
+}
+.pico-account input::placeholder {
+  color: #89857d;
+}
+.pico-account .pico-auth-card input:focus {
+  border-color: var(--terracotta);
+  box-shadow: 0 0 0 3px #c964421a;
+  outline: 0;
+}
+.pico-account form button[type='submit'] {
+  height: 46px;
+  margin-top: 5px;
+  border-radius: 7px;
+  display: flex;
+  justify-content: center;
+  gap: 11px;
+  font-size: 15px;
+  font-weight: 600;
+  transition: background-color 0.2s;
+  box-shadow: none;
+}
+.pico-account form button[type='submit'] svg {
+  transition: transform 0.2s;
+}
+.pico-account form button[type='submit']:hover svg {
+  transform: translateX(3px);
+}
+.pico-account .pico-auth-card a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (min-width: 1024px) {
+  .pico-account .pico-auth-shell {
+    grid-template-columns: minmax(0, 1.15fr) minmax(428px, 0.85fr);
+    align-items: start;
+  }
+  .pico-account .pico-auth-brand-panel {
+    position: sticky;
+    top: 0;
+  }
+}
+@media (max-width: 1023px) {
+  .pico-account .pico-auth-guides,
+  .pico-account .pico-auth-hero {
+    display: none;
+  }
+  .pico-account .pico-auth-shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr auto;
+  }
+  .pico-account .pico-auth-brand-panel {
+    display: contents;
+  }
+  .pico-account .pico-auth-brand {
+    padding: 26px 6vw;
+    grid-row: 1;
+  }
+  .pico-account .pico-fusion-wordmark {
+    font-size: 26px;
+  }
+  .pico-account .pico-auth-form-panel {
+    grid-row: 2;
+    min-height: 0;
+    padding: 20px 5vw 32px;
+    background: transparent;
+  }
+  .pico-account .account-legal {
+    grid-row: 3;
+    gap: 14px;
+    padding: 18px 6vw 25px;
+    font-size: 12px;
+  }
+  .pico-account .pico-auth-card {
+    padding: 32px clamp(21px, 6vw, 34px);
+  }
+  .pico-account
+    .pico-auth-card
+    input:not([type='checkbox']):not([type='radio']) {
+    font-size: 16px;
+  }
+  .pico-account .pico-auth-card input::placeholder {
+    font-size: 14px;
+  }
+}
+@media (max-width: 540px) {
+  .pico-account h1 {
+    font-size: 28px;
+  }
+  .pico-account form {
+    gap: 18px;
+  }
+  .pico-account .account-legal {
+    font-size: 11px;
+    gap: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pico-account [data-auth-brand],
+  .pico-account [data-auth-visual],
+  .pico-account [data-auth-content] {
+    opacity: 1 !important;
+    transform: none !important;
+    visibility: visible !important;
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 740px) {
+  .pico-account .pico-auth-form-panel {
+    padding-block: 24px;
+  }
+  .pico-account .pico-auth-card {
+    padding-block: 28px;
+  }
+}

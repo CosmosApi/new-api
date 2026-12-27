@@ -206,15 +206,14 @@ export function Pricing() {
   return (
     <PublicLayout showMainContainer={false}>
       <PageTransition
+        appearance='public'
         id='top'
         className='pico-fusion-public relative mx-auto w-full max-w-[1440px] px-4 pt-20 pb-14 sm:px-6 sm:pt-24 lg:px-8'
       >
         <header className='mb-6 border-b border-[color:var(--hairline)] pb-6 sm:mb-7 sm:pb-7'>
           <div className='flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between'>
             <div className='max-w-2xl'>
-              <PublicKicker>
-                Pico Router / {t('Model Square')}
-              </PublicKicker>
+              <PublicKicker>Pico Router / {t('Model Square')}</PublicKicker>
               <h1 className='pico-public-title'>{t('Model Square')}</h1>
               <p className='pico-public-lead'>
                 {t(
@@ -230,7 +229,9 @@ export function Pricing() {
               </div>
               <div>
                 <dt>{t('Vendors')}</dt>
-                <dd>{formatNumber(catalogMetrics.activeVendorCount, locale)}</dd>
+                <dd>
+                  {formatNumber(catalogMetrics.activeVendorCount, locale)}
+                </dd>
               </div>
               <div>
                 <dt>{t('Endpoints')}</dt>

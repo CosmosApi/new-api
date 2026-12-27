@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { type TFunction } from 'i18next'
+import type { TFunction } from 'i18next'
 
 import type { TokenUnit } from './types'
 
@@ -27,6 +27,8 @@ import type { TokenUnit } from './types'
 /** Sort options for pricing models */
 export const SORT_OPTIONS = {
   NAME: 'name',
+  REQUEST_PRICE_LOW: 'request-price-low',
+  REQUEST_PRICE_HIGH: 'request-price-high',
   INPUT_PRICE_LOW: 'input-price-low',
   INPUT_PRICE_HIGH: 'input-price-high',
   OUTPUT_PRICE_LOW: 'output-price-low',
@@ -35,7 +37,9 @@ export const SORT_OPTIONS = {
 
 export type SortOption = (typeof SORT_OPTIONS)[keyof typeof SORT_OPTIONS]
 
-export function getSortLabels(t: TFunction): Record<SortOption, string> {
+export function getSortLabels(
+  t: TFunction
+): Partial<Record<SortOption, string>> {
   return {
     [SORT_OPTIONS.NAME]: t('Name'),
     [SORT_OPTIONS.INPUT_PRICE_LOW]: t('Input Price: Low to High'),
