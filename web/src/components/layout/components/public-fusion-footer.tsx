@@ -17,13 +17,13 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useRef, useState } from 'react'
+import { type ReactNode, useRef, useState } from 'react'
 
 import { usePublicLanguage } from '@/hooks/use-public-language'
 
 const email = 'support@picorouter.com'
 
-export function PublicFusionFooter() {
+export function PublicFusionFooter(props: { children?: ReactNode }) {
   const zh = usePublicLanguage() === 'zh'
   const [open, expand] = useState(false)
   const extra = useRef<HTMLElement>(null)
@@ -95,6 +95,7 @@ export function PublicFusionFooter() {
           </nav>
         </div>
         <div className='layout'>
+          {props.children}
           <div className='folio'>
             <span>© {new Date().getFullYear()} Pico Router</span>
             <a href={`mailto:${email}`}>{email}</a>

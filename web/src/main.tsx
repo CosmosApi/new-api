@@ -23,8 +23,7 @@ import ReactDOM from 'react-dom/client'
 
 import { GlobalClickFX } from '@/components/effects/global-click-fx'
 import { installBuildMetadata } from '@/lib/build-metadata'
-import { normalizeSystemName } from '@/lib/constants'
-import { applyFaviconToDom } from '@/lib/dom-utils'
+import { applyFaviconToDom, applySiteTitleToDom } from '@/lib/dom-utils'
 import '@/lib/dayjs'
 import { initializeFrontendCache } from '@/lib/frontend-cache'
 import { createAppQueryClient } from '@/lib/query-client'
@@ -73,17 +72,15 @@ if (!rootElement) {
 ;(function initSystemBranding() {
   try {
     if (typeof window === 'undefined' || typeof document === 'undefined') return
-    const apply = (rawName: unknown) => {
-      const name = normalizeSystemName(rawName)
-      document.title = name
-      const metaTitle = document.querySelector(
-        'meta[name="title"]'
-      ) as HTMLMetaElement | null
-      if (metaTitle) metaTitle.setAttribute('content', name)
-    }
     // Cache-first
     const cached = readCachedStatus()
-    apply(cached?.system_name)
+    let systemName = cached?.system_name
+    applySiteTitleToDom(systemName, window.location.pathname)
+    router.subscribe('onResolved', ({ fromLocation, toLocation }) => {
+      if ((fromLocation?.pathname === '/') !== (toLocation.pathname === '/')) {
+        applySiteTitleToDom(systemName, toLocation.pathname)
+      }
+    })
     if (cached?.logo) applyFaviconToDom(cached.logo as string)
 
     // Background refresh through the shared cache. This primes ['status']
@@ -93,7 +90,8 @@ if (!rootElement) {
     queryClient
       .ensureQueryData(statusQueryOptions)
       .then((s) => {
-        apply(s?.system_name)
+        systemName = s?.system_name
+        applySiteTitleToDom(systemName, window.location.pathname)
         if (s?.logo) applyFaviconToDom(s.logo as string)
       })
       .catch(() => {

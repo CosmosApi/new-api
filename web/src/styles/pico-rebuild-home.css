@@ -1594,7 +1594,7 @@ html[lang^='en'] :where(.pico-rebuild-home) .paths b {
   gap: 24px;
   flex-wrap: wrap;
 }
-/* Footer wordmark */
+/* Footer navigation */
 :where(.pico-rebuild-home) .imprint {
   font:
     14px 'Pico Inter',
@@ -3380,7 +3380,7 @@ html.dark :where(.pico-rebuild-home) .limit-strip input {
 html.dark :where(.pico-rebuild-home) .to-top:hover {
   color: var(--brand);
 }
-/* Compact text-only public footer */
+/* Shared public footer */
 :where(.pico-rebuild-home) .imprint {
   background: transparent;
 }
@@ -3397,6 +3397,54 @@ html.dark :where(.pico-rebuild-home) .to-top:hover {
 }
 html.dark :where(.pico-rebuild-home) .imprint .folio {
   color: var(--muted);
+}
+
+/* Home wordmark */
+:where(.pico-rebuild-home) .footer-ribbon {
+  container: footer-ribbon / inline-size;
+  --ribbon-color: #cc603a;
+  --ribbon-shadow: color-mix(in srgb, var(--ribbon-color) 77%, currentColor);
+}
+html.dark :where(.pico-rebuild-home) .footer-ribbon {
+  --ribbon-color: #f78f63;
+}
+:where(.pico-rebuild-home) .ribbon-wordmark {
+  display: flex;
+  align-items: center;
+  gap: 2.9cqw;
+  height: max(95px, 21cqw);
+  margin-bottom: 1.6cqw;
+  font:
+    400 13.65cqw/1 'Times New Roman',
+    Times,
+    'Liberation Serif',
+    serif;
+  white-space: nowrap;
+}
+:where(.pico-rebuild-home) .ribbon-wordmark span {
+  letter-spacing: -0.056em;
+  padding-right: 0.044em;
+  transform: translateY(-0.028em);
+}
+:where(.pico-rebuild-home) .ribbon-wordmark svg {
+  display: block;
+  flex: 1 1 0;
+  min-width: 0;
+  width: 0;
+  height: 16.8cqw;
+  overflow: visible;
+}
+:where(.pico-rebuild-home) .imprint .footer-ribbon + .folio {
+  border-top: 1px solid #8885;
+  padding-top: clamp(12px, 1.6vw, 19px);
+}
+@container footer-ribbon (width < 530px) {
+  :where(.pico-rebuild-home) .ribbon-wordmark {
+    height: max(96px, 26cqw);
+  }
+  :where(.pico-rebuild-home) .ribbon-wordmark svg {
+    height: 18cqw;
+  }
 }
 
 @media (max-width: 700px) {

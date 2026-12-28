@@ -25,6 +25,7 @@ import { usePublicLanguage } from '@/hooks/use-public-language'
 import { Ecosystem, Routing } from '../rebuild/catalog'
 import { Contact } from '../rebuild/closing'
 import { FeatureCarousel } from '../rebuild/feature-carousel'
+import { FooterRibbon } from '../rebuild/footer-ribbon'
 import { Cost, FAQ, Setup } from '../rebuild/guide'
 import { Usage, Permissions } from '../rebuild/operations'
 
@@ -106,7 +107,9 @@ export function RebuildFusionHome(props: RebuildFusionHomeProps) {
         <FAQ />
         <Contact />
       </main>
-      <PublicFusionFooter />
+      <PublicFusionFooter>
+        <FooterRibbon />
+      </PublicFusionFooter>
     </>
   )
 }

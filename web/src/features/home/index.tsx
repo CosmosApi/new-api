@@ -30,6 +30,7 @@ import { useAuthStore } from '@/stores/auth-store'
 import { RebuildFusionHome } from './components/fusion/rebuild-home'
 import { useHomePageContent } from './hooks'
 
+const BRAND_NAME = 'Pico Router'
 const BRAND_LOGO = <PicoMark className='size-full' />
 
 export function Home() {
@@ -71,7 +72,7 @@ export function Home() {
         <PublicLayout
           showMainContainer={false}
           logo={BRAND_LOGO}
-          siteName='PicoAPI'
+          siteName={BRAND_NAME}
         >
           {/*
             allow-top-navigation-by-user-activation: the custom home page URL is
@@ -100,7 +101,7 @@ export function Home() {
         <PublicLayout
           showMainContainer={false}
           logo={BRAND_LOGO}
-          siteName='PicoAPI'
+          siteName={BRAND_NAME}
         >
           <RichContent
             mode='html'
@@ -113,7 +114,7 @@ export function Home() {
     }
 
     return (
-      <PublicLayout logo={BRAND_LOGO} siteName='PicoAPI'>
+      <PublicLayout logo={BRAND_LOGO} siteName={BRAND_NAME}>
         <div className='mx-auto max-w-6xl px-4 py-8'>
           <RichContent
             mode='markdown'
@@ -130,7 +131,7 @@ export function Home() {
       showMainContainer={false}
       disableAmbientBackdrop
       logo={BRAND_LOGO}
-      siteName='PicoAPI'
+      siteName={BRAND_NAME}
       headerProps={{ appearance: 'fusion' }}
     >
       <PageTransition appearance='public'>

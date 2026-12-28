@@ -16,6 +16,30 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { DEFAULT_SYSTEM_NAME, normalizeSystemName } from './constants'
+
+export function applySiteTitleToDom(rawName: unknown, pathname: string) {
+  const name = normalizeSystemName(rawName)
+  const brand = document.querySelector<HTMLMetaElement>(
+    'meta[property="og:site_name"]'
+  )?.content
+  // The backend and previously cached status can still use the legacy name.
+  const isDefault =
+    name.toLowerCase() === DEFAULT_SYSTEM_NAME.toLowerCase() ||
+    name.replaceAll(' ', '').toLowerCase() ===
+      brand?.replaceAll(' ', '').toLowerCase()
+  let title = name
+  if (brand && isDefault) {
+    const homeTitle = document.querySelector<HTMLMetaElement>(
+      'meta[property="og:title"]'
+    )?.content
+    title = pathname === '/' && homeTitle ? homeTitle : brand
+  }
+  document.title = title
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="title"]')
+  if (meta) meta.content = title
+}
+
 export function applyFaviconToDom(url: string) {
   if (typeof document === 'undefined' || !url) return
   try {
