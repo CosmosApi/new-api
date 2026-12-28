@@ -97,14 +97,13 @@ it('uses the fusion Pico Router menu on the console header', async () => {
     </QueryClientProvider>
   )
 
-  expect(await screen.findByText('Router')).toBeInTheDocument()
+  expect(
+    await screen.findByRole('link', { name: 'Pico Router' })
+  ).toHaveAttribute('href', '/')
   expect(
     document.querySelector('.pico-console-header.pico-fusion-header')
   ).toBeTruthy()
-  expect(document.querySelector('.pico-fusion-wordmark svg')).toBeNull()
-  expect(document.querySelector('.pico-fusion-wordmark')?.textContent).toBe(
-    'Pico Router'
-  )
+  expect(screen.getByRole('img', { name: 'Pico Router' })).toBeVisible()
   expect(document.querySelector('.pico-fusion-nav-center')).toBeTruthy()
   expect(
     screen.getAllByRole('link', { name: 'Console' }).every((link) => {

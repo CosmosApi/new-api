@@ -129,22 +129,6 @@ html.dark body:has(.pico-auth-gateway) {
   opacity: 0.7;
 }
 
-.pico-auth-gateway .pico-fusion-wordmark {
-  color: var(--ink);
-  font-size: 22px;
-}
-
-.pico-auth-gateway .pico-fusion-wordmark em {
-  color: var(--terracotta);
-  font-style: normal;
-}
-
-.pico-auth-gateway .pico-fusion-wordmark small {
-  margin-left: 4px;
-  color: var(--muted);
-  font-size: inherit;
-}
-
 .pico-auth-hero {
   max-width: 48rem;
   padding-bottom: 2rem;

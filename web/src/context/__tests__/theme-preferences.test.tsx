@@ -26,6 +26,7 @@ import {
 } from '@/context/theme-customization-provider'
 import { ThemeProvider, useTheme } from '@/context/theme-provider'
 import { initializeFrontendCache } from '@/lib/frontend-cache'
+import { THEME_STORAGE_KEYS } from '@/lib/theme-storage'
 
 const savedPreferences = {
   'picoapi:theme:v1:mode': 'dark',
@@ -260,7 +261,7 @@ describe('theme preset selection', () => {
     await user.click(screen.getByRole('button', { name: 'Default preset' }))
 
     expect(document.body).not.toHaveAttribute('data-theme-preset')
-    expect(localStorage.getItem('newapi:theme:v1:preset')).toBe('default')
+    expect(localStorage.getItem(THEME_STORAGE_KEYS.preset)).toBe('default')
 
     first.unmount()
     render(<ThemeFixture />)
@@ -275,7 +276,7 @@ describe('theme font selection', () => {
     render(<ThemeFixture />)
 
     expect(document.body).toHaveAttribute('data-theme-font', 'sans')
-    expect(localStorage.getItem('newapi:theme:v1:font')).toBeNull()
+    expect(localStorage.getItem(THEME_STORAGE_KEYS.font)).toBeNull()
 
     await user.click(screen.getByRole('button', { name: 'Default preset' }))
 
@@ -289,7 +290,7 @@ describe('theme font selection', () => {
     await user.click(screen.getByRole('button', { name: 'Auto font' }))
 
     expect(document.body).toHaveAttribute('data-theme-font', 'serif')
-    expect(localStorage.getItem('newapi:theme:v1:font')).toBe('default')
+    expect(localStorage.getItem(THEME_STORAGE_KEYS.font)).toBe('default')
 
     first.unmount()
     render(<ThemeFixture />)

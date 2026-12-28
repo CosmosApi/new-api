@@ -20,7 +20,8 @@ For commercial licensing, please contact support@quantumnous.com
 @import url("https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700&display=swap");
 
 .pico-fusion-home,
-.pico-fusion-header {
+.pico-fusion-header,
+.pico-fusion-mobile-nav {
   --paper: #edebe6;
   --sheet: #f4f2ed;
   --surface: #f7f5f0;
@@ -2536,6 +2537,17 @@ html.dark .pico-public:has(.pico-fusion-home) {
   background: #edebe6;
 }
 
+/* Public and console navigation share the same translucent paper surface. */
+.pico-fusion-header {
+  --pico-nav-bg: #edebe6eb;
+  color: var(--ink);
+}
+html.dark .pico-fusion-header {
+  --pico-nav-bg: #201f1ef2;
+  --accent: var(--sheet);
+  --accent-foreground: var(--ink);
+  color-scheme: dark;
+}
 .pico-fusion-header.pico-public-header {
   background: transparent;
 }
@@ -2550,13 +2562,18 @@ html.dark .pico-public:has(.pico-fusion-home) {
   width: 100%;
   height: 68px !important;
   padding: 0 36px !important;
-  background: #edebe6eb !important;
-  border-bottom: 1px solid #1414141f !important;
+  background: var(--pico-nav-bg) !important;
+  border-bottom: 1px solid var(--hairline) !important;
   box-shadow: none !important;
   backdrop-filter: blur(10px) !important;
-  color: #141414;
+  color: var(--ink);
 }
-.pico-fusion-header .pico-fusion-nav-brand { justify-self: start; }
+/* Inline-size containment ignores the SVG's intrinsic width. Give the
+   brand and version action space without covering the centered links. */
+.pico-public-nav .pico-fusion-nav-brand {
+  flex-grow: 1;
+  max-width: clamp(11rem, 25%, 26rem);
+}
 .pico-fusion-header .pico-fusion-nav-center {
   position: absolute;
   left: 50%;
@@ -2568,27 +2585,17 @@ html.dark .pico-public:has(.pico-fusion-home) {
   gap: 8px;
 }
 .pico-fusion-wordmark {
-  display: inline-flex;
-  align-items: baseline;
-  white-space: nowrap;
-  color: inherit;
-  text-decoration: none;
-  font-family: "Newsreader", "Noto Serif SC", serif;
-  font-size: 22px;
-  letter-spacing: -0.03em;
+  --wordmark-ribbon: #c9603b;
+  display: block;
+  width: 132px;
+  max-width: 100%;
+  height: auto;
+  color: #191816;
 }
-.pico-fusion-wordmark em { color: #c96442; font-style: normal; }
-.pico-fusion-wordmark small {
-  display: inline;
-  margin-left: 4px;
-  color: #66635c;
-  font-size: inherit;
+html.dark .pico-fusion-header .pico-fusion-wordmark {
+  --wordmark-ribbon: #ef845b;
+  color: #f5f1e9;
 }
-.pico-fusion-header .pico-fusion-wordmark {
-  color: #141414;
-}
-.pico-fusion-header .pico-fusion-wordmark em { color: #c96442; font-style: normal; }
-.pico-fusion-header .pico-fusion-wordmark small { margin-left: 4px; color: #66635c; font-size: inherit; }
 .pico-fusion-header .pico-public-nav .hidden.lg\:flex,
 .pico-fusion-header nav .hidden {
   gap: 18px;
@@ -2596,7 +2603,7 @@ html.dark .pico-public:has(.pico-fusion-home) {
 .pico-fusion-header .pico-fusion-navlink {
   position: relative;
   padding: 4px 0;
-  color: #66635c !important;
+  color: var(--muted) !important;
   background: transparent !important;
   box-shadow: none !important;
   border-radius: 0 !important;
@@ -2605,13 +2612,13 @@ html.dark .pico-public:has(.pico-fusion-home) {
   text-decoration: none;
 }
 .pico-fusion-header .pico-fusion-navlink:hover,
-.pico-fusion-header .pico-fusion-navlink[data-active="true"] { color: #141414 !important; }
+.pico-fusion-header .pico-fusion-navlink[data-active="true"] { color: var(--ink) !important; }
 .pico-fusion-header .pico-fusion-navlink::after {
   content: "";
   position: absolute;
   left: 0; right: 0; bottom: -2px;
   height: 2px;
-  background: #c96442;
+  background: var(--terracotta);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -2632,24 +2639,17 @@ html.dark .pico-public:has(.pico-fusion-home) {
   text-decoration: none;
 }
 .pico-fusion-header .pico-fusion-cta:hover { background: #b15334; }
-.pico-fusion-header .pico-public-nav,
 .pico-fusion-header button,
 .pico-fusion-header a { color: inherit; }
 .pico-fusion-mobile-nav {
-  background: #edebe6 !important;
-  color: #141414;
+  --foreground: var(--ink);
+  --muted-foreground: var(--muted);
+  background: var(--paper) !important;
+  color: var(--ink);
 }
 .pico-fusion-home .claude-footer-brand .pico-fusion-wordmark {
+  --wordmark-ribbon: #d97757;
   color: #efe6d4;
-}
-.pico-fusion-home .claude-footer-brand .pico-fusion-wordmark em {
-  color: #d97757;
-  font-style: normal;
-}
-.pico-fusion-home .claude-footer-brand .pico-fusion-wordmark small {
-  margin-left: 4px;
-  color: #efe6d499;
-  font-size: inherit;
 }
 .pico-fusion-home .pool-empty-panel,
 .pico-fusion-home .uptime-empty {

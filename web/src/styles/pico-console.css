@@ -76,7 +76,6 @@ html.dark:has(.pico-console) body[data-theme-preset],
   --table-header-hover: #efece6;
   --pico-cyan: #c96442;
   --pico-console-signal: #c96442;
-  --pico-nav-bg: #edebe6eb;
   color-scheme: light;
 }
 
@@ -109,11 +108,9 @@ html.dark:has(.pico-console) body {
   height: var(--app-header-height);
 }
 
-.pico-console-header.pico-fusion-header,
-html.dark .pico-console-header.pico-fusion-header {
-  border-bottom: 1px solid #1414141f;
-  background: #edebe6eb;
-  color: #141414;
+.pico-console-header.pico-fusion-header {
+  border-bottom: 1px solid var(--hairline);
+  color: var(--ink);
   backdrop-filter: blur(10px);
 }
 
@@ -125,7 +122,6 @@ html.dark .pico-console-header.pico-fusion-header {
   width: 100%;
   height: 68px;
   padding: 0 36px;
-  color: #141414;
 }
 
 .pico-console-header.pico-fusion-header .pico-fusion-nav-brand {

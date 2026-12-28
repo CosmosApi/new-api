@@ -3298,7 +3298,7 @@ html:has(.pico-rebuild-home dialog[open]) {
 }
 
 /* Fusion theme switch */
-html.dark .pico-rebuild-home {
+html.dark :is(.pico-rebuild-home, .pico-fusion-header, .pico-fusion-mobile-nav) {
   --paper: #201f1e;
   --sheet: #292826;
   --surface: #33312f;

@@ -16,6 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { readFileSync } from 'node:fs'
+
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
   createMemoryHistory,
@@ -24,7 +26,7 @@ import {
   RouterProvider,
 } from '@tanstack/react-router'
 import { render, screen } from '@testing-library/react'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { STATUS_QUERY_KEY } from '@/lib/status-query'
 
@@ -81,11 +83,10 @@ async function renderHeader(appearance: 'default' | 'fusion') {
 it('shows the Pico Router wordmark and Get Started action on the fusion homepage header', async () => {
   await renderHeader('fusion')
 
-  expect(await screen.findByText('Router')).toBeInTheDocument()
-  expect(document.querySelector('.pico-fusion-wordmark svg')).toBeNull()
-  expect(document.querySelector('.pico-fusion-wordmark')?.textContent).toBe(
-    'Pico Router'
-  )
+  expect(
+    await screen.findByRole('link', { name: 'Pico Router' })
+  ).toHaveAttribute('href', '/')
+  expect(screen.getByRole('img', { name: 'Pico Router' })).toBeVisible()
   expect(screen.getByRole('link', { name: 'Get Started' })).toHaveAttribute(
     'href',
     '/sign-in'
@@ -105,4 +106,54 @@ it('keeps the default public header free of the fusion Get Started action', asyn
   expect(
     screen.queryByRole('link', { name: 'Get Started' })
   ).not.toBeInTheDocument()
+})
+
+describe('fusion navigation layout', () => {
+  const styles = document.createElement('style')
+  styles.textContent =
+    readFileSync('src/styles/pico-fusion-home.css', 'utf8') +
+    readFileSync('src/styles/pico-rebuild-home.css', 'utf8')
+  const root = document.documentElement
+  let wasDark: boolean
+
+  beforeEach(() => {
+    wasDark = root.classList.contains('dark')
+    root.classList.remove('dark')
+    document.head.append(styles)
+  })
+
+  afterEach(() => {
+    root.classList.toggle('dark', wasDark)
+    styles.remove()
+  })
+
+  it('reserves space for the scalable wordmark inside the compact brand container', async () => {
+    await renderHeader('fusion')
+    const nav = await screen.findByRole('navigation')
+    expect(nav.querySelector('.pico-fusion-nav-brand')).toHaveStyle({
+      flexGrow: '1',
+    })
+    expect(screen.getByRole('img', { name: 'Pico Router' })).toHaveStyle({
+      width: '132px',
+      maxWidth: '100%',
+    })
+  })
+
+  it('switches the public bar and the compact menu to the dark paper palette', async () => {
+    await renderHeader('fusion')
+    const nav = await screen.findByRole('navigation')
+    const menu = document.querySelector('#pico-mobile-navigation')
+    if (!menu) throw new Error('Missing compact menu')
+    expect(getComputedStyle(nav).getPropertyValue('--pico-nav-bg')).toBe(
+      '#edebe6eb'
+    )
+    root.classList.add('dark')
+    expect(getComputedStyle(nav).getPropertyValue('--pico-nav-bg')).toBe(
+      '#201f1ef2'
+    )
+    expect(getComputedStyle(menu).getPropertyValue('--paper')).toBe('#201f1e')
+    expect(screen.getByRole('img', { name: 'Pico Router' })).toHaveStyle({
+      color: '#f5f1e9',
+    })
+  })
 })

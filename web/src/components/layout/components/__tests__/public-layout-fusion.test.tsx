@@ -81,9 +81,10 @@ it('uses the fusion header on public pages by default', async () => {
     </QueryClientProvider>
   )
 
-  expect(await screen.findByText('Router')).toBeInTheDocument()
+  expect(
+    await screen.findByRole('link', { name: 'Pico Router' })
+  ).toHaveAttribute('href', '/')
   expect(document.querySelector('.pico-fusion-header')).toBeTruthy()
-  expect(document.querySelector('.pico-fusion-wordmark svg')).toBeNull()
   expect(screen.getByRole('link', { name: 'Get Started' })).toHaveAttribute(
     'href',
     '/sign-in'

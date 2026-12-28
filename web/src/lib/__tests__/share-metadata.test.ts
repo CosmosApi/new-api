@@ -21,7 +21,8 @@ import { resolve } from 'node:path'
 
 import { afterEach, expect, it, vi } from 'vitest'
 
-import { applySiteTitleToDom } from '../dom-utils'
+import { DEFAULT_LOGO } from '../constants'
+import { applyFaviconToDom, applySiteTitleToDom } from '../dom-utils'
 
 const html = readFileSync(
   resolve(import.meta.dirname, '../../../index.html'),
@@ -31,6 +32,19 @@ const page = new DOMParser().parseFromString(html, 'text/html')
 
 afterEach(() => {
   vi.unstubAllGlobals()
+})
+
+it('restores the PR tab icon after switching from a custom logo to the default brand', () => {
+  vi.stubGlobal('document', page.cloneNode(true))
+  applyFaviconToDom('/team-logo.svg')
+  expect(document.querySelector('link[rel="icon"]')?.getAttribute('href')).toBe(
+    '/team-logo.svg'
+  )
+
+  applyFaviconToDom(DEFAULT_LOGO)
+  const icons = document.querySelectorAll('link[rel="icon"]')
+  expect(icons).toHaveLength(1)
+  expect(icons[0].getAttribute('href')).toBe('/pico-pr.svg')
 })
 
 it('provides the Pico Router homepage title to link previews without JavaScript', () => {

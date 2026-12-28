@@ -1,13 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="512" height="512" role="img" aria-label="PicoAPI">
-  <defs>
-    <radialGradient id="pico-dot" cx="38%" cy="32%" r="72%">
-      <stop offset="0%" stop-color="#E98A66"/>
-      <stop offset="100%" stop-color="#D97757"/>
-    </radialGradient>
-  </defs>
-  <circle cx="60" cy="60" r="59" fill="#F0EEE6"/>
-  <circle cx="60" cy="60" r="57.5" fill="none" stroke="#141413" stroke-opacity="0.08" stroke-width="1"/>
-  <path d="M30 52V98" fill="none" stroke="#141413" stroke-width="16.5" stroke-linecap="round"/>
-  <circle cx="60" cy="52" r="30" fill="none" stroke="#141413" stroke-width="16.5"/>
-  <circle cx="60" cy="52" r="11" fill="url(#pico-dot)"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -4 140 108" fill="#c9603b" fill-rule="evenodd" role="img" aria-label="Pico Router">
+  <style>@media (prefers-color-scheme: dark) { svg { fill: #ef845b } }</style>
+  <path d="M0 0H33C51 0 60 7 60 19C60 31 52 37 40 40C61 42 60 70 84 80C99 86 119 84 136 77C123 89 98 94 78 85C54 74 54 43 31 43H23V62C23 71 25 72 34 73V76H0V73C9 72 11 71 11 62V14C11 5 9 4 0 3ZM23 4V39C39 40 47 33 47 21C47 9 41 3 23 4Z" />
+  <path d="M33 46C54 50 48 76 76 89C92 96 108 95 126 89C110 100 85 102 67 92C46 80 47 58 33 46Z" />
 </svg>

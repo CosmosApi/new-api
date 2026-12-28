@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Pico Router">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .p { fill: #f5f1e9 }
+      .r { fill: #ef845b }
+    }
+  </style>
+  <path class="p" fill="#221f1c" d="M2 29V11C2 5.6 6.3 1.8 11.7 1.8C17.4 1.8 21.4 5.6 21.4 11C21.4 16.2 17.3 20.3 11.6 20.3H9.4V15.4H11.7C14.3 15.4 16.1 13.4 16.1 11C16.1 8.5 14.3 6.7 11.7 6.7C9.2 6.7 7.2 8.5 7.2 11V29Z"/>
+  <path class="r" fill="#c9603b" d="M11 29V23H19C23 23 25 20.8 25 17.7C25 15.9 24.3 14.7 23.2 13.8C23.7 11.9 23.6 9.9 23.1 8C27.6 9.1 30 13 30 17.4C30 21.2 28.1 24.1 25.2 25.8L30.5 30H23.3L19.4 27H16V29Z"/>
+</svg>
