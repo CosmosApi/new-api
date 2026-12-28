@@ -24,6 +24,10 @@ For commercial licensing, please contact support@quantumnous.com
 export const DEFAULT_SYSTEM_NAME = 'PicoAPI'
 export const DEFAULT_LOGO = '/pico-mark.svg'
 
+// Public examples point to the same host even in a local preview.
+export const PICO_ROUTER_ORIGIN = 'https://picorouter.com'
+export const PICO_ROUTER_V1 = `${PICO_ROUTER_ORIGIN}/v1`
+
 const UPSTREAM_DEFAULT_NAMES = new Set([
   'new api',
   'new-api',

@@ -21,6 +21,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard'
 import { usePublicCopy, usePublicLanguage } from '@/hooks/use-public-language'
+import { PICO_ROUTER_V1 } from '@/lib/constants'
 
 import { Prices } from './catalog'
 import { models } from './models'
@@ -111,9 +112,9 @@ export function Setup() {
           <dt>PICO_BASE_URL</dt>
           <dd>
             {zh
-              ? '填写部署地址，保留结尾的 /v1，例如'
-              : 'Use your deployment URL ending in /v1, e.g.'}{' '}
-            <code>https://api.picorouter.com/v1</code>
+              ? '填写以下地址，保留末尾的 /v1。'
+              : 'Use this address, including /v1.'}{' '}
+            <code>{PICO_ROUTER_V1}</code>
           </dd>
           <dt>PICO_API_KEY</dt>
           <dd>
@@ -404,8 +405,8 @@ const faqs = [
   [
     '收到 401 时先检查哪里？',
     'Where should I start with a 401?',
-    '确认进程读到了当前密钥，再检查 Authorization 请求头是否使用 Bearer 格式。最后到控制台查看密钥有没有停用或过期。',
-    'Check that the running process has the current key and sends it as a Bearer token in the Authorization header. Then check whether it expired or was disabled.',
+    '先确认密钥有效，再核对客户端的认证方式。上面的 OpenAI 示例使用 Authorization: Bearer，Anthropic SDK 的 api_key 参数对应 x-api-key 请求头。',
+    'Check that your key is active and the client sends the right header. The OpenAI examples above use Authorization: Bearer. The Anthropic SDK sends api_key in the x-api-key header.',
   ],
   [
     '模型返回 429，应该马上重试吗？',

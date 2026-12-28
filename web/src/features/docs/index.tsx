@@ -23,6 +23,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard'
 import { usePublicLanguage } from '@/hooks/use-public-language'
+import { PICO_ROUTER_ORIGIN, PICO_ROUTER_V1 } from '@/lib/constants'
 import { useAuthStore } from '@/stores/auth-store'
 
 type SectionId =
@@ -42,7 +43,7 @@ const sections: { id: SectionId; zh: string; en: string; note: string }[] = [
   { id: 'help', zh: '帮助与支持', en: 'Help and support', note: '06' },
 ]
 
-const curlExample = `curl https://api.picorouter.com/v1/chat/completions \\
+const curlExample = `curl ${PICO_ROUTER_V1}/chat/completions \\
   -H "Authorization: Bearer $PICO_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{
@@ -207,8 +208,8 @@ export function Docs() {
                   <dd>2026.12</dd>
                 </div>
                 <div>
-                  <dt>{zh ? '接口风格' : 'Style'}</dt>
-                  <dd>OpenAI-compatible</dd>
+                  <dt>{zh ? '接口协议' : 'Protocols'}</dt>
+                  <dd>OpenAI / Anthropic</dd>
                 </div>
               </dl>
             </div>
@@ -336,50 +337,46 @@ export function Docs() {
                 <SectionTitle
                   index='02'
                   eyebrow={zh ? '地址选择' : 'ENDPOINT SELECTION'}
-                  title={
-                    zh
-                      ? 'API Base URL 与 /v1 选择'
-                      : 'Choose the API Base URL and /v1 path'
-                  }
+                  title={zh ? '控制台与 API 地址' : 'Console and API URLs'}
                   body={
                     zh
-                      ? '把控制台操作、API 根地址和 SDK Base URL 分开记住，重复 `/v1` 是最常见的接入错误。'
-                      : 'Keep console actions, the API root, and the SDK base URL separate. A duplicated `/v1` is one of the most common setup mistakes.'
+                      ? '官网、控制台和 API 共用同一个域名。控制台地址用于浏览器访问，客户端的 Base URL 取决于它是否自动添加 /v1。'
+                      : 'The site, console, and API share one domain. Open the console in a browser. Choose the API base URL according to whether your client adds /v1 automatically.'
                   }
                 />
                 <div className='docs-endpoints'>
                   <div>
-                    <span>CONSOLE</span>
-                    <code>console.picorouter.com</code>
+                    <span>{zh ? '控制台' : 'CONSOLE'}</span>
+                    <code>{PICO_ROUTER_ORIGIN}/dashboard</code>
                     <p>
                       {zh
-                        ? '注册、创建 Key、查看模型与用量'
-                        : 'Register, create keys, inspect models and usage'}
+                        ? '登录后管理密钥、查看用量和调用记录'
+                        : 'Sign in to manage keys and view usage and request logs'}
                     </p>
                   </div>
                   <div>
-                    <span>API ROOT</span>
-                    <code>api.picorouter.com</code>
+                    <span>{zh ? 'API 根地址' : 'API ROOT'}</span>
+                    <code>{PICO_ROUTER_ORIGIN}</code>
                     <p>
                       {zh
-                        ? '适合会自行拼接版本路径的客户端'
-                        : 'For clients that append the version path'}
+                        ? 'Anthropic SDK 和 Claude Code 会自动添加 /v1/messages'
+                        : 'Anthropic SDKs and Claude Code append /v1/messages'}
                     </p>
                   </div>
                   <div className='is-highlight'>
-                    <span>SDK BASE URL</span>
-                    <code>api.picorouter.com/v1</code>
+                    <span>{zh ? '带版本的地址' : 'VERSIONED URL'}</span>
+                    <code>{PICO_ROUTER_V1}</code>
                     <p>
                       {zh
-                        ? 'OpenAI 兼容 SDK 直接填写这一条'
-                        : 'Use this directly in OpenAI-compatible SDKs'}
+                        ? 'OpenAI SDK 和 Codex CLI 的 Base URL 保留 /v1'
+                        : 'Keep /v1 in the base URL for OpenAI SDKs and Codex CLI'}
                     </p>
                   </div>
                 </div>
                 <CodeWindow
                   label='environment'
                   zh={zh}
-                >{`export PICO_BASE_URL="https://api.picorouter.com/v1"
+                >{`export PICO_BASE_URL="${PICO_ROUTER_V1}"
 export PICO_API_KEY="sk-your-pico-key"
 export PICO_MODEL="your-model-id"`}</CodeWindow>
                 <div className='docs-notes'>
@@ -388,8 +385,8 @@ export PICO_MODEL="your-model-id"`}</CodeWindow>
                   </h3>
                   <p>
                     {zh
-                      ? '每次请求都使用 Authorization: Bearer 传递 Key，并将 Content-Type 设置为 application/json。使用 OpenAI 兼容 SDK 时，Base URL 已经包含 /v1，SDK 会继续拼接 /models 或 /chat/completions。手写 curl 或 HTTP 客户端时，请先确认你使用的是根地址还是版本地址，避免形成 /v1/v1。'
-                      : 'Send the key with Authorization: Bearer and set Content-Type to application/json. In an OpenAI-compatible SDK, the Base URL already includes /v1 and the SDK appends /models or /chat/completions. When writing curl or raw HTTP, confirm whether you are using the root or versioned address so you do not create /v1/v1.'}
+                      ? 'OpenAI 兼容请求使用 Authorization: Bearer <API_KEY>。下方 Anthropic SDK 示例通过 x-api-key 传递密钥，Claude Code 示例通过 ANTHROPIC_AUTH_TOKEN 发送 Bearer 令牌。发送 JSON 请求体时设置 Content-Type: application/json。'
+                      : 'OpenAI-compatible requests use Authorization: Bearer <API_KEY>. The Anthropic SDK examples use x-api-key. The Claude Code example uses ANTHROPIC_AUTH_TOKEN for Bearer authentication. Set Content-Type: application/json when sending a JSON body.'}
                   </p>
                   <h3>{zh ? '密钥保存位置' : 'Where to store the key'}</h3>
                   <p>
@@ -404,8 +401,8 @@ export PICO_MODEL="your-model-id"`}</CodeWindow>
                   </h3>
                   <p>
                     {zh
-                      ? '下面的路径均以 API Base URL 为前缀。模型、权限和渠道能力以当前 Key 的实际返回为准，接口存在不代表每个模型都支持该能力。文本接口通常返回 JSON 或 SSE，图片与视频接口还可能返回二进制内容、临时地址或异步任务。'
-                      : 'The paths below are relative to the API Base URL. Actual model access and channel capability come from the current key. An existing path does not mean every model supports it. Text APIs usually return JSON or SSE, while media APIs may return binary data, temporary URLs, or asynchronous jobs.'}
+                      ? '表中的路径已包含 /v1，直接拼接在 API 根地址后面即可。若使用上面的 PICO_BASE_URL，只需追加 /models 等后续路径。可用接口取决于密钥权限、模型和渠道。'
+                      : 'Each path below includes /v1. Append it to the API root. If you use PICO_BASE_URL above, append only the remaining path, such as /models. Availability depends on your key, model, and channel.'}
                   </p>
                   <table className='docs-table'>
                     <thead>
@@ -466,6 +463,16 @@ export PICO_MODEL="your-model-id"`}</CodeWindow>
                       <tr>
                         <td>POST</td>
                         <td>
+                          <code>/v1/messages</code>
+                        </td>
+                        <td>
+                          {zh ? 'Anthropic 消息接口' : 'Anthropic Messages'}
+                        </td>
+                        <td>JSON / SSE</td>
+                      </tr>
+                      <tr>
+                        <td>POST</td>
+                        <td>
                           <code>/v1/images/generations</code>
                         </td>
                         <td>{zh ? '图片生成' : 'Image generation'}</td>
@@ -500,8 +507,8 @@ export PICO_MODEL="your-model-id"`}</CodeWindow>
                       <dt>Authorization</dt>
                       <dd>
                         {zh
-                          ? '必填。格式为 Bearer &lt;API_KEY&gt;。'
-                          : 'Required. Use Bearer &lt;API_KEY&gt;.'}
+                          ? '本示例使用 Bearer <API_KEY>。'
+                          : 'This example uses Bearer <API_KEY>.'}
                       </dd>
                     </div>
                     <div>
@@ -522,6 +529,10 @@ export PICO_MODEL="your-model-id"`}</CodeWindow>
                     </div>
                   </dl>
                   <h4>{zh ? '响应示例' : 'Response example'}</h4>
+                  <CodeWindow label='GET /v1/models · curl' zh={zh}>
+                    {`curl ${PICO_ROUTER_V1}/models \\
+  -H "Authorization: Bearer $PICO_API_KEY"`}
+                  </CodeWindow>
                   <CodeWindow label='GET /v1/models · 200' zh={zh}>
                     {modelsResponse}
                   </CodeWindow>
@@ -760,34 +771,32 @@ export PICO_MODEL="your-model-id"`}</CodeWindow>
                     <tr>
                       <th>{zh ? '客户端' : 'Client'}</th>
                       <th>{zh ? '协议' : 'Protocol'}</th>
-                      <th>{zh ? 'Base URL' : 'Base URL'}</th>
+                      <th>Base URL</th>
                       <th>{zh ? '认证方式' : 'Auth'}</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
                       <td>OpenAI SDK</td>
-                      <td>Chat Completions</td>
+                      <td>Chat Completions / Responses</td>
                       <td>
-                        <code>https://api.picorouter.com/v1</code>
+                        <code>{PICO_ROUTER_V1}</code>
                       </td>
-                      <td>
-                        {zh ? 'Authorization: Bearer' : 'Authorization: Bearer'}
-                      </td>
+                      <td>Authorization: Bearer</td>
                     </tr>
                     <tr>
                       <td>Anthropic SDK</td>
                       <td>Messages</td>
                       <td>
-                        <code>https://api.picorouter.com</code>
+                        <code>{PICO_ROUTER_ORIGIN}</code>
                       </td>
-                      <td>{zh ? 'x-api-key' : 'x-api-key'}</td>
+                      <td>x-api-key</td>
                     </tr>
                     <tr>
                       <td>Codex CLI</td>
                       <td>Responses</td>
                       <td>
-                        <code>https://api.picorouter.com/v1</code>
+                        <code>{PICO_ROUTER_V1}</code>
                       </td>
                       <td>
                         <code>PICO_API_KEY</code>
@@ -797,7 +806,7 @@ export PICO_MODEL="your-model-id"`}</CodeWindow>
                       <td>Claude Code</td>
                       <td>Messages</td>
                       <td>
-                        <code>https://api.picorouter.com</code>
+                        <code>{PICO_ROUTER_ORIGIN}</code>
                       </td>
                       <td>
                         <code>ANTHROPIC_AUTH_TOKEN</code>
@@ -818,7 +827,7 @@ from openai import OpenAI
 
 client = OpenAI(
     api_key=os.environ["PICO_API_KEY"],
-    base_url="https://api.picorouter.com/v1",
+    base_url="${PICO_ROUTER_V1}",
 )
 
 reply = client.chat.completions.create(
@@ -834,7 +843,7 @@ print(reply.choices[0].message.content)`}</CodeWindow>
 
 const client = new OpenAI({
   apiKey: process.env.PICO_API_KEY,
-  baseURL: "https://api.picorouter.com/v1",
+  baseURL: "${PICO_ROUTER_V1}",
 });
 
 const reply = await client.chat.completions.create({
@@ -856,7 +865,7 @@ from anthropic import Anthropic
 
 client = Anthropic(
     api_key=os.environ["PICO_API_KEY"],
-    base_url="https://api.picorouter.com",
+    base_url="${PICO_ROUTER_ORIGIN}",
 )
 
 reply = client.messages.create(
@@ -872,7 +881,7 @@ print(reply.content[0].text)`}</CodeWindow>
 
 const client = new Anthropic({
   apiKey: process.env.PICO_API_KEY,
-  baseURL: "https://api.picorouter.com",
+  baseURL: "${PICO_ROUTER_ORIGIN}",
 });
 
 const reply = await client.messages.create({
@@ -897,7 +906,7 @@ model_provider = "pico"
 
 [model_providers.pico]
 name = "Pico Router"
-base_url = "https://api.picorouter.com/v1"
+base_url = "${PICO_ROUTER_V1}"
 env_key = "PICO_API_KEY"
 wire_api = "responses"`}</CodeWindow>
                     <p className='docs-caption'>
@@ -916,7 +925,7 @@ wire_api = "responses"`}</CodeWindow>
                     <CodeWindow
                       label='shell · claude'
                       zh={zh}
-                    >{`export ANTHROPIC_BASE_URL="https://api.picorouter.com"
+                    >{`export ANTHROPIC_BASE_URL="${PICO_ROUTER_ORIGIN}"
 export ANTHROPIC_AUTH_TOKEN="sk-your-pico-key"
 export ANTHROPIC_MODEL="your-model-id"
 
@@ -924,8 +933,8 @@ claude doctor
 claude`}</CodeWindow>
                     <p className='docs-caption'>
                       {zh
-                        ? '如果 curl 调用成功而 Claude Code 失败，先重新打开终端，再检查环境变量是否被旧配置覆盖。'
-                        : 'If curl works but Claude Code fails, open a fresh shell and check whether an older configuration overrides these variables.'}
+                        ? '请在设置这些变量的同一个终端启动 Claude Code。新开终端后，需要重新设置临时导出的变量。若调用失败，检查模型是否支持 Messages，以及旧配置是否覆盖了当前地址。'
+                        : 'Start Claude Code in the same shell where you set these variables. Export them again in a new shell. If a request fails, check that the model supports Messages and that older settings do not override the URL.'}
                     </p>
                   </article>
                 </div>
@@ -1119,8 +1128,8 @@ claude`}</CodeWindow>
                         <td>{zh ? '否' : 'No'}</td>
                         <td>
                           {zh
-                            ? '检查 Bearer 和环境变量'
-                            : 'Check Bearer and env vars'}
+                            ? '核对环境变量和客户端使用的认证头'
+                            : 'Check the key environment variable and the client’s auth header'}
                         </td>
                       </tr>
                       <tr>
