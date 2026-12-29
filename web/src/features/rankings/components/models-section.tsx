@@ -25,11 +25,17 @@ import { useChartTheme } from '@/lib/use-chart-theme'
 import { VCHART_OPTION } from '@/lib/vchart'
 
 import { formatTokens } from '../lib/format'
-import type { ModelHistorySeries, ModelRanking, RankingPeriod } from '../types'
+import { buildRankingTimeAxis } from '../lib/time-axis'
+import type {
+  ModelHistorySeries,
+  ModelRanking,
+  RankingPeriod,
+  RankingTimeBucket,
+} from '../types'
 import { ModelLeaderboard } from './model-leaderboard'
 
 const PERIOD_DESCRIPTIONS: Record<RankingPeriod, string> = {
-  today: 'Hourly token usage by model across the last 24 hours',
+  today: 'Hourly token usage by model since midnight (UTC+8)',
   week: 'Weekly token usage by model across the past few weeks',
   month: 'Daily token usage by model across the past month',
   year: 'Weekly token usage by model across the past year',
@@ -39,6 +45,7 @@ const TOOLTIP_MAX_ROWS = 10
 
 type ModelsSectionProps = {
   history: ModelHistorySeries
+  hourlyBuckets?: RankingTimeBucket[]
   rows: ModelRanking[]
   period: RankingPeriod
 }
@@ -79,10 +86,11 @@ export function ModelsSection(props: ModelsSectionProps) {
 
   const spec = useMemo(() => {
     if (orderedPoints.length === 0) return null
+    const timeAxis = buildRankingTimeAxis(orderedPoints, props.hourlyBuckets)
     return {
       type: 'bar' as const,
       data: [{ id: 'models-history', values: orderedPoints }],
-      xField: 'label',
+      xField: 'ts',
       yField: 'tokens',
       seriesField: 'model',
       stack: true,
@@ -104,7 +112,10 @@ export function ModelsSection(props: ModelsSectionProps) {
       axes: [
         {
           orient: 'bottom',
+          type: 'band',
+          domain: timeAxis.domain,
           label: {
+            formatMethod: timeAxis.formatLabel,
             style: { fill: chartTextColor, fontSize: 10 },
             autoHide: true,
             autoLimit: true,
@@ -125,6 +136,10 @@ export function ModelsSection(props: ModelsSectionProps) {
       ],
       tooltip: {
         mark: {
+          title: {
+            value: (datum: Record<string, unknown>) =>
+              String(datum?.label ?? ''),
+          },
           content: [
             {
               key: (datum: Record<string, unknown>) =>
@@ -175,7 +190,7 @@ export function ModelsSection(props: ModelsSectionProps) {
       },
       animationAppear: { duration: 500 },
     }
-  }, [chartGridColor, chartTextColor, orderedPoints, t])
+  }, [chartGridColor, chartTextColor, orderedPoints, props.hourlyBuckets, t])
 
   return (
     <section className='pico-surface-panel overflow-hidden rounded-2xl'>

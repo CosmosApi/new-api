@@ -78,14 +78,14 @@ export type RankingMover = {
   growth_pct: number
 }
 
-/**
- * One sample of a model's token usage at a given timestamp.
- * Flat shape ready to feed VChart's stacked-bar spec.
- */
-export type ModelHistoryPoint = {
+export type RankingTimeBucket = {
   ts: string
   /** Pre-formatted x-axis label (e.g. "May 5", "12:00"). */
   label: string
+}
+
+/** One sample of a model's token usage at a given timestamp. */
+export type ModelHistoryPoint = RankingTimeBucket & {
   /** Model display name shown in tooltip / legend. */
   model: string
   vendor: string
@@ -107,9 +107,7 @@ export type ModelHistorySeries = {
  * normalised within the bucket (sums to 1.0 across all vendors at the same
  * `ts`); `tokens` is preserved for tooltip use.
  */
-export type VendorSharePoint = {
-  ts: string
-  label: string
+export type VendorSharePoint = RankingTimeBucket & {
   vendor: string
   share: number
   tokens: number
@@ -124,6 +122,8 @@ export type VendorShareSeries = {
 }
 
 export type RankingsSnapshot = {
+  /** Every elapsed hour of the Beijing calendar day, including idle hours. */
+  hourly_buckets?: RankingTimeBucket[]
   // Overall (all categories) ------------------------------------------------
   models: ModelRanking[]
   vendors: VendorRanking[]

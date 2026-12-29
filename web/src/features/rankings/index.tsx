@@ -108,6 +108,7 @@ export function Rankings() {
             <div className='rankings-primary-panel'>
               <ModelsSection
                 history={snapshot.models_history}
+                hourlyBuckets={snapshot.hourly_buckets}
                 rows={snapshot.models}
                 period={period}
               />
@@ -115,6 +116,7 @@ export function Rankings() {
             <div className='rankings-secondary-panel'>
               <MarketShareSection
                 history={snapshot.vendor_share_history}
+                hourlyBuckets={snapshot.hourly_buckets}
                 rows={snapshot.vendors}
                 period={period}
               />

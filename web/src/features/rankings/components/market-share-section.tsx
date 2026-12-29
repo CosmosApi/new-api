@@ -25,11 +25,17 @@ import { useChartTheme } from '@/lib/use-chart-theme'
 import { VCHART_OPTION } from '@/lib/vchart'
 
 import { formatShare, formatTokens } from '../lib/format'
-import type { RankingPeriod, VendorRanking, VendorShareSeries } from '../types'
+import { buildRankingTimeAxis } from '../lib/time-axis'
+import type {
+  RankingPeriod,
+  RankingTimeBucket,
+  VendorRanking,
+  VendorShareSeries,
+} from '../types'
 import { VendorLink } from './entity-links'
 
 const PERIOD_DESCRIPTIONS: Record<RankingPeriod, string> = {
-  today: 'Token share by model author across the last 24 hours',
+  today: 'Hourly token share by model author since midnight (UTC+8)',
   week: 'Token share by model author across the past few weeks',
   month: 'Token share by model author across the past month',
   year: 'Token share by model author across the past year',
@@ -91,6 +97,7 @@ const MAX_VENDORS_IN_LIST = 12
 
 type MarketShareSectionProps = {
   history: VendorShareSeries
+  hourlyBuckets?: RankingTimeBucket[]
   rows: VendorRanking[]
   period: RankingPeriod
 }
@@ -130,10 +137,11 @@ export function MarketShareSection(props: MarketShareSectionProps) {
 
   const spec = useMemo(() => {
     if (orderedPoints.length === 0) return null
+    const timeAxis = buildRankingTimeAxis(orderedPoints, props.hourlyBuckets)
     return {
       type: 'bar' as const,
       data: [{ id: 'vendor-share', values: orderedPoints }],
-      xField: 'label',
+      xField: 'ts',
       yField: 'share',
       seriesField: 'vendor',
       stack: true,
@@ -143,7 +151,10 @@ export function MarketShareSection(props: MarketShareSectionProps) {
       axes: [
         {
           orient: 'bottom',
+          type: 'band',
+          domain: timeAxis.domain,
           label: {
+            formatMethod: timeAxis.formatLabel,
             style: { fill: chartTextColor, fontSize: 10 },
             autoHide: true,
             autoLimit: true,
@@ -167,6 +178,10 @@ export function MarketShareSection(props: MarketShareSectionProps) {
       ],
       tooltip: {
         mark: {
+          title: {
+            value: (datum: Record<string, unknown>) =>
+              String(datum?.label ?? ''),
+          },
           content: [
             {
               key: (datum: Record<string, unknown>) =>
@@ -204,7 +219,13 @@ export function MarketShareSection(props: MarketShareSectionProps) {
       },
       animationAppear: { duration: 500 },
     }
-  }, [chartGridColor, chartTextColor, colourMap, orderedPoints])
+  }, [
+    chartGridColor,
+    chartTextColor,
+    colourMap,
+    orderedPoints,
+    props.hourlyBuckets,
+  ])
 
   const visible = props.rows.slice(0, MAX_VENDORS_IN_LIST)
   const half = Math.ceil(visible.length / 2)

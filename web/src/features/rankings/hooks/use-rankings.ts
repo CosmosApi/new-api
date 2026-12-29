@@ -23,10 +23,19 @@ import { requireServerSuccess } from '@/lib/server-error-message'
 import { getRankings } from '../api'
 import type { RankingPeriod } from '../types'
 
+const CACHE_TTL = 5 * 60_000
+const HOUR = 60 * 60_000
+
 export function useRankings(period: RankingPeriod) {
   return useQuery({
     queryKey: ['rankings', period],
     queryFn: async () => requireServerSuccess(await getRankings(period)),
-    staleTime: 5 * 60 * 1000,
+    // The Beijing hour (including midnight) rolls over on a UTC hour boundary.
+    staleTime: (query) =>
+      period === 'today'
+        ? Math.min(CACHE_TTL, HOUR - (query.state.dataUpdatedAt % HOUR))
+        : CACHE_TTL,
+    refetchInterval:
+      period === 'today' ? () => HOUR - (Date.now() % HOUR) : false,
   })
 }

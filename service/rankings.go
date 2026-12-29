@@ -22,12 +22,13 @@ const (
 )
 
 type RankingsResponse struct {
-	Models             []RankedModel      `json:"models"`
-	Vendors            []RankedVendor     `json:"vendors"`
-	TopMovers          []RankingMover     `json:"top_movers"`
-	TopDroppers        []RankingMover     `json:"top_droppers"`
-	ModelsHistory      ModelHistorySeries `json:"models_history"`
-	VendorShareHistory VendorShareSeries  `json:"vendor_share_history"`
+	Models             []RankedModel       `json:"models"`
+	Vendors            []RankedVendor      `json:"vendors"`
+	TopMovers          []RankingMover      `json:"top_movers"`
+	TopDroppers        []RankingMover      `json:"top_droppers"`
+	HourlyBuckets      []RankingHourBucket `json:"hourly_buckets,omitempty"`
+	ModelsHistory      ModelHistorySeries  `json:"models_history"`
+	VendorShareHistory VendorShareSeries   `json:"vendor_share_history"`
 }
 
 type RankedModel struct {
@@ -60,6 +61,11 @@ type RankingMover struct {
 	RankDelta   int     `json:"rank_delta"`
 	CurrentRank int     `json:"current_rank"`
 	GrowthPct   float64 `json:"growth_pct"`
+}
+
+type RankingHourBucket struct {
+	Ts    string `json:"ts"`
+	Label string `json:"label"`
 }
 
 type ModelHistoryPoint struct {
@@ -131,6 +137,7 @@ type vendorAggregate struct {
 }
 
 var (
+	rankingBeijing = time.FixedZone("UTC+8", 8*3600)
 	rankingCacheMu sync.Mutex
 	rankingCache   = map[string]rankingCacheItem{}
 )
@@ -156,12 +163,24 @@ func GetRankingsSnapshot(period string) (*RankingsResponse, error) {
 
 	rankingCacheMu.Lock()
 	rankingCache[config.id] = rankingCacheItem{
-		expiresAt: now.Add(rankingCacheTTL),
+		expiresAt: rankingCacheExpiry(config, now),
 		data:      data,
 	}
 	rankingCacheMu.Unlock()
 
 	return data, nil
+}
+
+func rankingCacheExpiry(config rankingPeriodConfig, now time.Time) time.Time {
+	expiresAt := now.Add(rankingCacheTTL)
+	if config.id == "today" {
+		// Refresh the axis when a new hour begins, including the midnight reset.
+		nextHour := now.Truncate(time.Hour).Add(time.Hour)
+		if nextHour.Before(expiresAt) {
+			return nextHour
+		}
+	}
+	return expiresAt
 }
 
 func rankingConfig(period string) (rankingPeriodConfig, error) {
@@ -192,7 +211,7 @@ func buildRankingsSnapshot(config rankingPeriodConfig, now time.Time) (*Rankings
 
 	var previousTotals []model.RankingQuotaTotal
 	if config.hasPrevious {
-		previousStart, previousEnd := previousRankingTimeRange(config, startTime)
+		previousStart, previousEnd := previousRankingTimeRange(config, startTime, endTime)
 		previousTotals, err = model.GetRankingQuotaTotals(previousStart, previousEnd)
 		if err != nil {
 			return nil, err
@@ -215,6 +234,7 @@ func buildRankingsSnapshot(config rankingPeriodConfig, now time.Time) (*Rankings
 		Vendors:            vendors,
 		TopMovers:          movers,
 		TopDroppers:        droppers,
+		HourlyBuckets:      rankingHourlyBuckets(config, startTime, endTime),
 		ModelsHistory:      modelHistory,
 		VendorShareHistory: vendorHistory,
 	}, nil
@@ -222,16 +242,38 @@ func buildRankingsSnapshot(config rankingPeriodConfig, now time.Time) (*Rankings
 
 func rankingTimeRange(config rankingPeriodConfig, now time.Time) (int64, int64) {
 	endTime := now.Unix()
+	if config.id == "today" {
+		year, month, day := now.In(rankingBeijing).Date()
+		return time.Date(year, month, day, 0, 0, 0, 0, rankingBeijing).Unix(), endTime
+	}
 	if config.duration <= 0 {
 		return 0, endTime
 	}
 	return now.Add(-config.duration).Unix(), endTime
 }
 
-func previousRankingTimeRange(config rankingPeriodConfig, currentStart int64) (int64, int64) {
+func previousRankingTimeRange(config rankingPeriodConfig, currentStart, currentEnd int64) (int64, int64) {
 	previousEnd := currentStart - 1
 	previousStart := time.Unix(currentStart, 0).Add(-config.duration).Unix()
+	if config.id == "today" {
+		// quota_data has hourly precision: compare the same set of hours yesterday.
+		previousEnd = previousStart + (currentEnd - currentStart)
+	}
 	return previousStart, previousEnd
+}
+
+func rankingHourlyBuckets(config rankingPeriodConfig, start, end int64) []RankingHourBucket {
+	if config.id != "today" {
+		return nil
+	}
+	var buckets []RankingHourBucket
+	for bucket := start; bucket <= end; bucket += config.bucketSize {
+		buckets = append(buckets, RankingHourBucket{
+			Ts:    rankingBucketTs(bucket),
+			Label: rankingBucketLabel(bucket, config),
+		})
+	}
+	return buckets
 }
 
 func buildRankingModelMeta() map[string]rankingModelMeta {
@@ -526,7 +568,11 @@ func rankingBucketTs(bucket int64) string {
 }
 
 func rankingBucketLabel(bucket int64, config rankingPeriodConfig) string {
-	return time.Unix(bucket, 0).Format(config.labelLayout)
+	when := time.Unix(bucket, 0)
+	if config.id == "today" {
+		when = when.In(rankingBeijing)
+	}
+	return when.Format(config.labelLayout)
 }
 
 func rankingRankMap(totals []model.RankingQuotaTotal) map[string]int {
