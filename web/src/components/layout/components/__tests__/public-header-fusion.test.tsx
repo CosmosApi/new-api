@@ -101,39 +101,58 @@ it('links directly to sign-in and exposes one set of public controls', async () 
   ).toBeVisible()
 })
 
-it('keeps the dashboard action for signed-in users instead of showing a login link', async () => {
+it('links to the dashboard from the signed-in header and compact menu', async () => {
   useAuthStore.getState().auth.setUser({ id: 1, username: 'preview', role: 1 })
   await renderHeader('fusion')
   expect(
-    await screen.findByRole('link', { name: 'Go to Dashboard' })
+    await screen.findByRole('link', { name: 'Dashboard' })
   ).toHaveAttribute('href', '/dashboard')
   expect(screen.queryByRole('link', { name: 'Sign in' })).toBeNull()
+  const trigger = screen.getByRole('button', { name: 'Toggle navigation menu' })
+  fireEvent.click(trigger)
+  const menu = document.querySelector<HTMLElement>('#pico-mobile-navigation')
+  if (!menu) throw new Error('Missing compact menu')
+  expect(within(menu).getByRole('link', { name: 'Dashboard' })).toHaveAttribute(
+    'href',
+    '/dashboard'
+  )
 })
 
-it('plays the login ripple from the pointer unless reduced motion is requested', async () => {
-  const matchMedia = window.matchMedia.bind(window)
-  let reduce = false
-  vi.stubGlobal('matchMedia', (query: string) => {
-    const media = matchMedia(query)
-    if (query === '(prefers-reduced-motion: reduce)') {
-      return { ...media, matches: reduce }
+it.each([
+  { signedIn: false, name: 'Sign in' },
+  { signedIn: true, name: 'Dashboard' },
+])(
+  'plays the $name ripple from the pointer unless reduced motion is requested',
+  async ({ signedIn, name }) => {
+    if (signedIn) {
+      useAuthStore
+        .getState()
+        .auth.setUser({ id: 1, username: 'preview', role: 1 })
     }
-    return media
-  })
-  await renderHeader('fusion')
-  const login = await screen.findByRole('link', { name: 'Sign in' })
-  const ripple = login.querySelector<HTMLElement>('.pico-login-ripple')
-  if (!ripple) throw new Error('Missing ripple')
-  const animate = vi.fn()
-  Object.assign(ripple, { animate, getAnimations: () => [] })
-  fireEvent.pointerOver(login, { clientX: 9, clientY: 15 })
-  expect(ripple.style.left).toBe('9px')
-  expect(ripple.style.top).toBe('15px')
-  expect(animate).toHaveBeenCalledOnce()
-  reduce = true
-  fireEvent.pointerOver(login, { clientX: 12, clientY: 6 })
-  expect(animate).toHaveBeenCalledOnce()
-})
+    const matchMedia = window.matchMedia.bind(window)
+    let reduce = false
+    vi.stubGlobal('matchMedia', (query: string) => {
+      const media = matchMedia(query)
+      if (query === '(prefers-reduced-motion: reduce)') {
+        return { ...media, matches: reduce }
+      }
+      return media
+    })
+    await renderHeader('fusion')
+    const action = await screen.findByRole('link', { name })
+    const ripple = action.querySelector<HTMLElement>('.pico-action-ripple')
+    if (!ripple) throw new Error('Missing ripple')
+    const animate = vi.fn()
+    Object.assign(ripple, { animate, getAnimations: () => [] })
+    fireEvent.pointerOver(action, { clientX: 9, clientY: 15 })
+    expect(ripple.style.left).toBe('9px')
+    expect(ripple.style.top).toBe('15px')
+    expect(animate).toHaveBeenCalledOnce()
+    reduce = true
+    fireEvent.pointerOver(action, { clientX: 12, clientY: 6 })
+    expect(animate).toHaveBeenCalledOnce()
+  }
+)
 
 it('closes the compact menu at both layout breakpoints', async () => {
   const matchMedia = window.matchMedia.bind(window)
@@ -236,6 +255,35 @@ describe('fusion navigation layout', () => {
     expect(login).toHaveStyle({
       color: '#fff4da',
       backgroundColor: '#b24e2b',
+      overflow: 'hidden',
+    })
+  })
+
+  it('gives the profile and language controls equal space after sign-in', async () => {
+    useAuthStore
+      .getState()
+      .auth.setUser({ id: 1, username: 'preview', role: 1 })
+    await renderHeader('fusion')
+    const language = await screen.findByRole('button', {
+      name: /Change language/,
+    })
+    const profile = screen.getByRole('button', { name: 'P' })
+    const slot = getComputedStyle(language)
+    expect(slot.width).not.toBe('')
+    expect(profile).toHaveStyle({ width: slot.width, height: slot.height })
+  })
+
+  it('keeps the dashboard action in the same compact cream-on-orange pill as sign-in', async () => {
+    useAuthStore
+      .getState()
+      .auth.setUser({ id: 1, username: 'preview', role: 1 })
+    await renderHeader('fusion')
+    const action = await screen.findByRole('link', { name: 'Dashboard' })
+    expect(action).toHaveStyle({
+      color: '#fff4da',
+      backgroundColor: '#b24e2b',
+      borderRadius: '999px',
+      minHeight: '34px',
       overflow: 'hidden',
     })
   })

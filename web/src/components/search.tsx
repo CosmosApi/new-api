@@ -26,14 +26,32 @@ import { Button } from './ui/button'
 
 type SearchProps = {
   className?: string
+  iconOnly?: boolean
   type?: React.HTMLInputTypeAttribute
   placeholder?: string
 }
 
-export function Search({ className = '', placeholder }: SearchProps) {
+export function Search({
+  className = '',
+  iconOnly = false,
+  placeholder,
+}: SearchProps) {
   const { t } = useTranslation()
   const { setOpen } = useSearch()
   const resolvedPlaceholder = placeholder ?? t('Search')
+  if (iconOnly) {
+    return (
+      <Button
+        variant='ghost'
+        size='icon'
+        className={className}
+        onClick={() => setOpen(true)}
+        aria-label={resolvedPlaceholder}
+      >
+        <SearchIcon aria-hidden />
+      </Button>
+    )
+  }
   return (
     <Button
       variant='outline'

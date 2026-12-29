@@ -72,6 +72,8 @@ export interface PublicHeaderProps {
   homeUrl?: string
   leftContent?: React.ReactNode
   rightContent?: React.ReactNode
+  actionsStart?: React.ReactNode
+  mobileContent?: React.ReactNode
   showNavigation?: boolean
   showAuthButtons?: boolean
   showNotifications?: boolean
@@ -87,6 +89,7 @@ export function PublicHeader(props: PublicHeaderProps) {
     logo: customLogo,
     siteName: customSiteName,
     homeUrl = '/',
+    showNavigation = true,
     showAuthButtons = true,
     showNotifications = true,
     appearance = 'default',
@@ -389,14 +392,15 @@ export function PublicHeader(props: PublicHeaderProps) {
       )}
       <header
         ref={headerRef}
-        className={
-          fusion
-            ? 'pico-public-header pico-fusion-header'
-            : 'pico-public-header'
-        }
+        className={cn(
+          'pico-public-header',
+          fusion && 'pico-fusion-header',
+          props.className
+        )}
         data-scrolled={scrolled}
       >
         <nav
+          aria-label={t('Navigation')}
           data-scrolled={scrolled}
           className={
             fusion
@@ -412,6 +416,7 @@ export function PublicHeader(props: PublicHeaderProps) {
                 : '@container/system-brand flex min-w-0 flex-1 items-center gap-1 lg:min-w-36'
             }
           >
+            {props.leftContent}
             <Link
               to={homeUrl}
               className='group flex min-w-0 items-center gap-2.5'
@@ -441,10 +446,12 @@ export function PublicHeader(props: PublicHeaderProps) {
 
           {fusion ? (
             <>
-              <RibbonNavigation>
-                {desktopLinks}
-                {props.navContent}
-              </RibbonNavigation>
+              {showNavigation && (
+                <RibbonNavigation>
+                  {desktopLinks}
+                  {props.navContent}
+                </RibbonNavigation>
+              )}
               <div
                 className='pico-fusion-nav-actions'
                 onClickCapture={(event) => {
@@ -458,9 +465,11 @@ export function PublicHeader(props: PublicHeaderProps) {
                   }
                 }}
               >
+                {props.actionsStart}
                 {showLanguageSwitcher && <LanguageSwitcher />}
                 {showThemeSwitch && <ThemeSwitch />}
                 {notificationButton}
+                {props.rightContent}
                 {showAuthButtons && isAuthenticated && authContent}
                 {showAuthButtons && (
                   <FusionAction
@@ -468,7 +477,7 @@ export function PublicHeader(props: PublicHeaderProps) {
                     onClick={closeMenu}
                   />
                 )}
-                {toggleMenu}
+                {showNavigation && toggleMenu}
               </div>
             </>
           ) : (
@@ -501,7 +510,7 @@ export function PublicHeader(props: PublicHeaderProps) {
             </>
           )}
         </nav>
-        {fusion && (
+        {fusion && showNavigation && (
           <div
             id='pico-mobile-navigation'
             className='pico-fusion-mobile-nav'
@@ -509,6 +518,7 @@ export function PublicHeader(props: PublicHeaderProps) {
             inert={!mobileOpen}
             aria-hidden={!mobileOpen}
           >
+            {props.mobileContent}
             <nav aria-label={t('Navigation')}>{mobileLinks}</nav>
             {showAuthButtons && (
               <FusionAction

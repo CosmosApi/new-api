@@ -16,7 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-.pico-public {
+.pico-public,
+.pico-console {
   --public-nav-height: clamp(63px, 7.1vw, 64px);
 }
 .pico-public-header.pico-fusion-header {
@@ -165,7 +166,7 @@ html.dark .pico-public-header.pico-fusion-header {
   height: 100%;
 }
 
-/* Language, theme and notices use the same controls at every width. */
+/* Center the smaller profile image in the same slot as the other controls. */
 .pico-public-header .pico-fusion-nav-actions {
   grid-column: -2;
   display: flex;
@@ -174,9 +175,7 @@ html.dark .pico-public-header.pico-fusion-header {
   white-space: nowrap;
   gap: clamp(1px, 0.56vw, 8px);
 }
-.pico-public-header
-  .pico-fusion-nav-actions
-  > button:not([aria-haspopup='menu']) {
+.pico-public-header .pico-fusion-nav-actions > button {
   width: clamp(28px, 3.44vw, 36px);
   height: 34px;
   border-radius: 50%;
@@ -209,40 +208,33 @@ html.dark .pico-public-header.pico-fusion-header {
   transform: rotate(12deg);
 }
 .pico-public-header .pico-fusion-cta {
-  gap: 6px;
-  min-height: 34px;
-  margin-left: 5px;
-  padding: 0 0.65em;
-  font-size: clamp(12px, 1.32vw, 13px);
-  font-weight: 600;
-  background: var(--nav-ink);
-  color: var(--paper);
-  border-radius: 6px;
-  transition:
-    transform 0.22s,
-    filter 0.22s;
-}
-.pico-fusion-cta svg {
-  transition: transform 0.25s var(--nav-ease);
-}
-.pico-fusion-cta:not(.pico-nav-login):hover {
-  transform: translateY(-1px);
-  filter: brightness(1.08);
-}
-.pico-fusion-cta:hover svg {
-  transform: translate(2px, -2px);
-}
-.pico-public-header .pico-nav-login {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-width: clamp(64px, 7.6vw, 78px);
+  gap: 7px;
+  min-height: 34px;
+  margin-left: 5px;
+  padding: 0 16px 0 14px;
+  font-size: clamp(12px, 1.32vw, 13px);
+  font-weight: 600;
   color: #fff4da;
   background: #b24e2b;
   border-radius: 999px;
   transition: transform 0.2s var(--nav-ease);
 }
-.pico-login-ripple {
+.pico-public-header .pico-nav-login {
+  min-width: clamp(64px, 7.6vw, 78px);
+  padding-inline: 0.65em;
+}
+.pico-nav-dashboard svg {
+  fill: currentColor;
+  fill-opacity: 0;
+  transition: fill-opacity 0.24s var(--nav-ease);
+}
+.pico-nav-dashboard:is(:hover, :focus-visible) svg {
+  fill-opacity: 0.28;
+}
+.pico-action-ripple {
   position: absolute;
   z-index: -1;
   pointer-events: none;
@@ -252,7 +244,7 @@ html.dark .pico-public-header.pico-fusion-header {
   background: rgb(255 203 146 / 45%);
   opacity: 0;
 }
-.pico-public-header .pico-nav-login:active {
+.pico-public-header .pico-fusion-cta:active {
   transform: scale(0.97);
 }
 .pico-fusion-mobile-nav {
@@ -318,9 +310,7 @@ html.dark .pico-public-header.pico-fusion-header {
   .pico-public-header .pico-fusion-nav-actions {
     gap: 2px;
   }
-  .pico-public-header
-    .pico-fusion-nav-actions
-    > button:not([aria-haspopup='menu']) {
+  .pico-public-header .pico-fusion-nav-actions > button {
     width: 26px;
   }
   .pico-public-header .pico-fusion-nav-actions .pico-fusion-cta {
@@ -328,8 +318,18 @@ html.dark .pico-public-header.pico-fusion-header {
     margin-left: 0;
   }
 }
+@media (600px <= width < 730px) {
+  .pico-public-header .pico-fusion-nav-actions:has(.pico-nav-dashboard) {
+    gap: 6px;
+  }
+  .pico-public-header .pico-fusion-nav-actions .pico-nav-dashboard {
+    padding-inline: 11px;
+    margin-left: 5px;
+  }
+}
 @media (width < 600px) {
-  .pico-public {
+  .pico-public,
+  .pico-console {
     --public-nav-height: 60px;
   }
   .pico-public-header .pico-public-nav.pico-fusion-nav {
@@ -345,9 +345,7 @@ html.dark .pico-public-header.pico-fusion-header {
   .pico-public-header .pico-fusion-nav-actions {
     gap: 0;
   }
-  .pico-public-header
-    .pico-fusion-nav-actions
-    > button:not([aria-haspopup='menu']) {
+  .pico-public-header .pico-fusion-nav-actions > button {
     width: 44px;
     height: 44px;
   }
@@ -398,18 +396,7 @@ html.dark .pico-public-header.pico-fusion-header {
   .pico-fusion-mobile-nav .pico-fusion-mobile-cta {
     min-height: 44px;
     margin: 0;
-  }
-  .pico-fusion-mobile-nav .pico-nav-login {
     font-size: 14px;
-  }
-  .pico-public-header .pico-fusion-mobile-cta:not(.pico-nav-login) {
-    border-radius: 5px;
-    background: #bd5431;
-    color: #fffcf8;
-  }
-  html.dark .pico-public-header .pico-fusion-mobile-cta:not(.pico-nav-login) {
-    background: #e57e58;
-    color: #24150d;
   }
 }
 @media (max-width: 400px) {
@@ -424,7 +411,7 @@ html.dark .pico-public-header.pico-fusion-header {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pico-public-header .pico-nav-login:active {
+  .pico-public-header .pico-fusion-cta:active {
     transform: none;
   }
 }

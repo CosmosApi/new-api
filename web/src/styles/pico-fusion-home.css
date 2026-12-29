@@ -2560,31 +2560,6 @@ html.dark .pico-fusion-header .pico-fusion-wordmark {
   --wordmark-ribbon: #ef845b;
   color: #f5f1e9;
 }
-.pico-console-header .pico-fusion-navlink {
-  position: relative;
-  padding: 4px 0;
-  color: var(--muted) !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-  font-size: 13.5px;
-  font-weight: 500;
-  text-decoration: none;
-}
-.pico-console-header .pico-fusion-navlink:hover,
-.pico-console-header .pico-fusion-navlink[data-active="true"] { color: var(--ink) !important; }
-.pico-console-header .pico-fusion-navlink::after {
-  content: "";
-  position: absolute;
-  left: 0; right: 0; bottom: -2px;
-  height: 2px;
-  background: var(--terracotta);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.pico-console-header .pico-fusion-navlink:hover::after,
-.pico-console-header .pico-fusion-navlink[data-active="true"]::after { transform: scaleX(1); }
 .pico-fusion-home .claude-footer-brand .pico-fusion-wordmark {
   --wordmark-ribbon: #d97757;
   color: #efe6d4;
@@ -2603,8 +2578,7 @@ html.dark .pico-fusion-header .pico-fusion-wordmark {
 
 @media (prefers-reduced-motion: reduce) {
   .pico-fusion-home *,
-  .pico-fusion-header *,
-  .pico-console-header.pico-fusion-header * {
+  .pico-fusion-header * {
     animation: none !important;
     transition: none !important;
   }

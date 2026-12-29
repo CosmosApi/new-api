@@ -18,11 +18,11 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
 import {
-  ArrowUpRight,
   BookOpen,
   Box,
   ChartNoAxesColumn,
   House,
+  LayoutDashboard,
   SquareTerminal,
 } from 'lucide-react'
 import {
@@ -88,7 +88,7 @@ export function FusionLinkLabel(props: { link: TopNavLink; mobile: boolean }) {
   return <NavLabel label={visible} reserve={reserve} />
 }
 
-function playLoginRipple(
+function playActionRipple(
   event: PointerEvent<HTMLAnchorElement> | FocusEvent<HTMLAnchorElement>
 ) {
   const link = event.currentTarget
@@ -96,7 +96,7 @@ function playLoginRipple(
   if (!pointer && !link.matches(':focus-visible')) return
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
-  const wave = link.querySelector<HTMLElement>('.pico-login-ripple')
+  const wave = link.querySelector<HTMLElement>('.pico-action-ripple')
   if (!wave?.animate) return
   const rect = link.getBoundingClientRect()
   wave.style.left = pointer ? `${event.clientX - rect.left}px` : '50%'
@@ -119,36 +119,35 @@ export function FusionAction(props: {
   onClick: () => void
 }) {
   const { t, i18n } = useTranslation()
-  const classes = cn(
-    'pico-fusion-cta',
-    props.mobile && 'pico-fusion-mobile-cta'
-  )
-  if (props.authenticated) {
-    const chinese = i18n.language === 'zhCN'
-    return (
-      <Link to='/dashboard' className={classes} onClick={props.onClick}>
-        <NavLabel
-          label={chinese ? t('Enter Console') : t('Go to Dashboard')}
-          reserve={
-            chinese
-              ? t('Go to Dashboard', { lng: 'en' })
-              : t('Enter Console', { lng: 'zhCN' })
-          }
-        />
-        <ArrowUpRight size={15} strokeWidth={1.8} aria-hidden />
-      </Link>
-    )
-  }
+  const chinese = i18n.language === 'zhCN' || i18n.language === 'zhTW'
   return (
     <Link
-      to='/sign-in'
-      className={cn(classes, 'pico-nav-login')}
+      to={props.authenticated ? '/dashboard' : '/sign-in'}
+      className={cn(
+        'pico-fusion-cta',
+        props.authenticated ? 'pico-nav-dashboard' : 'pico-nav-login',
+        props.mobile && 'pico-fusion-mobile-cta'
+      )}
       onClick={props.onClick}
-      onPointerEnter={playLoginRipple}
-      onFocus={playLoginRipple}
+      onPointerEnter={playActionRipple}
+      onFocus={playActionRipple}
     >
-      <span className='pico-login-ripple' aria-hidden />
-      {t('Sign in')}
+      <span className='pico-action-ripple' aria-hidden />
+      {props.authenticated ? (
+        <>
+          <LayoutDashboard size={16} strokeWidth={1.9} aria-hidden />
+          <NavLabel
+            label={chinese ? t('Enter Console') : t('Dashboard')}
+            reserve={
+              chinese
+                ? t('Dashboard', { lng: 'en' })
+                : t('Enter Console', { lng: 'zhCN' })
+            }
+          />
+        </>
+      ) : (
+        t('Sign in')
+      )}
     </Link>
   )
 }
