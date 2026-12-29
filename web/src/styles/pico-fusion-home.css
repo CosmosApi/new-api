@@ -2548,42 +2548,6 @@ html.dark .pico-fusion-header {
   --accent-foreground: var(--ink);
   color-scheme: dark;
 }
-.pico-fusion-header.pico-public-header {
-  background: transparent;
-}
-.pico-fusion-header .pico-public-nav::after {
-  display: none;
-}
-.pico-fusion-header .pico-public-nav {
-  position: relative;
-  display: flex !important;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  height: 68px !important;
-  padding: 0 36px !important;
-  background: var(--pico-nav-bg) !important;
-  border-bottom: 1px solid var(--hairline) !important;
-  box-shadow: none !important;
-  backdrop-filter: blur(10px) !important;
-  color: var(--ink);
-}
-/* Inline-size containment ignores the SVG's intrinsic width. Give the
-   brand and version action space without covering the centered links. */
-.pico-public-nav .pico-fusion-nav-brand {
-  flex-grow: 1;
-  max-width: clamp(11rem, 25%, 26rem);
-}
-.pico-fusion-header .pico-fusion-nav-center {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  gap: 18px;
-}
-.pico-fusion-header .pico-fusion-nav-actions {
-  margin-left: auto;
-  gap: 8px;
-}
 .pico-fusion-wordmark {
   --wordmark-ribbon: #c9603b;
   display: block;
@@ -2596,11 +2560,7 @@ html.dark .pico-fusion-header .pico-fusion-wordmark {
   --wordmark-ribbon: #ef845b;
   color: #f5f1e9;
 }
-.pico-fusion-header .pico-public-nav .hidden.lg\:flex,
-.pico-fusion-header nav .hidden {
-  gap: 18px;
-}
-.pico-fusion-header .pico-fusion-navlink {
+.pico-console-header .pico-fusion-navlink {
   position: relative;
   padding: 4px 0;
   color: var(--muted) !important;
@@ -2611,9 +2571,9 @@ html.dark .pico-fusion-header .pico-fusion-wordmark {
   font-weight: 500;
   text-decoration: none;
 }
-.pico-fusion-header .pico-fusion-navlink:hover,
-.pico-fusion-header .pico-fusion-navlink[data-active="true"] { color: var(--ink) !important; }
-.pico-fusion-header .pico-fusion-navlink::after {
+.pico-console-header .pico-fusion-navlink:hover,
+.pico-console-header .pico-fusion-navlink[data-active="true"] { color: var(--ink) !important; }
+.pico-console-header .pico-fusion-navlink::after {
   content: "";
   position: absolute;
   left: 0; right: 0; bottom: -2px;
@@ -2623,30 +2583,8 @@ html.dark .pico-fusion-header .pico-fusion-wordmark {
   transform-origin: left;
   transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.pico-fusion-header .pico-fusion-navlink:hover::after,
-.pico-fusion-header .pico-fusion-navlink[data-active="true"]::after { transform: scaleX(1); }
-.pico-fusion-header .pico-fusion-cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 36px;
-  padding: 0 14px;
-  border-radius: 3px;
-  background: #c96442;
-  color: #fdf8f3 !important;
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: none;
-}
-.pico-fusion-header .pico-fusion-cta:hover { background: #b15334; }
-.pico-fusion-header button,
-.pico-fusion-header a { color: inherit; }
-.pico-fusion-mobile-nav {
-  --foreground: var(--ink);
-  --muted-foreground: var(--muted);
-  background: var(--paper) !important;
-  color: var(--ink);
-}
+.pico-console-header .pico-fusion-navlink:hover::after,
+.pico-console-header .pico-fusion-navlink[data-active="true"]::after { transform: scaleX(1); }
 .pico-fusion-home .claude-footer-brand .pico-fusion-wordmark {
   --wordmark-ribbon: #d97757;
   color: #efe6d4;
@@ -2661,14 +2599,6 @@ html.dark .pico-fusion-header .pico-fusion-wordmark {
   margin-top: 10px;
   color: var(--muted);
   font-size: 12px;
-}
-
-@media (max-width: 980px) {
-  .pico-fusion-header .pico-public-nav {
-    display: flex !important;
-    padding: 0 16px !important;
-    height: 60px !important;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

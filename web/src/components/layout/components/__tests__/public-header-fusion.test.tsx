@@ -25,10 +25,11 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router'
-import { render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { STATUS_QUERY_KEY } from '@/lib/status-query'
+import { useAuthStore } from '@/stores/auth-store'
 
 import { PublicHeader } from '../public-header'
 
@@ -59,6 +60,8 @@ let client: QueryClient | undefined
 
 afterEach(() => {
   client?.clear()
+  vi.unstubAllGlobals()
+  useAuthStore.getState().auth.reset('idle')
 })
 
 async function renderHeader(appearance: 'default' | 'fusion') {
@@ -80,23 +83,114 @@ async function renderHeader(appearance: 'default' | 'fusion') {
   )
 }
 
-it('shows the Pico Router wordmark and Get Started action on the fusion homepage header', async () => {
+it('links directly to sign-in and exposes one set of public controls', async () => {
   await renderHeader('fusion')
 
   expect(
     await screen.findByRole('link', { name: 'Pico Router' })
   ).toHaveAttribute('href', '/')
   expect(screen.getByRole('img', { name: 'Pico Router' })).toBeVisible()
-  expect(screen.getByRole('link', { name: 'Get Started' })).toHaveAttribute(
+  expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute(
     'href',
     '/sign-in'
   )
+  expect(screen.queryByRole('link', { name: 'Get Started' })).toBeNull()
+  expect(screen.getByRole('button', { name: /Change language/ })).toBeVisible()
   expect(
-    screen.queryByRole('button', { name: 'Sign in' })
-  ).not.toBeInTheDocument()
+    screen.getByRole('button', { name: /Switch to .* theme/ })
+  ).toBeVisible()
+})
+
+it('keeps the dashboard action for signed-in users instead of showing a login link', async () => {
+  useAuthStore.getState().auth.setUser({ id: 1, username: 'preview', role: 1 })
+  await renderHeader('fusion')
   expect(
-    screen.queryByRole('link', { name: 'Sign in' })
-  ).not.toBeInTheDocument()
+    await screen.findByRole('link', { name: 'Go to Dashboard' })
+  ).toHaveAttribute('href', '/dashboard')
+  expect(screen.queryByRole('link', { name: 'Sign in' })).toBeNull()
+})
+
+it('plays the login ripple from the pointer unless reduced motion is requested', async () => {
+  const matchMedia = window.matchMedia.bind(window)
+  let reduce = false
+  vi.stubGlobal('matchMedia', (query: string) => {
+    const media = matchMedia(query)
+    if (query === '(prefers-reduced-motion: reduce)') {
+      return { ...media, matches: reduce }
+    }
+    return media
+  })
+  await renderHeader('fusion')
+  const login = await screen.findByRole('link', { name: 'Sign in' })
+  const ripple = login.querySelector<HTMLElement>('.pico-login-ripple')
+  if (!ripple) throw new Error('Missing ripple')
+  const animate = vi.fn()
+  Object.assign(ripple, { animate, getAnimations: () => [] })
+  fireEvent.pointerOver(login, { clientX: 9, clientY: 15 })
+  expect(ripple.style.left).toBe('9px')
+  expect(ripple.style.top).toBe('15px')
+  expect(animate).toHaveBeenCalledOnce()
+  reduce = true
+  fireEvent.pointerOver(login, { clientX: 12, clientY: 6 })
+  expect(animate).toHaveBeenCalledOnce()
+})
+
+it('closes the compact menu at both layout breakpoints', async () => {
+  const matchMedia = window.matchMedia.bind(window)
+  const changes = new Map<string, EventTarget>()
+  vi.stubGlobal('matchMedia', (query: string) => {
+    const target = new EventTarget()
+    changes.set(query, target)
+    return {
+      ...matchMedia(query),
+      addEventListener: target.addEventListener.bind(target),
+      removeEventListener: target.removeEventListener.bind(target),
+    }
+  })
+  await renderHeader('fusion')
+  const trigger = await screen.findByRole('button', {
+    name: 'Toggle navigation menu',
+  })
+  for (const query of ['(max-width: 400px)', '(min-width: 600px)']) {
+    fireEvent.click(trigger)
+    expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    act(() => {
+      changes.get(query)?.dispatchEvent(new Event('change'))
+    })
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  }
+})
+
+it('keeps the current page marked in the compact menu and returns focus on Escape', async () => {
+  await renderHeader('fusion')
+  const trigger = await screen.findByRole('button', {
+    name: 'Toggle navigation menu',
+  })
+  const menu = document.querySelector<HTMLElement>('#pico-mobile-navigation')
+  if (!menu) throw new Error('Missing compact menu')
+  expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  fireEvent.click(trigger)
+  expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  const home = within(menu).getByRole('link', { name: 'Home' })
+  expect(home).toHaveAttribute('aria-current', 'page')
+  expect(within(menu).getByRole('link', { name: 'Sign in' })).toHaveAttribute(
+    'href',
+    '/sign-in'
+  )
+  home.focus()
+  fireEvent.keyDown(home, { key: 'Escape' })
+  expect(menu).toHaveAttribute('aria-hidden', 'true')
+  expect(trigger).toHaveFocus()
+})
+
+it('closes the compact menu when pressing outside the header', async () => {
+  await renderHeader('fusion')
+  const trigger = await screen.findByRole('button', {
+    name: 'Toggle navigation menu',
+  })
+  fireEvent.click(trigger)
+  fireEvent.pointerDown(document.body)
+  expect(trigger).toHaveAttribute('aria-expanded', 'false')
 })
 
 it('keeps the default public header free of the fusion Get Started action', async () => {
@@ -112,7 +206,8 @@ describe('fusion navigation layout', () => {
   const styles = document.createElement('style')
   styles.textContent =
     readFileSync('src/styles/pico-fusion-home.css', 'utf8') +
-    readFileSync('src/styles/pico-rebuild-home.css', 'utf8')
+    readFileSync('src/styles/pico-rebuild-home.css', 'utf8') +
+    readFileSync('src/styles/pico-public-header.css', 'utf8')
   const root = document.documentElement
   let wasDark: boolean
 
@@ -127,15 +222,21 @@ describe('fusion navigation layout', () => {
     styles.remove()
   })
 
-  it('reserves space for the scalable wordmark inside the compact brand container', async () => {
+  it('keeps the public links centered between the wordmark and the login action', async () => {
     await renderHeader('fusion')
     const nav = await screen.findByRole('navigation')
-    expect(nav.querySelector('.pico-fusion-nav-brand')).toHaveStyle({
-      flexGrow: '1',
+    expect(nav).toHaveStyle({
+      display: 'grid',
+      gridTemplateColumns: '1fr auto 1fr',
     })
     expect(screen.getByRole('img', { name: 'Pico Router' })).toHaveStyle({
-      width: '132px',
       maxWidth: '100%',
+    })
+    const login = screen.getByRole('link', { name: 'Sign in' })
+    expect(login).toHaveStyle({
+      color: '#fff4da',
+      backgroundColor: '#b24e2b',
+      overflow: 'hidden',
     })
   })
 

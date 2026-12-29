@@ -59,7 +59,7 @@ For commercial licensing, please contact support@quantumnous.com
   color: var(--ink);
   font-family: var(--sans);
   -webkit-font-smoothing: antialiased;
-  padding-top: 68px;
+  padding-top: var(--public-nav-height, 64px);
 }
 
 .pico-rebuild-home * {
@@ -3117,9 +3117,6 @@ html:has(.pico-rebuild-home dialog[open]) {
   }
 }
 @media (max-width: 980px) {
-  .pico-rebuild-home {
-    padding-top: 60px;
-  }
   :where(.pico-rebuild-home) .tracks {
     --card: 59cqw;
     --edge: 9cqw;

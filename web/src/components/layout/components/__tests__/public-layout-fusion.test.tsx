@@ -85,7 +85,7 @@ it('uses the fusion header on public pages by default', async () => {
     await screen.findByRole('link', { name: 'Pico Router' })
   ).toHaveAttribute('href', '/')
   expect(document.querySelector('.pico-fusion-header')).toBeTruthy()
-  expect(screen.getByRole('link', { name: 'Get Started' })).toHaveAttribute(
+  expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute(
     'href',
     '/sign-in'
   )

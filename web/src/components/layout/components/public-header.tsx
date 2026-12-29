@@ -18,7 +18,14 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
 import { motion, useReducedMotion, useScroll, useSpring } from 'motion/react'
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Dialog } from '@/components/dialog'
@@ -41,6 +48,11 @@ import { defaultTopNavLinks } from '../config/top-nav.config'
 import { isTopNavLinkActive } from '../lib/url-utils'
 import type { TopNavLink } from '../types'
 import { HeaderLogo } from './header-logo'
+import {
+  FusionAction,
+  FusionLinkLabel,
+  RibbonNavigation,
+} from './public-fusion-navigation'
 
 const AUTH_PROMPT_SECONDS = 5
 
@@ -85,6 +97,8 @@ export function PublicHeader(props: PublicHeaderProps) {
   const navigate = useNavigate()
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const headerRef = useRef<HTMLElement>(null)
+  const menuButton = useRef<HTMLButtonElement>(null)
   const [authPromptTarget, setAuthPromptTarget] =
     useState<AuthPromptTarget | null>(null)
   const [authPromptSecondsLeft, setAuthPromptSecondsLeft] =
@@ -106,15 +120,6 @@ export function PublicHeader(props: PublicHeaderProps) {
   const displaySiteName = normalizeSystemName(customSiteName || systemName)
   const links = dynamicLinks.length > 0 ? dynamicLinks : navLinks
   const shouldReduceMotion = useReducedMotion()
-  let mobileCtaTo: '/dashboard' | '/sign-up' | '/sign-in' = '/sign-in'
-  let mobileCtaLabel = t('Sign in')
-  if (isAuthenticated) {
-    mobileCtaTo = '/dashboard'
-    mobileCtaLabel = t('Go to Dashboard')
-  } else if (fusion) {
-    mobileCtaTo = '/sign-in'
-    mobileCtaLabel = t('Get Started')
-  }
   const { scrollYProgress } = useScroll()
   const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 240,
@@ -145,19 +150,6 @@ export function PublicHeader(props: PublicHeaderProps) {
   if (isAuthenticated) authContent = <ProfileDropdown />
   if (loading) authContent = <Skeleton className='h-8 w-20 rounded-lg' />
 
-  let fusionCta = (
-    <Link to='/sign-in' className='pico-fusion-cta'>
-      {t('Get Started')}
-    </Link>
-  )
-  if (isAuthenticated) {
-    fusionCta = (
-      <Link to='/dashboard' className='pico-fusion-cta'>
-        {t('Go to Dashboard')}
-      </Link>
-    )
-  }
-
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20)
     onScroll()
@@ -165,12 +157,48 @@ export function PublicHeader(props: PublicHeaderProps) {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  const resetPanels = useEffectEvent(() => {
+    setMobileOpen(false)
+    if (notifications.popoverOpen) notifications.setPopoverOpen(false)
+  })
+
   useEffect(() => {
-    document.body.style.overflow = mobileOpen ? 'hidden' : ''
+    // At 400px the notification trigger disappears. Never leave its popup
+    // floating without an anchor when the available controls change.
+    const breakpoints = fusion
+      ? ['(min-width: 600px)', '(max-width: 400px)']
+      : ['(min-width: 1024px)']
+    const queries = breakpoints.map((query) => window.matchMedia(query))
+    const reset = () => resetPanels()
+    queries.forEach((query) => query.addEventListener('change', reset))
     return () => {
-      document.body.style.overflow = ''
+      queries.forEach((query) => query.removeEventListener('change', reset))
     }
-  }, [mobileOpen])
+  }, [fusion])
+
+  useEffect(() => {
+    if (!mobileOpen) return
+    const close = () => setMobileOpen(false)
+    const onOutside = (event: Event) => {
+      if (fusion && !headerRef.current?.contains(event.target as Node)) close()
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      close()
+      menuButton.current?.focus()
+    }
+    const overflow = document.body.style.overflow
+    if (!fusion) document.body.style.overflow = 'hidden'
+    document.addEventListener('pointerdown', onOutside)
+    document.addEventListener('focusin', onOutside)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      if (!fusion) document.body.style.overflow = overflow
+      document.removeEventListener('pointerdown', onOutside)
+      document.removeEventListener('focusin', onOutside)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [fusion, mobileOpen])
 
   useEffect(() => {
     if (!authPromptTarget) return
@@ -233,16 +261,134 @@ export function PublicHeader(props: PublicHeaderProps) {
     [t]
   )
 
+  const toggleMenu = (
+    <Button
+      type='button'
+      variant='ghost'
+      size='icon'
+      ref={menuButton}
+      className={fusion ? 'nav-menu' : 'size-9'}
+      onClick={() => setMobileOpen((v) => !v)}
+      aria-label={t('Toggle navigation menu')}
+      aria-expanded={mobileOpen}
+      aria-controls='pico-mobile-navigation'
+    >
+      <div aria-hidden className='relative size-4'>
+        <span
+          className={cn(
+            'absolute inset-x-0 block h-[1.5px] origin-center rounded-full bg-current transition-all duration-300',
+            mobileOpen ? 'top-[7px] rotate-45' : 'top-[3px]'
+          )}
+        />
+        <span
+          className={cn(
+            'absolute inset-x-0 top-[7px] block h-[1.5px] rounded-full bg-current transition-all duration-300',
+            mobileOpen ? 'scale-x-0 opacity-0' : 'opacity-100'
+          )}
+        />
+        <span
+          className={cn(
+            'absolute inset-x-0 block h-[1.5px] origin-center rounded-full bg-current transition-all duration-300',
+            mobileOpen ? 'top-[7px] -rotate-45' : 'top-[11px]'
+          )}
+        />
+      </div>
+    </Button>
+  )
+  const notificationButton = showNotifications && (
+    <NotificationPopover
+      className={fusion ? 'nav-notification' : undefined}
+      open={notifications.popoverOpen}
+      onOpenChange={notifications.setPopoverOpen}
+      unreadCount={notifications.unreadCount}
+      activeTab={notifications.activeTab}
+      onTabChange={notifications.setActiveTab}
+      notice={notifications.notice}
+      announcements={notifications.announcements}
+      loading={notifications.loading}
+    />
+  )
+
+  const renderNavLink = (link: TopNavLink, index: number, mobile = false) => {
+    const active = isTopNavLinkActive(pathname, link.href)
+    let style: React.CSSProperties | undefined
+    let className: string
+    if (fusion) {
+      className = mobile ? 'pico-fusion-mobile-link' : 'pico-fusion-navlink'
+    } else if (mobile) {
+      className = cn(
+        'flex items-center gap-3 py-3 text-base font-medium tracking-tight transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]',
+        mobileOpen ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0',
+        active ? 'text-foreground' : 'text-muted-foreground'
+      )
+      style = { transitionDelay: mobileOpen ? `${100 + index * 50}ms` : '0ms' }
+    } else {
+      className = cn(
+        'relative whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-all duration-200',
+        active
+          ? 'bg-primary/12 text-foreground shadow-[inset_0_0_0_1px_color-mix(in_oklch,var(--primary)_22%,transparent)]'
+          : 'text-foreground/72 hover:bg-muted/70 hover:text-foreground'
+      )
+    }
+    const linkProps = {
+      className: cn(
+        className,
+        link.disabled && 'pointer-events-none opacity-50'
+      ),
+      style,
+      'aria-disabled': link.disabled,
+      'data-active': active ? 'true' : undefined,
+      'data-nav-key': fusion && !mobile ? link.href : undefined,
+      onClick: (event: React.MouseEvent<HTMLAnchorElement>) =>
+        handleNavLinkClick(event, link, mobile),
+    }
+    const content = fusion ? (
+      <FusionLinkLabel link={link} mobile={mobile} />
+    ) : (
+      t(link.title)
+    )
+    if (link.external) {
+      return (
+        <a
+          key={link.href}
+          {...linkProps}
+          href={link.href}
+          target='_blank'
+          rel='noopener noreferrer'
+          tabIndex={link.disabled ? -1 : undefined}
+        >
+          {content}
+        </a>
+      )
+    }
+    return (
+      <Link
+        key={link.href}
+        {...linkProps}
+        to={link.href}
+        disabled={link.disabled}
+        aria-current={active ? 'page' : undefined}
+      >
+        {content}
+      </Link>
+    )
+  }
+  const desktopLinks = links.map((link, index) => renderNavLink(link, index))
+  const mobileLinks = (props.mobileLinks ?? links).map((link, index) =>
+    renderNavLink(link, index, true)
+  )
+  const closeMenu = () => setMobileOpen(false)
   return (
     <>
       {!shouldReduceMotion && !fusion && (
         <motion.div
           aria-hidden='true'
-          className='pointer-events-none fixed inset-x-0 top-0 z-[60] h-[2px] origin-left bg-linear-to-r from-primary via-[var(--pico-cyan)] to-primary/70'
+          className='from-primary to-primary/70 pointer-events-none fixed inset-x-0 top-0 z-[60] h-[2px] origin-left bg-linear-to-r via-[var(--pico-cyan)]'
           style={{ scaleX: smoothProgress }}
         />
       )}
       <header
+        ref={headerRef}
         className={
           fusion
             ? 'pico-public-header pico-fusion-header'
@@ -254,279 +400,163 @@ export function PublicHeader(props: PublicHeaderProps) {
           data-scrolled={scrolled}
           className={
             fusion
-              ? 'pico-public-nav pico-fusion-nav flex items-center justify-between gap-4'
+              ? 'pico-public-nav pico-fusion-nav'
               : 'pico-public-nav flex items-center justify-between gap-4'
           }
         >
-            {/* Logo */}
-            <div
-              className={
-                fusion
-                  ? '@container/system-brand pico-fusion-nav-brand flex min-w-0 items-center gap-1'
-                  : '@container/system-brand flex min-w-0 flex-1 items-center gap-1 lg:min-w-36'
-              }
+          {/* Logo */}
+          <div
+            className={
+              fusion
+                ? 'pico-fusion-nav-brand @container/system-brand flex min-w-0 items-center gap-1'
+                : '@container/system-brand flex min-w-0 flex-1 items-center gap-1 lg:min-w-36'
+            }
+          >
+            <Link
+              to={homeUrl}
+              className='group flex min-w-0 items-center gap-2.5'
             >
-              <Link
-                to={homeUrl}
-                className='group flex min-w-0 items-center gap-2.5'
-              >
-                {fusion ? (
-                  <FusionWordmark />
-                ) : (
-                  <>
-                    <div className='flex size-7 shrink-0 items-center justify-center transition-all duration-300 group-hover:scale-105'>
-                      {logoContent}
-                    </div>
-                    <span
-                      className='max-w-48 truncate font-serif text-[15px] font-medium tracking-tight'
-                      title={displaySiteName}
-                    >
-                      {loading ? (
-                        <Skeleton className='h-4 w-16' />
-                      ) : (
-                        displaySiteName
-                      )}
-                    </span>
-                  </>
-                )}
-              </Link>
-              <SystemUpdateAction presentation='version' />
-            </div>
-
-            {/* Desktop nav */}
-            <div
-              className={
-                fusion
-                  ? 'pico-fusion-nav-center hidden min-w-0 items-center gap-0.5 lg:flex'
-                  : 'hidden min-w-0 items-center gap-0.5 lg:flex'
-              }
-            >
-              {links.map((link) => {
-                const isActive = isTopNavLinkActive(pathname, link.href)
-                if (link.external) {
-                  return (
-                    <a
-                      key={`${link.title}:${link.href}`}
-                      href={link.href}
-                      title={t(link.title)}
-                      target='_blank'
-                      rel='noopener noreferrer'
-                      aria-disabled={link.disabled}
-                      tabIndex={link.disabled ? -1 : undefined}
-                      onClick={(event) => handleNavLinkClick(event, link)}
-                      className={cn(
-                        fusion
-                          ? 'pico-fusion-navlink whitespace-nowrap'
-                          : 'text-foreground/75 hover:text-foreground whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors duration-200',
-                        link.disabled && 'pointer-events-none opacity-50'
-                      )}
-                    >
-                      {t(link.title)}
-                    </a>
-                  )
-                }
-                return (
-                  <Link
-                    key={`${link.title}:${link.href}`}
-                    to={link.href}
-                    title={t(link.title)}
-                    disabled={link.disabled}
-                    onClick={(event) => handleNavLinkClick(event, link)}
-                    className={cn(
-                      fusion
-                        ? 'pico-fusion-navlink whitespace-nowrap'
-                        : 'relative whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-all duration-200',
-                      !fusion &&
-                        (isActive
-                          ? 'bg-primary/12 text-foreground shadow-[inset_0_0_0_1px_color-mix(in_oklch,var(--primary)_22%,transparent)]'
-                          : 'text-foreground/72 hover:bg-muted/70 hover:text-foreground'),
-                      link.disabled && 'pointer-events-none opacity-50'
-                    )}
-                    data-active={fusion && isActive ? 'true' : undefined}
+              {fusion ? (
+                <FusionWordmark />
+              ) : (
+                <>
+                  <div className='flex size-7 shrink-0 items-center justify-center transition-all duration-300 group-hover:scale-105'>
+                    {logoContent}
+                  </div>
+                  <span
+                    className='max-w-48 truncate font-serif text-[15px] font-medium tracking-tight'
+                    title={displaySiteName}
                   >
-                    {t(link.title)}
-                  </Link>
-                )
-              })}
+                    {loading ? (
+                      <Skeleton className='h-4 w-16' />
+                    ) : (
+                      displaySiteName
+                    )}
+                  </span>
+                </>
+              )}
+            </Link>
+            <SystemUpdateAction presentation='version' />
+          </div>
 
-              {!fusion &&
-                (showLanguageSwitcher ||
+          {fusion ? (
+            <>
+              <RibbonNavigation>
+                {desktopLinks}
+                {props.navContent}
+              </RibbonNavigation>
+              <div
+                className='pico-fusion-nav-actions'
+                onClickCapture={(event) => {
+                  if (
+                    !(
+                      event.target instanceof Node &&
+                      menuButton.current?.contains(event.target)
+                    )
+                  ) {
+                    closeMenu()
+                  }
+                }}
+              >
+                {showLanguageSwitcher && <LanguageSwitcher />}
+                {showThemeSwitch && <ThemeSwitch />}
+                {notificationButton}
+                {showAuthButtons && isAuthenticated && authContent}
+                {showAuthButtons && (
+                  <FusionAction
+                    authenticated={isAuthenticated}
+                    onClick={closeMenu}
+                  />
+                )}
+                {toggleMenu}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className='hidden min-w-0 items-center gap-0.5 lg:flex'>
+                {desktopLinks}
+                {props.navContent}
+                {(showLanguageSwitcher ||
                   showThemeSwitch ||
                   showNotifications) && (
                   <div className='bg-border/40 mx-2 h-4 w-px' />
                 )}
-
-              {!fusion && showLanguageSwitcher && <LanguageSwitcher />}
-              {!fusion && showThemeSwitch && <ThemeSwitch />}
-              {!fusion && showNotifications && (
-                <NotificationPopover
-                  open={notifications.popoverOpen}
-                  onOpenChange={notifications.setPopoverOpen}
-                  unreadCount={notifications.unreadCount}
-                  activeTab={notifications.activeTab}
-                  onTabChange={notifications.setActiveTab}
-                  notice={notifications.notice}
-                  announcements={notifications.announcements}
-                  loading={notifications.loading}
-                />
-              )}
-
-              {!fusion && showAuthButtons && (
-                <>
-                  <div className='bg-border/40 mx-1 h-4 w-px' />
-                  {authContent}
-                </>
-              )}
-            </div>
-
-            {fusion ? (
-              <div className='pico-fusion-nav-actions hidden min-w-0 items-center gap-0.5 lg:flex'>
                 {showLanguageSwitcher && <LanguageSwitcher />}
                 {showThemeSwitch && <ThemeSwitch />}
-                {showNotifications && (
-                  <NotificationPopover
-                    open={notifications.popoverOpen}
-                    onOpenChange={notifications.setPopoverOpen}
-                    unreadCount={notifications.unreadCount}
-                    activeTab={notifications.activeTab}
-                    onTabChange={notifications.setActiveTab}
-                    notice={notifications.notice}
-                    announcements={notifications.announcements}
-                    loading={notifications.loading}
-                  />
+                {notificationButton}
+                {showAuthButtons && (
+                  <>
+                    <div className='bg-border/40 mx-1 h-4 w-px' />
+                    {authContent}
+                  </>
                 )}
-                {showAuthButtons && isAuthenticated ? authContent : null}
-                {showAuthButtons ? fusionCta : null}
               </div>
-            ) : null}
-
-            {/* Mobile: compact actions + hamburger */}
-            <div className='flex shrink-0 items-center gap-2 lg:hidden'>
-              {fusion && showLanguageSwitcher && <LanguageSwitcher />}
-              {showThemeSwitch && <ThemeSwitch />}
-              {showAuthButtons && !loading && isAuthenticated && (
-                <ProfileDropdown />
-              )}
-              <Button
-                type='button'
-                variant='ghost'
-                size='icon'
-                className='size-9'
-                onClick={() => setMobileOpen((v) => !v)}
-                aria-label={t('Toggle navigation menu')}
-                aria-expanded={mobileOpen}
-                aria-controls='pico-mobile-navigation'
-              >
-                <div className='relative size-4'>
-                  <span
-                    className={cn(
-                      'absolute inset-x-0 block h-[1.5px] origin-center rounded-full bg-current transition-all duration-300',
-                      mobileOpen ? 'top-[7px] rotate-45' : 'top-[3px]'
-                    )}
-                  />
-                  <span
-                    className={cn(
-                      'absolute inset-x-0 top-[7px] block h-[1.5px] rounded-full bg-current transition-all duration-300',
-                      mobileOpen ? 'scale-x-0 opacity-0' : 'opacity-100'
-                    )}
-                  />
-                  <span
-                    className={cn(
-                      'absolute inset-x-0 block h-[1.5px] origin-center rounded-full bg-current transition-all duration-300',
-                      mobileOpen ? 'top-[7px] -rotate-45' : 'top-[11px]'
-                    )}
-                  />
-                </div>
-              </Button>
-            </div>
-          </nav>
-      </header>
-
-      {/* Mobile full-screen overlay */}
-      <div
-        id='pico-mobile-navigation'
-        inert={!mobileOpen}
-        aria-hidden={!mobileOpen}
-        className={cn(
-          'bg-background/98 fixed inset-0 z-40 backdrop-blur-2xl transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] lg:pointer-events-none lg:hidden',
-          fusion && 'pico-fusion-mobile-nav',
-          mobileOpen
-            ? 'pointer-events-auto opacity-100'
-            : 'pointer-events-none opacity-0'
-        )}
-      >
-        <div className='flex h-full flex-col justify-between px-8 pt-20 pb-10'>
-          <nav className='flex flex-col gap-1'>
-            {links.map((link, i) => {
-              const isActive = isTopNavLinkActive(pathname, link.href)
-              const linkClassName = cn(
-                'flex items-center gap-3 py-3 text-base font-medium tracking-tight transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]',
-                mobileOpen
-                  ? 'translate-y-0 opacity-100'
-                  : 'translate-y-4 opacity-0',
-                isActive ? 'text-foreground' : 'text-muted-foreground',
-                link.disabled && 'pointer-events-none opacity-50'
-              )
-              const transitionStyle = {
-                transitionDelay: mobileOpen ? `${100 + i * 50}ms` : '0ms',
-              }
-              if (link.external) {
-                return (
-                  <a
-                    key={`${link.title}:${link.href}`}
-                    href={link.href}
-                    target='_blank'
-                    rel='noopener noreferrer'
-                    aria-disabled={link.disabled}
-                    tabIndex={link.disabled ? -1 : undefined}
-                    onClick={(event) => handleNavLinkClick(event, link, true)}
-                    className={linkClassName}
-                    style={transitionStyle}
-                  >
-                    {t(link.title)}
-                  </a>
-                )
-              }
-              return (
-                <Link
-                  key={`${link.title}:${link.href}`}
-                  to={link.href}
-                  disabled={link.disabled}
-                  onClick={(event) => handleNavLinkClick(event, link, true)}
-                  className={linkClassName}
-                  style={transitionStyle}
-                >
-                  {t(link.title)}
-                </Link>
-              )
-            })}
-          </nav>
-
+              <div className='flex shrink-0 items-center gap-2 lg:hidden'>
+                {showThemeSwitch && <ThemeSwitch />}
+                {showAuthButtons && !loading && isAuthenticated && (
+                  <ProfileDropdown />
+                )}
+                {toggleMenu}
+              </div>
+            </>
+          )}
+        </nav>
+        {fusion && (
           <div
-            className={cn(
-              'flex flex-col gap-3 transition-all duration-500',
-              mobileOpen
-                ? 'translate-y-0 opacity-100'
-                : 'translate-y-4 opacity-0'
-            )}
-            style={{ transitionDelay: mobileOpen ? '250ms' : '0ms' }}
+            id='pico-mobile-navigation'
+            className='pico-fusion-mobile-nav'
+            data-open={mobileOpen}
+            inert={!mobileOpen}
+            aria-hidden={!mobileOpen}
           >
+            <nav aria-label={t('Navigation')}>{mobileLinks}</nav>
             {showAuthButtons && (
-              <Link
-                to={mobileCtaTo}
-                onClick={() => setMobileOpen(false)}
-                className={
-                  fusion
-                    ? 'pico-fusion-cta inline-flex h-10 items-center justify-center'
-                    : 'bg-foreground text-background inline-flex h-10 items-center justify-center rounded-lg text-sm font-medium transition-opacity hover:opacity-90 active:opacity-80'
-                }
-              >
-                {mobileCtaLabel}
-              </Link>
+              <FusionAction
+                authenticated={isAuthenticated}
+                mobile
+                onClick={closeMenu}
+              />
             )}
           </div>
+        )}
+      </header>
+
+      {!fusion && (
+        <div
+          id='pico-mobile-navigation'
+          inert={!mobileOpen}
+          aria-hidden={!mobileOpen}
+          className={cn(
+            'bg-background/98 fixed inset-0 z-40 backdrop-blur-2xl transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] lg:pointer-events-none lg:hidden',
+            mobileOpen
+              ? 'pointer-events-auto opacity-100'
+              : 'pointer-events-none opacity-0'
+          )}
+        >
+          <div className='flex h-full flex-col justify-between px-8 pt-20 pb-10'>
+            <nav className='flex flex-col gap-1'>{mobileLinks}</nav>
+            <div
+              className={cn(
+                'flex flex-col gap-3 transition-all duration-500',
+                mobileOpen
+                  ? 'translate-y-0 opacity-100'
+                  : 'translate-y-4 opacity-0'
+              )}
+              style={{ transitionDelay: mobileOpen ? '250ms' : '0ms' }}
+            >
+              {showAuthButtons && (
+                <Link
+                  to={isAuthenticated ? '/dashboard' : '/sign-in'}
+                  onClick={closeMenu}
+                  className='bg-foreground text-background inline-flex h-10 items-center justify-center rounded-lg text-sm font-medium transition-opacity hover:opacity-90 active:opacity-80'
+                >
+                  {isAuthenticated ? t('Go to Dashboard') : t('Sign in')}
+                </Link>
+              )}
+            </div>
+          </div>
         </div>
-      </div>
+      )}
 
       <Dialog
         open={!!authPromptTarget}
