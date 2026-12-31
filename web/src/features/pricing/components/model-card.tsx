@@ -17,18 +17,27 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { ChevronRight } from 'lucide-react'
-import { memo, useMemo, type PointerEvent, type ReactNode } from 'react'
+import {
+  memo,
+  useMemo,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CopyButton } from '@/components/copy-button'
+import { PublicPicker } from '@/components/public-picker'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
+import { getCurrencyLabel } from '@/lib/currency'
 import { getLobeIcon } from '@/lib/lobe-icon'
 import { cn } from '@/lib/utils'
 import { useSystemConfigStore } from '@/stores/system-config-store'
 
 import { DEFAULT_TOKEN_UNIT } from '../constants'
 import { useBillingTime } from '../hooks/use-billing-time'
+import { getBillingModeLabelKey } from '../lib/billing-mode'
+import { groupOptions, vendorStyle, type GroupOption } from '../lib/catalog'
 import {
   getCardExamplePrice,
   getDynamicDisplayGroupRatio,
@@ -40,16 +49,8 @@ import { parseTags } from '../lib/filters'
 import { isTokenBasedModel } from '../lib/model-helpers'
 import { formatPrice, formatRequestPrice } from '../lib/price'
 import { taskPriceLabel, taskUsageUnitLabel } from '../lib/task-price-display'
-import type { PricingModel, PriceType, TokenUnit } from '../types'
-import { ModelBillingModeBadge } from './model-billing-mode-badge'
+import type { PricingData, PricingModel, PriceType, TokenUnit } from '../types'
 import { ModelPerfBadge, type ModelPerfBadgeData } from './model-perf-badge'
-
-function trackCardSpotlight(event: PointerEvent<HTMLDivElement>) {
-  const el = event.currentTarget
-  const rect = el.getBoundingClientRect()
-  el.style.setProperty('--spot-x', `${event.clientX - rect.left}px`)
-  el.style.setProperty('--spot-y', `${event.clientY - rect.top}px`)
-}
 
 export interface ModelCardProps {
   model: PricingModel
@@ -59,6 +60,10 @@ export interface ModelCardProps {
   tokenUnit?: TokenUnit
   showRechargePrice?: boolean
   selectedGroup?: string
+  usableGroup?: PricingData['usable_group']
+  options?: GroupOption[]
+  choice?: string
+  onChoose?: (modelName: string, group: string) => void
   perf?: ModelPerfBadgeData
 }
 
@@ -71,7 +76,23 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
   const isTokenBased = isTokenBasedModel(props.model)
   const tokenUnitLabel = tokenUnit === 'K' ? '1K' : '1M'
   const tags = parseTags(props.model.tags)
-  const groups = props.model.enable_groups || []
+  const { model, onChoose } = props
+  const name = model.model_name
+  const [localChoice, setLocalChoice] = useState<string>()
+  const options = props.options ?? groupOptions(model, props.usableGroup)
+  const choice = props.choice ?? localChoice
+  const quote =
+    options.find((option) => option.value === props.selectedGroup) ??
+    options.find((option) => option.value === choice) ??
+    options.reduce<GroupOption | undefined>(
+      (best, current) => (!best || current.ratio < best.ratio ? current : best),
+      undefined
+    )
+  const selectedGroup = quote?.value ?? props.selectedGroup
+  function choose(group: string) {
+    if (onChoose) onChoose(name, group)
+    else setLocalChoice(group)
+  }
   const endpoints = props.model.supported_endpoint_types || []
   const modelIconKey = props.model.icon || props.model.vendor_icon
   const modelIcon = modelIconKey ? getLobeIcon(modelIconKey, 24) : null
@@ -88,12 +109,12 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
       usdExchangeRate,
       groupRatioMultiplier: getDynamicDisplayGroupRatio(
         props.model,
-        props.selectedGroup
+        selectedGroup
       ),
     }),
     [
       props.model,
-      props.selectedGroup,
+      selectedGroup,
       billingTime,
       tokenUnit,
       showRechargePrice,
@@ -114,6 +135,12 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
     [props.model, dynamicPriceOptions, currency]
   )
 
+  const sharedUnit = dynamicSummary
+    ? !dynamicSummary.isTaskUsage &&
+      !dynamicSummary.isSpecialExpression &&
+      dynamicSummary.primaryEntries.length > 0 &&
+      dynamicSummary.primaryEntries.every((entry) => entry.unit === 'token')
+    : isTokenBased && !isUnconfiguredTaskUsage
   let priceSummary: ReactNode
   if (dynamicSummary) {
     const cacheReadEntries = dynamicSummary.secondaryEntries.filter(
@@ -176,7 +203,13 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
                   )}
                   <span className='text-foreground flex flex-wrap items-baseline gap-x-1 font-mono text-[13.5px] font-semibold tabular-nums'>
                     <span>{entry.formattedRange ?? entry.formatted}</span>
-                    <span className='text-muted-foreground text-[11px] font-normal whitespace-nowrap'>
+                    <span
+                      className={
+                        sharedUnit && unitLabel === tokenUnitLabel
+                          ? 'sr-only'
+                          : 'text-muted-foreground text-[11px] font-normal whitespace-nowrap'
+                      }
+                    >
                       {' '}
                       / {unitLabel}
                     </span>
@@ -247,12 +280,9 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
             showRechargePrice,
             priceRate,
             usdExchangeRate,
-            props.selectedGroup
+            selectedGroup
           )}
-          <span className='text-muted-foreground text-[11px] font-normal'>
-            {' '}
-            / {tokenUnitLabel}
-          </span>
+          <span className='sr-only'> / {tokenUnitLabel}</span>
         </span>
       </div>
     ))
@@ -265,7 +295,7 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
             showRechargePrice,
             priceRate,
             usdExchangeRate,
-            props.selectedGroup
+            selectedGroup
           )}
           <span className='text-muted-foreground text-[11px] font-normal'>
             {' '}
@@ -277,186 +307,114 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
   }
 
   return (
-    <Card
-      data-card-hover='false'
-      onPointerMove={trackCardSpotlight}
-      className='pico-model-card pico-model-strip group/model ring-border/75 hover:ring-primary/35 min-w-0 gap-0 py-0'
+    <article
+      className='m-modelcard'
+      aria-label={name}
+      style={
+        { '--m-brand': vendorStyle(model.vendor_name).hue } as CSSProperties
+      }
     >
-      <div className='grid grid-cols-1 items-center gap-4 px-4 py-4 sm:px-5 lg:grid-cols-[minmax(250px,1.95fr)_minmax(165px,1.05fr)_minmax(240px,1.4fr)_minmax(235px,1.15fr)_auto] lg:gap-5'>
-        {/* Zone 1: Model Identity, Vendor & Concise Summary */}
-        <div className='flex min-w-0 items-start gap-3.5'>
-          <div
-            aria-hidden
-            className='border-border/75 bg-background/90 flex size-10 shrink-0 items-center justify-center rounded-xl border shadow-[0_1px_2px_rgba(13,22,39,0.06)] transition-transform duration-300 group-hover/model:scale-[1.04]'
-          >
-            {modelIcon || (
-              <span className='text-muted-foreground font-serif text-base font-semibold'>
-                {initial}
-              </span>
-            )}
-          </div>
-          <div className='min-w-0 flex-1'>
-            <div className='flex items-center gap-1.5'>
-              <h3
-                className='text-foreground truncate font-mono text-[14.5px] leading-snug font-semibold tracking-[-0.01em]'
-                title={props.model.model_name}
-              >
-                {props.model.model_name}
+      <div className='cv-ident'>
+        <div className='fc-cardhead'>
+          <span className='prm-logo' aria-hidden>
+            {modelIcon ?? initial}
+          </span>
+          <div>
+            <div className='fc-cardname'>
+              <h3 className='m-id' title={name}>
+                {name}
               </h3>
               <CopyButton
-                value={props.model.model_name}
+                value={name}
                 tooltip={t('Copy model name')}
-                className='text-muted-foreground hover:text-foreground size-6 shrink-0 rounded-md'
+                className='pw-copy'
                 iconClassName='size-3.5'
               />
             </div>
-
-            <div className='mt-1 flex flex-wrap items-center gap-x-2 gap-y-1'>
-              {props.model.vendor_name && (
-                <span
-                  className='text-muted-foreground inline-flex max-w-full items-center gap-1.5 truncate text-xs font-medium'
-                  title={props.model.vendor_name}
-                >
-                  <span
-                    aria-hidden
-                    className='bg-primary/70 size-1.5 shrink-0 rounded-full'
-                  />
-                  <span className='truncate'>{props.model.vendor_name}</span>
-                </span>
+            <div className='m-caption'>
+              {model.vendor_name && (
+                <>
+                  <i />
+                  {model.vendor_name}
+                  <span className='cv-dot'>·</span>
+                </>
               )}
-              {tags.length > 0 && (
-                <div
-                  role='group'
-                  aria-label={t('Tags')}
-                  className='text-muted-foreground flex min-w-0 items-center gap-1 text-[11px]'
-                >
-                  <span className='sr-only'>{t('Tags')}</span>
-                  <span
-                    className='bg-muted/70 text-foreground/80 max-w-[160px] truncate rounded-md px-1.5 py-0.5'
-                    title={tags.join(', ')}
-                  >
+              {tags.length ? (
+                <span role='group' aria-label={t('Tags')}>
+                  <span title={tags.join(', ')}>
                     {tags.slice(0, 2).join(', ')}
                   </span>
-                  {tags.length > 2 && (
-                    <span
-                      className='bg-muted/50 text-muted-foreground shrink-0 rounded-md px-1.5 py-0.5 font-mono'
-                      title={tags.slice(2).join(', ')}
-                    >
-                      +{tags.length - 2}
-                    </span>
-                  )}
-                </div>
+                  {tags.length > 2 && <span>+{tags.length - 2}</span>}
+                </span>
+              ) : (
+                t('No tags')
               )}
             </div>
-
-            <p className='text-muted-foreground/90 mt-1 line-clamp-1 text-xs leading-5'>
-              {props.model.description || t('No description available.')}
-            </p>
           </div>
+          {endpoints.length > 0 && (
+            <div className='cv-endpoint'>
+              <span>{t('Endpoints')}</span>
+              <code title={endpoints.join(', ')}>
+                {endpoints.slice(0, 2).join(', ')}
+              </code>
+              {endpoints.length > 2 && <span>+{endpoints.length - 2}</span>}
+            </div>
+          )}
         </div>
-
-        {/* Zone 2: Endpoints & Groups */}
-        <div className='min-w-0'>
-          {groups.length > 0 || endpoints.length > 0 ? (
-            <dl className='flex flex-col gap-1.5 text-xs'>
-              {endpoints.length > 0 && (
-                <div className='flex min-w-0 items-center gap-1.5'>
-                  <dt className='text-muted-foreground/75 shrink-0 font-mono text-[10px] tracking-wider uppercase'>
-                    {t('Endpoints')}
-                  </dt>
-                  <dd className='flex min-w-0 items-center gap-1'>
-                    <span
-                      className='bg-muted/55 text-foreground/85 truncate rounded-md px-1.5 py-0.5 font-mono text-[11px]'
-                      title={endpoints.join(', ')}
-                    >
-                      {endpoints.slice(0, 2).join(', ')}
-                    </span>
-                    {endpoints.length > 2 && (
-                      <span
-                        className='text-muted-foreground shrink-0 font-mono text-[11px]'
-                        title={endpoints.slice(2).join(', ')}
-                      >
-                        +{endpoints.length - 2}
-                      </span>
-                    )}
-                  </dd>
-                </div>
-              )}
-              {groups.length > 0 && (
-                <div className='flex min-w-0 items-center gap-1.5'>
-                  <dt className='text-muted-foreground/75 shrink-0 font-mono text-[10px] tracking-wider uppercase'>
-                    {t('Groups')}
-                  </dt>
-                  <dd className='flex min-w-0 items-center gap-1'>
-                    <span
-                      className='text-foreground/85 truncate font-medium'
-                      title={groups.join(', ')}
-                    >
-                      {groups[0] === 'default' ? t('Default') : groups[0]}
-                    </span>
-                    {groups.length > 1 && (
-                      <span
-                        className='text-muted-foreground shrink-0 font-mono text-[11px]'
-                        title={groups.slice(1).join(', ')}
-                      >
-                        +{groups.length - 1}
-                      </span>
-                    )}
-                  </dd>
-                </div>
-              )}
-            </dl>
-          ) : (
-            <span className='text-muted-foreground/50 font-mono text-xs'>
-              —
+        <p className='m-description' title={model.description}>
+          {model.description || t('No description available.')}
+        </p>
+        {quote && (
+          <div className='fc-route'>
+            <span className='cv-key'>{t('Group')}</span>
+            {options.length > 1 && !props.selectedGroup ? (
+              <PublicPicker
+                group
+                value={quote.value}
+                change={choose}
+                label={`${t('Group')} ${name}`}
+                options={options}
+              />
+            ) : (
+              <span className='fc-fixed' title={quote.label}>
+                {quote.label}
+              </span>
+            )}
+            <span className='m-rate'>{quote.rate}</span>
+          </div>
+        )}
+      </div>
+      <div className='cv-price' role='group' aria-label={t('Pricing')}>
+        <div className='cv-bill'>
+          <span>{t(getBillingModeLabelKey(model))}</span>
+          {dynamicSummary?.providerCount && (
+            <span className='text-muted-foreground text-[11px] break-words'>
+              {t('{{count}} providers', {
+                count: dynamicSummary.providerCount,
+              })}
+              {dynamicSummary.hasUnconfiguredProviders &&
+                ` · ${t('Not configured for some providers')}`}
+            </span>
+          )}
+          {sharedUnit && (
+            <span>
+              {getCurrencyLabel()} / {tokenUnitLabel} tokens
             </span>
           )}
         </div>
-
-        {/* Zone 3: Dedicated Inset Pricing Ledger Capsule */}
-        <div
-          role='group'
-          aria-label={t('Pricing')}
-          className='pico-model-price-well flex min-w-0 flex-col gap-1.5 rounded-xl px-3.5 py-2.5'
-        >
-          <div className='flex flex-wrap items-center justify-between gap-2'>
-            <ModelBillingModeBadge model={props.model} appearance='caption' />
-            {dynamicSummary?.providerCount && (
-              <span className='text-muted-foreground text-[11px] break-words'>
-                {t('{{count}} providers', {
-                  count: dynamicSummary.providerCount,
-                })}
-                {dynamicSummary.hasUnconfiguredProviders &&
-                  ` · ${t('Not configured for some providers')}`}
-              </span>
-            )}
-          </div>
-          <div className='flex flex-wrap items-baseline gap-x-4 gap-y-1.5'>
-            {priceSummary}
-          </div>
-        </div>
-
-        {/* Zone 4: Live 24h Telemetry Strip */}
-        <div className='border-border/55 min-w-0 border-t pt-3 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-5'>
-          <ModelPerfBadge perf={props.perf} />
-        </div>
-
-        {/* Zone 5: Primary Action */}
-        <div className='flex shrink-0 items-center justify-end'>
-          <Button
-            variant='outline'
-            size='sm'
-            onClick={() => props.onClick(props.model.model_name || '')}
-            className='group/btn border-border/80 bg-background/75 hover:border-primary/45 hover:bg-primary/10 hover:text-primary h-8 gap-1 rounded-full px-3.5 text-xs font-medium transition-all duration-200'
-          >
-            {t('Details')}
-            <ChevronRight
-              aria-hidden
-              className='size-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5'
-            />
-          </Button>
-        </div>
+        <div className='m-prices'>{priceSummary}</div>
       </div>
-    </Card>
+      <ModelPerfBadge className='fc-status' perf={props.perf}>
+        <Button
+          variant='ghost'
+          className='pw-details'
+          aria-haspopup='dialog'
+          onClick={() => props.onClick(name)}
+        >
+          {t('Details')}
+          <ChevronRight size={13} aria-hidden />
+        </Button>
+      </ModelPerfBadge>
+    </article>
   )
 })

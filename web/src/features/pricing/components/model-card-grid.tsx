@@ -17,15 +17,17 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { memo, useMemo, useState } from 'react'
+import { ChevronDown } from 'lucide-react'
+import { memo, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
 import { getPerfMetricsSummary } from '@/features/performance-metrics/api'
+import { useMediaQuery } from '@/hooks'
 import { requireServerSuccess } from '@/lib/server-error-message'
 
-import { DEFAULT_PRICING_PAGE_SIZE, DEFAULT_TOKEN_UNIT } from '../constants'
+import { DEFAULT_TOKEN_UNIT } from '../constants'
+import type { GroupOption } from '../lib/catalog'
 import type { PricingModel, TokenUnit } from '../types'
 import { ModelCard } from './model-card'
 import type { ModelPerfBadgeData } from './model-perf-badge'
@@ -38,14 +40,32 @@ export interface ModelCardGridProps {
   tokenUnit?: TokenUnit
   showRechargePrice?: boolean
   selectedGroup?: string
+  filterKey?: string
+  grid?: boolean
+  options?: Map<string, GroupOption[]>
+  choices?: Record<string, string>
+  onChoose?: (modelName: string, group: string) => void
 }
 
 export const ModelCardGrid = memo(function ModelCardGrid(
   props: ModelCardGridProps
 ) {
+  const narrow = useMediaQuery('(max-width: 505px)')
+  const pageSize = narrow ? 6 : 12
+  return (
+    <CardPage
+      key={JSON.stringify([props.filterKey, pageSize])}
+      {...props}
+      pageSize={pageSize}
+    />
+  )
+})
+
+function CardPage(props: ModelCardGridProps & { pageSize: number }) {
   const { t } = useTranslation()
+  const list = useRef<HTMLDivElement>(null)
   const [page, setPage] = useState(1)
-  const pageSize = DEFAULT_PRICING_PAGE_SIZE
+  const { pageSize } = props
   const tokenUnit = props.tokenUnit ?? DEFAULT_TOKEN_UNIT
   const totalPages = Math.max(1, Math.ceil(props.models.length / pageSize))
   const currentPage = Math.min(page, totalPages)
@@ -91,9 +111,24 @@ export const ModelCardGrid = memo(function ModelCardGrid(
     return null
   }
 
+  const count = Math.min(pageSize === 6 ? 3 : 5, totalPages)
+  const first = Math.max(
+    1,
+    Math.min(totalPages - count + 1, currentPage - Math.floor(count / 2))
+  )
+  function go(next: number) {
+    setPage(next)
+    if (list.current && list.current.getBoundingClientRect().top < 0) {
+      list.current.scrollIntoView({ block: 'start' })
+    }
+  }
   return (
-    <div className='flex flex-col gap-4 sm:gap-5'>
-      <div className='grid grid-cols-1 gap-3'>
+    <>
+      <div
+        ref={list}
+        key={String(props.grid)}
+        className={`m-cardgrid cv-changed ${props.grid ? 'cv-grid' : 'cv-list'}`}
+      >
         {pagedModels.map((model) => (
           <ModelCard
             key={model.id ?? model.model_name}
@@ -103,48 +138,50 @@ export const ModelCardGrid = memo(function ModelCardGrid(
             usdExchangeRate={props.usdExchangeRate}
             showRechargePrice={props.showRechargePrice}
             selectedGroup={props.selectedGroup}
+            options={props.options?.get(model.model_name)}
+            choice={props.choices?.[model.model_name]}
+            onChoose={props.onChoose}
             perf={perfMap.get(model.model_name || '')}
             onClick={props.onModelClick}
           />
         ))}
       </div>
 
-      {totalPages > 1 && (
-        <div className='pico-surface-panel text-muted-foreground flex flex-col items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm sm:flex-row'>
-          <p className='text-muted-foreground font-mono text-xs tabular-nums'>
-            {t('Page {{current}} of {{total}}', {
-              current: currentPage,
-              total: totalPages,
-            })}
-          </p>
-          <div className='flex items-center gap-2'>
+      <nav className='pw-pages' aria-label={t('Pagination')}>
+        <span>{t('Prices include the group multiplier.')}</span>
+        {totalPages > 1 && (
+          <div>
             <Button
-              type='button'
-              variant='outline'
-              size='sm'
-              onClick={() => setPage((current) => Math.max(1, current - 1))}
-              disabled={currentPage <= 1}
-              className='gap-1.5 rounded-xl'
+              variant='ghost'
+              className='pw-prev'
+              disabled={currentPage === 1}
+              onClick={() => go(currentPage - 1)}
+              aria-label={t('Previous page')}
             >
-              <ChevronLeft className='size-4' />
-              {t('Previous page')}
+              <ChevronDown size={14} />
             </Button>
+            {Array.from({ length: count }, (_, j) => j + first).map((n) => (
+              <Button
+                variant='ghost'
+                key={n}
+                aria-current={currentPage === n ? 'page' : undefined}
+                onClick={() => go(n)}
+              >
+                {n}
+              </Button>
+            ))}
             <Button
-              type='button'
-              variant='outline'
-              size='sm'
-              onClick={() =>
-                setPage((current) => Math.min(totalPages, current + 1))
-              }
+              variant='ghost'
+              className='pw-next'
               disabled={currentPage >= totalPages}
-              className='gap-1.5 rounded-xl'
+              onClick={() => go(currentPage + 1)}
+              aria-label={t('Next page')}
             >
-              {t('Next page')}
-              <ChevronRight className='size-4' />
+              <ChevronDown size={14} />
             </Button>
           </div>
-        </div>
-      )}
-    </div>
+        )}
+      </nav>
+    </>
   )
-})
+}

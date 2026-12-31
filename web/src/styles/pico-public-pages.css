@@ -48,8 +48,10 @@ html.dark .pico-public:has(.pico-fusion-public) {
   --terracotta-soft: #d97757;
   --hairline: #1414141f;
   --wrap: 1180px;
-  --serif: "Newsreader", "Noto Serif SC", "Songti SC", Georgia, serif;
-  --sans: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --serif: 'Newsreader', 'Noto Serif SC', 'Songti SC', Georgia, serif;
+  --sans:
+    'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+    sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --background: #edebe6;
   --foreground: #141414;
@@ -150,7 +152,9 @@ html.dark .pico-public:has(.pico-fusion-public) {
   border: 1px solid #ddd9d0;
   border-radius: 0.65rem;
   background: var(--surface);
-  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.06), 0 8px 10px -6px rgb(0 0 0 / 0.04);
+  box-shadow:
+    0 20px 25px -5px rgb(0 0 0 / 0.06),
+    0 8px 10px -6px rgb(0 0 0 / 0.04);
 }
 
 .pico-fusion-public .pico-provider-pill {
@@ -224,7 +228,7 @@ html.dark .pico-public:has(.pico-fusion-public) {
 }
 
 .pico-rankings-tabs button[aria-selected='true']::after {
-  content: "";
+  content: '';
   position: absolute;
   right: 0;
   bottom: -1px;
@@ -306,4 +310,46 @@ html.dark .pico-public:has(.pico-fusion-public) {
   border-radius: 0.45rem;
   background: #f4f2ed;
   box-shadow: none;
+}
+
+html.dark:has(.pricing-classic, .pico-fusion-public, .pico-auth-gateway),
+html.dark
+  :is(body, .pico-public):has(
+    .pricing-classic,
+    .pico-fusion-public,
+    .pico-auth-gateway
+  ) {
+  color-scheme: dark;
+  color: #f7f3ed !important;
+  background: #201f1e !important;
+}
+html.dark
+  :is(
+    .pricing-classic,
+    .pico-fusion-public,
+    .pico-fusion-public-drawer,
+    .pico-auth-gateway
+  ) {
+  color-scheme: dark;
+  --paper: #201f1e;
+  --sheet: #252422;
+  --surface: #2b2926;
+  --ink: #f7f3ed;
+  --muted: #c6bfb5;
+  --terracotta: #f08d6b;
+  --terracotta-hover: #ffab85;
+  --terracotta-soft: #efa88a;
+  --hairline: #ffffff24;
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --primary: var(--terracotta);
+  --primary-foreground: #211914;
+  --muted-foreground: var(--muted);
+  --border: var(--hairline);
+  --input: #504c45;
+  --ring: var(--terracotta);
+  --accent: #3c3834;
+  --accent-foreground: var(--ink);
 }

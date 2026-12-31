@@ -94,9 +94,9 @@ function SelectContent({
   align = 'center',
   alignOffset = 0,
   alignItemWithTrigger = true,
+  portaled = false,
   ...props
-}: SelectPrimitive.Popup.Props &
-  Pick<
+}: SelectPrimitive.Popup.Props & { portaled?: boolean } & Pick<
     SelectPrimitive.Positioner.Props,
     'align' | 'alignOffset' | 'side' | 'sideOffset' | 'alignItemWithTrigger'
   >) {
@@ -128,7 +128,7 @@ function SelectContent({
     </SelectPrimitive.Positioner>
   )
 
-  if (isMobile) {
+  if (isMobile && !portaled) {
     return content
   }
 

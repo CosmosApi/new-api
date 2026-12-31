@@ -76,7 +76,7 @@ export function useFilters(models: PricingModel[]) {
   const quotaTypeFilter = filterState.quotaType || QUOTA_TYPES.ALL
   const endpointTypeFilter = filterState.endpointType || ENDPOINT_TYPES.ALL
   const tagFilter = filterState.tag || FILTER_ALL
-  const tokenUnit: TokenUnit = DEFAULT_TOKEN_UNIT
+  const tokenUnit = filterState.tokenUnit ?? DEFAULT_TOKEN_UNIT
   const viewMode = normalizeViewMode(filterState.view)
   const showRechargePrice = false
 
@@ -151,7 +151,8 @@ export function useFilters(models: PricingModel[]) {
     return filterAndSortModels(models, {
       search: debouncedSearchInput,
       vendor: vendorFilter,
-      group: groupFilter,
+      // Apply the group after building the series index so all siblings remain visible.
+      group: FILTER_ALL,
       quotaType: quotaTypeFilter,
       endpointType: endpointTypeFilter,
       tag: tagFilter,
@@ -161,7 +162,6 @@ export function useFilters(models: PricingModel[]) {
     models,
     debouncedSearchInput,
     vendorFilter,
-    groupFilter,
     quotaTypeFilter,
     endpointTypeFilter,
     tagFilter,

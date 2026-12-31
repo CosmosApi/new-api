@@ -1,0 +1,253 @@
+/* Popups are portaled outside page and card stacking contexts. */
+.cv-pick-layer,
+.pico-rebuild-home .prm-pick {
+  color-scheme: light;
+  --prm-base: light-dark(#eeebe5, #201f1d);
+  --prm-paper: light-dark(#f9f7f2, #2a2926);
+  --prm-field: light-dark(#fffdf9, #353430);
+  --prm-soft: light-dark(#ebe8e1, #383632);
+  --prm-rule: light-dark(#d9d4cb, #45433e);
+  --prm-rule2: light-dark(#e5e0d7, #3c3b37);
+  --prm-ink: light-dark(#201e1a, #f5f2ea);
+  --prm-sub: light-dark(#645f57, #c6c0b5);
+  --prm-dim: light-dark(#746e65, #b9b1a6);
+  --prm-ember: light-dark(#c8603c, #f18b64);
+  --prm-type: light-dark(#a64322, #ffaa84);
+  --prm-on: light-dark(#fff8e9, #26190e);
+  --prm-paint: light-dark(#b84d28, #ff9c74);
+  --prm-blush: light-dark(#f7e6da, #4c3126);
+  --prm-faint: light-dark(#eac2ab, #8b5138);
+  --prm-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --prm-touch: 0px;
+}
+@media (pointer: coarse) {
+  .cv-pick-layer,
+  .pico-rebuild-home .prm-pick {
+    --prm-touch: 44px;
+  }
+}
+.prm-pick {
+  cursor: pointer;
+}
+.prm-pick[aria-expanded='true'] .prm-chevron {
+  transform: rotate(180deg);
+}
+.pico-rebuild-home .prm-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: max(36px, var(--prm-touch));
+  min-width: 0;
+  max-width: 100%;
+  padding: 7px 11px;
+  background: var(--surface);
+  border-radius: 8px;
+  border: 1px solid var(--prm-rule);
+  color: var(--ink);
+  font:
+    500 13px/1.45 Inter,
+    var(--sans);
+}
+.pico-rebuild-home .prm-pick .cv-pick-value {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pico-rebuild-home .prm-pick:hover {
+  border-color: var(--prm-ember);
+}
+.pico-rebuild-home .prm-pick.pw-picked {
+  color: var(--prm-type);
+  background: var(--prm-blush);
+  border-color: var(--prm-faint);
+}
+@media (max-width: 540px) {
+  .pico-rebuild-home .prm-pick {
+    gap: 5px;
+    padding-inline: 7px;
+    font-size: 12px;
+  }
+}
+
+:is(.pricing-series, .pico-rebuild-home) .prm-pick .cv-pick-value {
+  min-width: 0;
+  color: inherit;
+  font-weight: inherit;
+}
+:is(.pricing-series, .pico-rebuild-home) .prm-pick .prm-chevron {
+  color: var(--prm-dim);
+  flex: none;
+}
+:is(.pricing-series, .pico-rebuild-home)
+  .prm-pick:focus:not(:focus-visible, [data-popup-open], :hover) {
+  border-color: var(--prm-rule);
+  box-shadow: none;
+}
+:is(.pricing-series, .pico-rebuild-home)
+  .prm-pick.pw-picked:focus:not(:focus-visible, [data-popup-open], :hover) {
+  border-color: var(--prm-faint);
+}
+:is(.pricing-series, .pico-rebuild-home)
+  .prm-pick:is([data-popup-open], :focus-visible),
+.pricing-series
+  .m-modelcard
+  .fc-route
+  .fc-select:is([data-popup-open], :focus-visible) {
+  outline: none;
+  color: var(--prm-type);
+  background: var(--prm-field);
+  border-color: var(--prm-ember);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--prm-faint) 45%, transparent);
+}
+:is(.pricing-series, .pico-rebuild-home)
+  .prm-pick:is([data-popup-open], :hover, .pw-picked)
+  .prm-chevron {
+  color: var(--prm-type);
+}
+.cv-pick-layer {
+  font:
+    13px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  z-index: 25;
+  width: max-content;
+  min-width: min(max(172px, var(--anchor-width)), 100vw - 20px);
+  max-width: min(var(--available-width, 100vw), 100vw - 20px);
+}
+.cv-pick-layer.cv-pick-groups {
+  width: max(294px, var(--anchor-width));
+}
+.cv-pick-layer[data-anchor-hidden] {
+  visibility: hidden;
+}
+.cv-pick-menu {
+  background: var(--prm-field);
+  border: 1px solid var(--prm-rule);
+  border-radius: 12px;
+  color: var(--prm-ink);
+  box-shadow:
+    0 14px 36px -10px light-dark(#35250f33, #0009),
+    0 3px 8px -3px light-dark(#35250f16, #0005);
+  transform-origin: var(--transform-origin);
+}
+.cv-pick-menu [role='listbox'] {
+  max-height: min(340px, var(--available-height, 342px) - 2px);
+  padding: 5px;
+  border-radius: inherit;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scroll-padding-block: 5px;
+}
+.cv-pick-option {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 3px 9px;
+  cursor: pointer;
+  border-radius: 7px;
+  min-height: max(36px, var(--prm-touch));
+  padding: 8px 10px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  font-weight: 500;
+  user-select: none;
+}
+.cv-pick-option:not([data-icon]) {
+  grid-template-columns: minmax(0, 1fr) 16px;
+}
+.cv-pick-option[data-rate]:not([data-icon]) {
+  grid-template-columns: minmax(0, 1fr) max-content 16px;
+}
+.cv-pick-option svg {
+  color: var(--prm-sub);
+}
+.cv-pick-option[data-selected] {
+  color: var(--prm-type);
+  background: var(--prm-blush);
+  font-weight: 650;
+}
+.cv-pick-option[data-highlighted]:not([data-selected]) {
+  background: color-mix(in srgb, var(--prm-soft) 70%, var(--prm-paper));
+}
+.cv-pick-option:is([data-highlighted], [data-selected]) svg {
+  color: var(--prm-type);
+}
+.cv-pick-option:focus-visible {
+  outline: 1px solid var(--prm-ember);
+  outline-offset: -1px;
+}
+
+.cv-pick-groups .cv-pick-option {
+  grid-template-columns: minmax(0, 1fr) max-content 16px;
+  padding-block: 10px;
+}
+.cv-pick-groups .cv-pick-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.cv-pick-rate {
+  font: 600 11.5px/1.45 var(--prm-mono);
+  padding: 2px 6px;
+  border-radius: 5px;
+  color: var(--prm-sub);
+  background: var(--prm-soft);
+}
+.cv-pick-option[data-selected] .cv-pick-rate {
+  background: var(--prm-paint);
+  color: var(--prm-on);
+}
+.cv-pick-note {
+  grid-column: 1 / -1;
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--prm-sub);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.pricing-series, .pico-rebuild-home) .prm-pick .prm-chevron {
+    transition: transform 0.18s ease;
+  }
+  .cv-pick-menu {
+    transition:
+      transform 0.16s ease-out,
+      opacity 0.14s ease-out;
+  }
+  .cv-pick-menu:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+html.dark :is(.cv-pick-layer, .pico-rebuild-home .prm-pick) {
+  color-scheme: dark;
+}
+.prm-pick[data-slot='select-trigger'] {
+  height: auto;
+}
+.prm-pick > svg:last-child {
+  display: none;
+}
+.prm-pick .cv-pick-value {
+  flex: 0 1 auto;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cv-pick-option [data-slot='select-item-text'] {
+  display: contents;
+  white-space: normal;
+}
+.cv-pick-option [data-slot='select-item-text'] + span {
+  position: static;
+  grid-column: -2;
+  grid-row: 1;
+  color: var(--prm-type);
+}
+.cv-pick-name,
+.cv-pick-note {
+  overflow-wrap: anywhere;
+}

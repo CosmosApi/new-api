@@ -255,7 +255,7 @@ describe('model cards', () => {
     expect(within(idle).getByText('—t/s')).toBeVisible()
   })
 
-  it('keeps group, endpoint and tag overflow counts with their own metadata', () => {
+  it('exposes all group options and retains endpoint and tag overflow counts', async () => {
     const groups = ['default-with-a-long-group-name', 'premium', 'internal']
     const endpoints = ['openai-response', 'openai', 'claude', 'gemini', 'jina']
     const tags = [
@@ -277,17 +277,21 @@ describe('model cards', () => {
       />
     )
 
-    const groupField = screen.getByText('Groups').parentElement
+    const groupField = screen.getByRole('combobox')
     const endpointField = screen.getByText('Endpoints').parentElement
     if (!groupField || !endpointField) {
       throw new Error('Expected labeled group and endpoint fields')
     }
     const tagField = screen.getByRole('group', { name: 'Tags' })
-    expect(within(groupField).getByText(groups[0])).toBeVisible()
-    expect(within(groupField).getByText('+2')).toHaveAttribute(
-      'title',
-      groups.slice(1).join(', ')
-    )
+    expect(groupField).toHaveTextContent(groups[0])
+    fireEvent.keyDown(groupField, { key: 'ArrowDown' })
+    await waitFor(() => {
+      for (const group of groups) {
+        expect(
+          screen.getByRole('option', { name: new RegExp(group) })
+        ).toBeVisible()
+      }
+    })
     expect(
       within(endpointField).getByText('openai-response, openai')
     ).toHaveAttribute('title', endpoints.join(', '))
@@ -631,7 +635,7 @@ describe('model cards', () => {
     const request = vi.spyOn(api, 'get').mockResolvedValue({
       data: { success: true, data: { models: [] } },
     })
-    const models = Array.from({ length: 21 }, (_, index) =>
+    const models = Array.from({ length: 13 }, (_, index) =>
       pricingModel({ id: index + 1, model_name: `model-${index + 1}` })
     )
     const user = userEvent.setup()
@@ -641,19 +645,19 @@ describe('model cards', () => {
       </QueryClientProvider>
     )
     expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled()
-    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(20)
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(12)
     expect(request).toHaveBeenCalledWith('/api/perf-metrics/summary', {
       params: {
         hours: 24,
-        recent_model: models.slice(0, 20).map((model) => model.model_name),
+        recent_model: models.slice(0, 12).map((model) => model.model_name),
       },
       paramsSerializer: { indexes: null },
     })
     await user.click(screen.getByRole('button', { name: 'Next page' }))
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(1)
-    expect(screen.getByRole('heading', { name: 'model-21' })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'model-13' })).toBeVisible()
     expect(request).toHaveBeenLastCalledWith('/api/perf-metrics/summary', {
-      params: { hours: 24, recent_model: ['model-21'] },
+      params: { hours: 24, recent_model: ['model-13'] },
       paramsSerializer: { indexes: null },
     })
     expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled()
@@ -661,21 +665,55 @@ describe('model cards', () => {
     expect(screen.getByRole('heading', { name: 'model-1' })).toBeVisible()
   })
 
-  it('renders model cards as a full-width single-column horizontal strip list', () => {
-    queryClient.setQueryData(['perf-metrics-summary', 24, ['example-model']], {
-      success: true,
-      data: { models: [] },
+  it('uses six cards per page on small screens and restores the first page when filters change', async () => {
+    const original = window.matchMedia
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      ...original(query),
+      matches: true,
+    }))
+    vi.spyOn(api, 'get').mockResolvedValue({
+      data: { success: true, data: { models: [] } },
     })
-    render(
+    const models = Array.from({ length: 7 }, (_, i) =>
+      pricingModel({ id: i, model_name: `item-${i}` })
+    )
+    const grid = (filterKey: string) => (
       <QueryClientProvider client={queryClient}>
-        <ModelCardGrid models={[pricingModel()]} onModelClick={vi.fn()} />
+        <ModelCardGrid
+          models={models}
+          onModelClick={vi.fn()}
+          filterKey={filterKey}
+        />
       </QueryClientProvider>
     )
-    const card = screen
-      .getByRole('heading', { name: 'example-model' })
-      .closest('.pico-model-strip')
-    expect(card?.parentElement).toHaveClass('grid-cols-1')
-    expect(card?.parentElement).not.toHaveClass('xl:grid-cols-3')
+    const user = userEvent.setup()
+    const { rerender } = render(grid('all'))
+    expect(screen.getAllByRole('article')).toHaveLength(6)
+    await user.click(screen.getByRole('button', { name: 'Next page' }))
+    expect(screen.getByRole('heading', { name: 'item-6' })).toBeVisible()
+    rerender(grid('new'))
+    expect(screen.getByRole('heading', { name: 'item-0' })).toBeVisible()
+  })
+
+  it('changes only the chosen card price and keeps model and group descriptions distinct', async () => {
+    const user = userEvent.setup()
+    render(
+      <ModelCard
+        model={pricingModel({ description: 'Model summary' })}
+        onClick={vi.fn()}
+        usableGroup={{ default: 'Shared access', premium: 'Priority access' }}
+      />
+    )
+    const group = screen.getByRole('combobox')
+    expect(
+      screen.getByText('Model summary').compareDocumentPosition(group) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+    await user.click(group)
+    await user.click(await screen.findByText('Priority access'))
+    expect(group).toHaveTextContent('premium')
+    expect(screen.getByText('Input').parentElement).toHaveTextContent('$6')
+    expect(screen.getByText('Model summary')).toBeVisible()
   })
 
   it('shows only sparse valid samples in chronological order without placeholder bars', () => {

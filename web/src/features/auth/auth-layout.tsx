@@ -18,9 +18,10 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
 import { Activity, Lock, Route } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { ThemeSwitch } from '@/components/theme-switch'
 import { FusionWordmark } from '@/features/home/components/fusion/fusion-wordmark'
 import { usePublicLanguage } from '@/hooks/use-public-language'
 
@@ -32,6 +33,7 @@ type AuthLayoutProps = {
 }
 
 function AccountBrand() {
+  const [year] = useState(() => new Date().getFullYear())
   const zh = usePublicLanguage() === 'zh'
   return (
     <>
@@ -62,7 +64,7 @@ function AccountBrand() {
         </div>
       </div>
       <div className='account-legal' data-auth-visual>
-        <span>© {new Date().getFullYear()} Pico Router</span>
+        <span>© {year} Pico Router</span>
         <Link to='/user-agreement'>{zh ? '用户协议' : 'Terms'}</Link>
         <Link to='/privacy-policy'>{zh ? '隐私政策' : 'Privacy'}</Link>
       </div>
@@ -155,9 +157,12 @@ export function AuthLayout({ children, account = false }: AuthLayoutProps) {
       </div>
       <main className='pico-auth-shell'>
         <section className='pico-auth-brand-panel'>
-          <Link to='/' className='pico-auth-brand' data-auth-brand>
-            <FusionWordmark />
-          </Link>
+          <div className={account ? 'account-brand-row' : 'contents'}>
+            <Link to='/' className='pico-auth-brand' data-auth-brand>
+              <FusionWordmark />
+            </Link>
+            {account && <ThemeSwitch />}
+          </div>
           {account ? (
             <AccountBrand />
           ) : (

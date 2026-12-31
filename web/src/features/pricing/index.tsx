@@ -16,31 +16,40 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Layers, Sparkles } from 'lucide-react'
-import { useCallback, useMemo, useState } from 'react'
+import { Gauge, Layers, LayoutGrid, Rows2, X } from 'lucide-react'
+import { type CSSProperties, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PublicLayout } from '@/components/layout'
 import { PublicFusionFooter } from '@/components/layout/components/public-fusion-footer'
-import { PublicKicker } from '@/components/layout/components/public-kicker'
 import { PageTransition } from '@/components/page-transition'
+import { PublicPicker } from '@/components/public-picker'
+import { Button } from '@/components/ui/button'
 import { toIntlLocale } from '@/i18n/languages'
 import { formatNumber } from '@/lib/format'
-import { getLobeIcon } from '@/lib/lobe-icon'
-import { cn } from '@/lib/utils'
 
 import {
-  EmptyState,
   LoadingSkeleton,
   ModelCardGrid,
   ModelDetailsDrawer,
-  PricingTable,
-  PricingToolbar,
   SearchBar,
 } from './components'
-import { EXCLUDED_GROUPS, FILTER_ALL, VIEW_MODES } from './constants'
+import { CatalogRail, VendorIcon } from './components/catalog-rail'
+import {
+  FILTER_ALL,
+  getQuotaTypeLabels,
+  QUOTA_TYPES,
+  VIEW_MODES,
+} from './constants'
 import { useFilters } from './hooks/use-filters'
 import { usePricingData } from './hooks/use-pricing-data'
+import {
+  catalogGroups,
+  catalogMetrics,
+  matchingGroup,
+  vendorStyle,
+  type CatalogSelection,
+} from './lib/catalog'
 
 export function Pricing() {
   const { t, i18n } = useTranslation()
@@ -48,353 +57,394 @@ export function Pricing() {
   const [selectedModelName, setSelectedModelName] = useState<string | null>(
     null
   )
-
+  const [ratio, setRatio] = useState<number | null>(null)
+  const [groupVendor, setGroupVendor] = useState<string>()
+  const [choices, setChoices] = useState<Record<string, string>>({})
   const {
     models,
-    vendors,
     groupRatio,
     usableGroup,
     endpointMap,
     autoGroups,
     isLoading,
+    error,
+    refetch,
     priceRate,
     usdExchangeRate,
   } = usePricingData()
-
   const {
     searchInput,
-    sortBy,
     vendorFilter,
     groupFilter,
     quotaTypeFilter,
-    endpointTypeFilter,
     tagFilter,
     tokenUnit,
     viewMode,
     showRechargePrice,
     setSearchInput,
-    setSortBy,
     setVendorFilter,
     setGroupFilter,
     setQuotaTypeFilter,
-    setEndpointTypeFilter,
     setTagFilter,
     setTokenUnit,
     setViewMode,
-    setShowRechargePrice,
     filteredModels,
-    hasActiveFilters,
-    activeFilterCount,
     availableTags,
     clearFilters,
     clearSearch,
-  } = useFilters(models || [])
-
-  const handleModelClick = useCallback(
-    (modelName: string) => {
-      setSelectedModelName(modelName)
-    },
-    [setSelectedModelName]
+  } = useFilters(models)
+  const grid = viewMode === VIEW_MODES.TABLE
+  const selected =
+    groupFilter === FILTER_ALL
+      ? undefined
+      : { vendor: groupVendor, group: groupFilter }
+  const metrics = useMemo(
+    () => catalogMetrics(models, usableGroup),
+    [models, usableGroup]
   )
-
-  const selectedModel = useMemo(
-    () =>
-      selectedModelName
-        ? (models || []).find(
-            (model) => model.model_name === selectedModelName
-          ) || null
-        : null,
-    [models, selectedModelName]
+  const catalog = useMemo(
+    () => catalogGroups(filteredModels, usableGroup, ratio),
+    [filteredModels, usableGroup, ratio]
   )
-
-  const availableGroups = useMemo(
-    () =>
-      Object.keys(usableGroup || {}).filter(
-        (g) => !EXCLUDED_GROUPS.includes(g)
-      ),
-    [usableGroup]
-  )
-
-  const catalogMetrics = useMemo(() => {
-    const list = models || []
-    const vendorCounts = new Map<string, number>()
-    const endpointSet = new Set<string>()
-    for (const model of list) {
-      if (model.vendor_name) {
-        vendorCounts.set(
-          model.vendor_name,
-          (vendorCounts.get(model.vendor_name) ?? 0) + 1
+  const rows = selected
+    ? catalog.eligible.filter((model) =>
+        matchingGroup(
+          model,
+          selected,
+          catalog.options.get(model.model_name) ?? []
         )
-      }
-      for (const ep of model.supported_endpoint_types ?? []) {
-        endpointSet.add(ep)
-      }
+      )
+    : catalog.eligible
+  const selectedModel = rows.find(
+    (model) => model.model_name === selectedModelName
+  )
+  const quotaLabels = getQuotaTypeLabels(t)
+  const preferredGroup =
+    selected?.group ?? (selectedModel && choices[selectedModel.model_name])
+  const detailGroups = useMemo(() => {
+    if (!preferredGroup || !Object.hasOwn(usableGroup, preferredGroup)) {
+      return usableGroup
     }
-    const vendorPills = (vendors || [])
-      .map((vendor) => ({
-        name: vendor.name,
-        icon: vendor.icon,
-        count: vendorCounts.get(vendor.name) ?? 0,
-      }))
-      .filter((vendor) => vendor.count > 0)
-      .sort((a, b) => b.count - a.count)
-
-    return {
-      totalModels: list.length,
-      activeVendorCount: vendorCounts.size,
-      endpointCount: endpointSet.size,
-      vendorPills,
+    return { [preferredGroup]: usableGroup[preferredGroup], ...usableGroup }
+  }, [preferredGroup, usableGroup])
+  function selectGroup(next?: CatalogSelection) {
+    setGroupVendor(next?.vendor)
+    setGroupFilter(next?.group ?? FILTER_ALL)
+  }
+  function selectVendor(name: string) {
+    const next = vendorFilter === name ? FILTER_ALL : name
+    setVendorFilter(next)
+    if (
+      ratio !== null &&
+      next !== FILTER_ALL &&
+      !metrics.vendors.get(next)?.rates.has(ratio)
+    ) {
+      setRatio(null)
     }
-  }, [models, vendors])
-
-  const handleClearAll = useCallback(() => {
+    selectGroup()
+  }
+  function reset() {
     clearFilters()
     clearSearch()
-  }, [clearFilters, clearSearch])
-
-  const renderPricingContent = () => {
-    if (filteredModels.length === 0) {
-      return (
-        <EmptyState
-          searchQuery={searchInput}
-          hasActiveFilters={hasActiveFilters}
-          onClearFilters={handleClearAll}
-        />
-      )
-    }
-
-    if (viewMode === VIEW_MODES.CARD) {
-      return (
-        <ModelCardGrid
-          models={filteredModels}
-          onModelClick={handleModelClick}
-          priceRate={priceRate}
-          usdExchangeRate={usdExchangeRate}
-          tokenUnit={tokenUnit}
-          showRechargePrice={showRechargePrice}
-          selectedGroup={groupFilter}
-        />
-      )
-    }
-
-    return (
-      <PricingTable
-        models={filteredModels}
-        priceRate={priceRate}
-        usdExchangeRate={usdExchangeRate}
-        tokenUnit={tokenUnit}
-        showRechargePrice={showRechargePrice}
-        selectedGroup={groupFilter}
-        onModelClick={handleModelClick}
-      />
-    )
+    setRatio(null)
+    setGroupVendor(undefined)
   }
-
-  if (isLoading) {
-    return (
-      <PublicLayout showMainContainer={false}>
-        <div
-          id='top'
-          className='pico-fusion-public mx-auto w-full max-w-[1440px] px-4 pt-20 pb-12 sm:px-6 lg:px-8'
-        >
-          <LoadingSkeleton viewMode={viewMode} />
-        </div>
-      </PublicLayout>
-    )
-  }
-
   return (
-    <PublicLayout showMainContainer={false}>
-      <PageTransition
-        appearance='public'
-        id='top'
-        className='pico-fusion-public relative mx-auto w-full max-w-[1440px] px-4 pt-20 pb-14 sm:px-6 sm:pt-24 lg:px-8'
-      >
-        <header className='mb-6 border-b border-[color:var(--hairline)] pb-6 sm:mb-7 sm:pb-7'>
-          <div className='flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between'>
-            <div className='max-w-2xl'>
-              <PublicKicker>Pico Router / {t('Model Square')}</PublicKicker>
-              <h1 className='pico-public-title'>{t('Model Square')}</h1>
-              <p className='pico-public-lead'>
-                {t(
-                  'Discover curated AI models, compare pricing and capabilities, and choose the right model for every scenario.'
-                )}
-              </p>
-            </div>
-
-            <dl className='pico-public-stats w-full lg:w-auto'>
-              <div>
-                <dt>{t('Models')}</dt>
-                <dd>{formatNumber(catalogMetrics.totalModels, locale)}</dd>
-              </div>
-              <div>
-                <dt>{t('Vendors')}</dt>
-                <dd>
-                  {formatNumber(catalogMetrics.activeVendorCount, locale)}
-                </dd>
-              </div>
-              <div>
-                <dt>{t('Endpoints')}</dt>
-                <dd>{formatNumber(catalogMetrics.endpointCount, locale)}</dd>
-              </div>
-            </dl>
-          </div>
-
-          {/* Search + Full Manufacturer / Vendor Filter Dock */}
-          <div className='mt-6 space-y-4'>
-            <SearchBar
-              value={searchInput}
-              onChange={setSearchInput}
-              onClear={clearSearch}
-              placeholder={t(
-                'Search model name, provider, endpoint, or tag...'
-              )}
-              className='max-w-2xl'
-            />
-
-            {catalogMetrics.vendorPills.length > 0 && (
-              <div
-                role='group'
-                aria-label={t('All Vendors')}
-                className='flex flex-wrap items-center gap-2'
-              >
-                <button
-                  type='button'
-                  data-active={vendorFilter === FILTER_ALL}
-                  aria-pressed={vendorFilter === FILTER_ALL}
-                  onClick={() => setVendorFilter(FILTER_ALL)}
-                  className={cn(
-                    'pico-provider-pill inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-full px-3.5 text-xs font-medium',
-                    vendorFilter === FILTER_ALL
-                      ? 'text-foreground'
-                      : 'text-muted-foreground hover:text-foreground'
+    <PublicLayout showMainContainer={false} disableAmbientBackdrop>
+      <PageTransition appearance='public' id='top'>
+        <main className='pricing-series pricing-classic'>
+          <div className='pw-cap'>
+            <div className='pw-hero'>
+              <div className='pw-intro'>
+                <div className='prm-overline'>
+                  PICO ROUTER <span>/</span> {t('Model Square')}
+                </div>
+                <h1 className='pw-title'>{t('Model Square')}</h1>
+                <p>
+                  {t(
+                    'Filter by group and compare model pricing and performance.'
                   )}
+                </p>
+              </div>
+              <div className='pw-metrics'>
+                <div>
+                  {t('Models')}
+                  <b>{formatNumber(models.length, locale)}</b>
+                </div>
+                <div>
+                  {t('Vendors')}
+                  <b>{formatNumber(metrics.vendors.size, locale)}</b>
+                </div>
+                <div>
+                  {t('Endpoints')}
+                  <b>{formatNumber(metrics.endpoints.size, locale)}</b>
+                </div>
+              </div>
+            </div>
+            <div className='cv-find'>
+              <SearchBar
+                value={searchInput}
+                onChange={(next) => {
+                  setSearchInput(next)
+                  selectGroup()
+                }}
+                onClear={() => {
+                  clearSearch()
+                  selectGroup()
+                }}
+                placeholder={t(
+                  'Search model name, provider, endpoint, or tag...'
+                )}
+              />
+            </div>
+            <div className='m-filter'>
+              <div className='sr-matrix' role='group' aria-label={t('Vendors')}>
+                <Button
+                  variant='ghost'
+                  className='pw-series'
+                  aria-pressed={vendorFilter === FILTER_ALL}
+                  onClick={() => selectVendor(FILTER_ALL)}
+                  style={{ '--sr-hue': 'var(--prm-ember)' } as CSSProperties}
                 >
-                  <Sparkles
-                    aria-hidden
-                    className={cn(
-                      'size-3.5',
-                      vendorFilter === FILTER_ALL
-                        ? 'text-primary'
-                        : 'text-muted-foreground'
-                    )}
-                  />
-                  <span>{t('All')}</span>
-                  <span
-                    className={cn(
-                      'rounded-full px-1.5 py-0.5 font-mono text-[11px] tabular-nums',
-                      vendorFilter === FILTER_ALL
-                        ? 'bg-primary/15 text-primary'
-                        : 'bg-muted/80 text-muted-foreground'
-                    )}
-                  >
-                    {formatNumber(catalogMetrics.totalModels, locale)}
+                  <span className='sr-icon'>
+                    <Layers size={18} className='prm-glyph' />
                   </span>
-                </button>
-
-                {catalogMetrics.vendorPills.map((vendor) => {
-                  const active = vendorFilter === vendor.name
-                  return (
-                    <button
-                      key={vendor.name}
-                      type='button'
-                      data-active={active}
-                      aria-pressed={active}
-                      onClick={() =>
-                        setVendorFilter(active ? FILTER_ALL : vendor.name)
+                  <span className='sr-name'>{t('All')}</span>
+                  <span className='sr-count'>{models.length}</span>
+                </Button>
+                {Array.from(metrics.vendors, ([name, vendor]) => (
+                  <Button
+                    variant='ghost'
+                    key={name}
+                    className='pw-series'
+                    aria-pressed={vendorFilter === name}
+                    onClick={() => selectVendor(name)}
+                    style={
+                      { '--sr-hue': vendorStyle(name).hue } as CSSProperties
+                    }
+                  >
+                    <span className='sr-icon'>
+                      <VendorIcon icon={vendor.icon} />
+                    </span>
+                    <span className='sr-name'>{name}</span>
+                    <span className='sr-count'>{vendor.count}</span>
+                  </Button>
+                ))}
+              </div>
+              <div
+                className='sr-rates'
+                role='group'
+                aria-label={t('Group Ratio')}
+              >
+                <span className='sr-label'>
+                  <Gauge size={16} />
+                  {t('Group Ratio')}
+                </span>
+                <div className='sr-options'>
+                  {[null, ...metrics.rates].map((r) => (
+                    <Button
+                      variant='ghost'
+                      key={r ?? 'all'}
+                      className='pw-ratio'
+                      disabled={
+                        r !== null &&
+                        vendorFilter !== FILTER_ALL &&
+                        !metrics.vendors.get(vendorFilter)?.rates.has(r)
                       }
-                      className={cn(
-                        'pico-provider-pill inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-full px-3.5 text-xs font-medium',
-                        active
-                          ? 'text-foreground'
-                          : 'text-muted-foreground hover:text-foreground'
-                      )}
+                      aria-pressed={ratio === r}
+                      onClick={() => {
+                        setRatio(r === ratio ? null : r)
+                        selectGroup()
+                      }}
                     >
-                      <span
-                        aria-hidden
-                        className='flex size-4 shrink-0 items-center justify-center'
-                      >
-                        {vendor.icon ? (
-                          getLobeIcon(vendor.icon, 16)
-                        ) : (
-                          <Layers className='size-3.5' />
-                        )}
+                      {r === null ? t('All') : `${r}×`}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            </div>
+            {isLoading && <LoadingSkeleton viewMode={viewMode} />}
+            {error && (
+              <div className='prm-empty'>
+                {t('Failed to load models')}
+                <Button variant='ghost' onClick={() => void refetch()}>
+                  {t('Retry')}
+                </Button>
+              </div>
+            )}
+            {!isLoading && !error && (
+              <div className='m-content'>
+                <div className='m-scene'>
+                  <CatalogRail
+                    catalog={catalog}
+                    selected={selected}
+                    select={selectGroup}
+                  />
+                  <section className='m-main' aria-label={t('Models')}>
+                    <div className='m-tools'>
+                      <span className='prm-summary' role='status'>
+                        <strong>{rows.length}</strong>
+                        {t('models')}
                       </span>
-                      <span>{vendor.name}</span>
-                      <span
-                        className={cn(
-                          'rounded-full px-1.5 py-0.5 font-mono text-[11px] tabular-nums',
-                          active
-                            ? 'bg-primary/15 text-primary'
-                            : 'bg-muted/80 text-muted-foreground'
-                        )}
+                      <PublicPicker
+                        label={t('Tags')}
+                        prefix={t('Tags')}
+                        active={tagFilter !== FILTER_ALL}
+                        displayLabel={
+                          tagFilter === FILTER_ALL ? t('All') : tagFilter
+                        }
+                        options={[
+                          {
+                            label: t('All Tags'),
+                            value: FILTER_ALL,
+                            rate: String(models.length),
+                          },
+                          ...availableTags.map((value) => ({
+                            value,
+                            label: value,
+                            rate: String(
+                              metrics.tagCounts.get(value.toLowerCase()) ?? 0
+                            ),
+                          })),
+                        ]}
+                        value={tagFilter}
+                        change={(value) => {
+                          setTagFilter(value)
+                          selectGroup()
+                        }}
+                      />
+                      <PublicPicker
+                        label={t('Pricing Type')}
+                        prefix={t('Pricing Type')}
+                        active={quotaTypeFilter !== QUOTA_TYPES.ALL}
+                        displayLabel={
+                          quotaTypeFilter === QUOTA_TYPES.ALL
+                            ? t('All')
+                            : undefined
+                        }
+                        options={Object.values(QUOTA_TYPES).map((value) => ({
+                          value,
+                          label: quotaLabels[value],
+                          rate: String(metrics.pricingCounts[value]),
+                        }))}
+                        value={quotaTypeFilter}
+                        change={(value) => {
+                          setQuotaTypeFilter(value)
+                          selectGroup()
+                        }}
+                      />
+                      <div
+                        className='prm-seg'
+                        role='group'
+                        aria-label={t('Unit')}
                       >
-                        {formatNumber(vendor.count, locale)}
-                      </span>
-                    </button>
-                  )
-                })}
+                        {(['M', 'K'] as const).map((unit) => (
+                          <Button
+                            variant='ghost'
+                            key={unit}
+                            aria-pressed={tokenUnit === unit}
+                            onClick={() => setTokenUnit(unit)}
+                          >
+                            /1{unit}
+                          </Button>
+                        ))}
+                      </div>
+                      <div
+                        className='cv-views'
+                        role='group'
+                        aria-label={t('Card layout')}
+                      >
+                        <Button
+                          variant='ghost'
+                          className='pw-view'
+                          aria-label={t('Rows')}
+                          aria-pressed={!grid}
+                          onClick={() => setViewMode(VIEW_MODES.CARD)}
+                        >
+                          <Rows2 size={15} />
+                          <span>{t('Rows')}</span>
+                        </Button>
+                        <Button
+                          variant='ghost'
+                          className='pw-view'
+                          aria-label={t('Grid')}
+                          aria-pressed={grid}
+                          onClick={() => setViewMode(VIEW_MODES.TABLE)}
+                        >
+                          <LayoutGrid size={15} />
+                          <span>{t('Grid')}</span>
+                        </Button>
+                      </div>
+                    </div>
+                    {selected && (
+                      <div className='fc-chosen'>
+                        <Button
+                          variant='ghost'
+                          className='pw-chip'
+                          onClick={() => selectGroup()}
+                        >
+                          <VendorIcon
+                            icon={catalog.branches.get(groupVendor ?? '')?.icon}
+                          />
+                          {selected.group} ·{' '}
+                          {(groupRatio[selected.group] ?? 1).toFixed(2)}×{' '}
+                          <X size={12} />
+                        </Button>
+                      </div>
+                    )}
+                    {rows.length ? (
+                      <ModelCardGrid
+                        models={rows}
+                        onModelClick={setSelectedModelName}
+                        grid={grid}
+                        priceRate={priceRate}
+                        usdExchangeRate={usdExchangeRate}
+                        tokenUnit={tokenUnit}
+                        showRechargePrice={showRechargePrice}
+                        options={catalog.options}
+                        selectedGroup={selected?.group}
+                        choices={choices}
+                        onChoose={(name, group) =>
+                          setChoices((prev) => ({ ...prev, [name]: group }))
+                        }
+                        filterKey={JSON.stringify([
+                          searchInput,
+                          vendorFilter,
+                          selected,
+                          ratio,
+                          quotaTypeFilter,
+                          tagFilter,
+                        ])}
+                      />
+                    ) : (
+                      <div className='prm-empty'>
+                        {t('No matching models')}
+                        <Button variant='ghost' onClick={reset}>
+                          {t('Clear filters')}
+                        </Button>
+                      </div>
+                    )}
+                  </section>
+                </div>
               </div>
             )}
           </div>
-        </header>
-
-        {/* Full-Width Horizontal Strip Model Catalog */}
-        <main className='min-w-0 space-y-4'>
-          <PricingToolbar
-            filteredCount={filteredModels.length}
-            totalCount={models?.length}
-            sortBy={sortBy}
-            onSortChange={setSortBy}
-            tokenUnit={tokenUnit}
-            onTokenUnitChange={setTokenUnit}
-            showRechargePrice={showRechargePrice}
-            onRechargePriceChange={setShowRechargePrice}
-            viewMode={viewMode}
-            onViewModeChange={setViewMode}
-            quotaTypeFilter={quotaTypeFilter}
-            endpointTypeFilter={endpointTypeFilter}
-            vendorFilter={vendorFilter}
-            groupFilter={groupFilter}
-            tagFilter={tagFilter}
-            onQuotaTypeChange={setQuotaTypeFilter}
-            onEndpointTypeChange={setEndpointTypeFilter}
-            onVendorChange={setVendorFilter}
-            onGroupChange={setGroupFilter}
-            onTagChange={setTagFilter}
-            vendors={vendors || []}
-            groups={availableGroups}
-            groupRatios={groupRatio}
-            tags={availableTags}
-            models={models || []}
-            hasActiveFilters={hasActiveFilters}
-            activeFilterCount={activeFilterCount}
-            onClearFilters={clearFilters}
-          />
-
-          {renderPricingContent()}
         </main>
-
         {selectedModel && (
           <ModelDetailsDrawer
-            open={Boolean(selectedModel)}
+            open
             onOpenChange={(open) => {
               if (!open) setSelectedModelName(null)
             }}
             model={selectedModel}
-            models={filteredModels}
+            models={rows}
             onSelectModel={setSelectedModelName}
-            groupRatio={groupRatio || {}}
-            usableGroup={usableGroup || {}}
-            endpointMap={
-              (endpointMap as Record<
-                string,
-                { path?: string; method?: string }
-              >) || {}
-            }
-            autoGroups={autoGroups || []}
-            priceRate={priceRate ?? 1}
-            usdExchangeRate={usdExchangeRate ?? 1}
+            groupRatio={groupRatio}
+            usableGroup={detailGroups}
+            endpointMap={endpointMap}
+            autoGroups={autoGroups}
+            priceRate={priceRate}
+            usdExchangeRate={usdExchangeRate}
             tokenUnit={tokenUnit}
             showRechargePrice={showRechargePrice}
           />

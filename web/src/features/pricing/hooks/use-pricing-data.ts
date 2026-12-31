@@ -45,9 +45,9 @@ export function usePricingData(enabled = true) {
   )
 
   const models = useMemo(() => {
-    if (!data?.data || !data?.vendors) return []
+    if (!data?.data) return []
 
-    const vendorMap = new Map(data.vendors.map((v) => [v.id, v]))
+    const vendorMap = new Map(data.vendors?.map((v) => [v.id, v]))
 
     return data.data.map((model) => {
       const vendor = model.vendor_id
@@ -56,8 +56,8 @@ export function usePricingData(enabled = true) {
       return {
         ...model,
         key: model.model_name,
-        vendor_name: vendor?.name,
-        vendor_icon: vendor?.icon,
+        vendor_name: vendor?.name ?? model.vendor_name,
+        vendor_icon: vendor?.icon ?? model.vendor_icon,
         vendor_description: vendor?.description,
         group_ratio: data.group_ratio,
       }

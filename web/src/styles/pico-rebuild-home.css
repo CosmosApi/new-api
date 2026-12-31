@@ -1828,14 +1828,14 @@ html[lang^='en'] :where(.pico-rebuild-home) .paths b {
 :where(.pico-rebuild-home) .key-state,
 :where(.pico-rebuild-home) .rule-choice,
 :where(.pico-rebuild-home) .trace-result strong,
-:where(.pico-rebuild-home) .inspector-title label {
+:where(.pico-rebuild-home) .inspector-title .project-picker {
   display: inline-flex;
   align-items: center;
   gap: 8px;
 }
 :where(.pico-rebuild-home) .reset-demo,
 :where(.pico-rebuild-home) .key-state,
-:where(.pico-rebuild-home) .inspector-title label {
+:where(.pico-rebuild-home) .inspector-title .project-picker {
   font-size: 13px;
   white-space: nowrap;
 }
@@ -2019,7 +2019,7 @@ html[lang^='en'] :where(.pico-rebuild-home) .paths b {
 }
 
 /* Request trace */
-:where(.pico-rebuild-home) .inspector-title label {
+:where(.pico-rebuild-home) .inspector-title .project-picker {
   gap: 14px;
   color: var(--muted);
 }
@@ -2270,7 +2270,7 @@ html[lang^='en'] :where(.pico-rebuild-home) .paths b {
   :where(.pico-rebuild-home) .reset-demo {
     font-size: 12px;
   }
-  :where(.pico-rebuild-home) .inspector-title label {
+  :where(.pico-rebuild-home) .inspector-title .project-picker {
     width: 100%;
     justify-content: space-between;
     gap: 8px;
@@ -3295,7 +3295,8 @@ html:has(.pico-rebuild-home dialog[open]) {
 }
 
 /* Fusion theme switch */
-html.dark :is(.pico-rebuild-home, .pico-fusion-header, .pico-fusion-mobile-nav) {
+html.dark
+  :is(.pico-rebuild-home, .pico-fusion-header, .pico-fusion-mobile-nav) {
   --paper: #201f1e;
   --sheet: #292826;
   --surface: #33312f;
@@ -3325,15 +3326,7 @@ html.dark
 }
 html.dark
   :where(.pico-rebuild-home)
-  :is(
-    .feature-card,
-    .project-print,
-    .ticket,
-    .reader,
-    .brief-modal,
-    .check-symbol,
-    .price-row svg
-  ) {
+  :is(.project-print, .ticket, .brief-modal, .check-symbol, .price-row svg) {
   color-scheme: light;
   --ink: #141414;
   --surface: #f7f5f0;
@@ -3341,11 +3334,8 @@ html.dark
   --hairline: #1414141f;
   --paper: #edebe6;
 }
-html.dark :where(.pico-rebuild-home) .feature-card,
 html.dark :where(.pico-rebuild-home) .ticket,
-html.dark :where(.pico-rebuild-home) .brief-modal,
-html.dark :where(.pico-rebuild-home) .step-back,
-html.dark :where(.pico-rebuild-home) .step-next {
+html.dark :where(.pico-rebuild-home) .brief-modal {
   color: #171615;
 }
 html.dark :where(.pico-rebuild-home) :is(.fraction, .price-row) svg {
@@ -3497,4 +3487,78 @@ html.dark :where(.pico-rebuild-home) .footer-ribbon {
     gap: 10px 4px;
     font-size: 12px;
   }
+}
+
+html.dark .pico-rebuild-home .rust {
+  --accent: #ffac83;
+  --wash: #b3522a;
+}
+html.dark .pico-rebuild-home .jade {
+  --accent: #8bdfbd;
+  --wash: #218669;
+}
+html.dark .pico-rebuild-home .violet {
+  --accent: #ceb0ff;
+  --wash: #7953be;
+}
+html.dark .pico-rebuild-home .gold {
+  --accent: #ffd28d;
+  --wash: #af7326;
+}
+html.dark .pico-rebuild-home .cobalt {
+  --accent: #99c8ff;
+  --wash: #396ac8;
+}
+html.dark .pico-rebuild-home .rose {
+  --accent: #ffafc6;
+  --wash: #b84f72;
+}
+html.dark .pico-rebuild-home .lake {
+  --accent: #85dfeb;
+  --wash: #168197;
+}
+html.dark .pico-rebuild-home .iris {
+  --accent: #afc3ff;
+  --wash: #5669ae;
+}
+html.dark .pico-rebuild-home :is(.feature-card, .reader) {
+  --light: color-mix(in srgb, var(--wash) 7%, #232221);
+  --base: color-mix(in srgb, var(--wash) 30%, #212120);
+  --glow: color-mix(in srgb, var(--wash) 60%, #242321);
+  --line: color-mix(in srgb, var(--accent) 32%, transparent);
+  --shade: #0908078c;
+  color: #fff9f2;
+}
+html.dark .pico-rebuild-home .feature-info p {
+  color: #e3dcd5;
+}
+html.dark .pico-rebuild-home .feature-card .more {
+  background: color-mix(in srgb, var(--accent) 78%, #fff7ec);
+  color: #231e1a;
+}
+html.dark .pico-rebuild-home .feature-card .more:hover {
+  background: #fff7ed;
+}
+html.dark
+  .pico-rebuild-home
+  :is(.step-back, .step-next, .reader-actions button, .reader .dismiss) {
+  border: 1px solid #fff3;
+  background: #33312f;
+  color: var(--ink);
+  box-shadow: 0 3px 15px #0c0b0a38;
+}
+html.dark
+  .pico-rebuild-home
+  :is(.step-back, .step-next, .reader-actions button, .reader .dismiss):hover {
+  background: #4b4742;
+}
+html.dark .pico-rebuild-home .steps button[aria-current='true']::after {
+  background: var(--terracotta);
+}
+html.dark .pico-rebuild-home .reader {
+  background: linear-gradient(165deg, var(--base), var(--sheet) 48%);
+  border-left: 1px solid var(--line);
+}
+html.dark .pico-rebuild-home .reader-actions a {
+  color: var(--accent);
 }

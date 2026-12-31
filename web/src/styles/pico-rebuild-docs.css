@@ -1114,8 +1114,23 @@ html.dark .pico-docs-page .docs-notes {
 html.dark .pico-docs-page {
   background: #201f1e;
 }
-html.dark .pico-docs-page .docs-meta dd {
+html.dark .pico-docs-page .docs-meta dd,
+html.dark .pico-docs-page .docs-rail-label {
   color: var(--docs-ink);
+}
+html.dark
+  .pico-docs-page
+  :is(
+    .docs-breadcrumb,
+    .docs-meta dt,
+    .docs-rail-group,
+    .docs-rail-links a:not(:hover),
+    .docs-onpage-title,
+    .docs-onpage a:not(:hover),
+    .docs-caption,
+    .docs-table th
+  ) {
+  color: var(--docs-muted);
 }
 html.dark .pico-docs-page .docs-meta,
 html.dark .pico-docs-page .docs-onpage {

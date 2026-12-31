@@ -17,8 +17,10 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { KeyRound, Layers } from 'lucide-react'
 import { memo, useState } from 'react'
 
+import { PublicPicker } from '@/components/public-picker'
 import { usePublicCopy } from '@/hooks/use-public-language'
 
 import { Mark } from './catalog'
@@ -103,18 +105,24 @@ export function Usage() {
             {zh ? '哪把密钥用得最多？' : 'Which key accounts for the spend?'}
           </h2>
           <div className='tools'>
-            <select
-              aria-label={zh ? '按密钥筛选' : 'Filter by key'}
+            <PublicPicker
+              label={zh ? '按密钥筛选' : 'Filter by key'}
               value={who}
-              onChange={(e) => choose(Number(e.target.value))}
-            >
-              <option value='-1'>{zh ? '全部密钥' : 'All keys'}</option>
-              {members.map((p, i) => (
-                <option value={i} key={p.key}>
-                  {p.key}
-                </option>
-              ))}
-            </select>
+              change={choose}
+              active={who !== -1}
+              options={[
+                {
+                  value: -1,
+                  label: zh ? '全部密钥' : 'All keys',
+                  icon: Layers,
+                },
+                ...members.map((p, i) => ({
+                  value: i,
+                  label: p.key,
+                  icon: KeyRound,
+                })),
+              ]}
+            />
             <div className='switches'>
               {[7, 30].map((d) => (
                 <button
@@ -595,19 +603,21 @@ export function Permissions() {
           </p>
           <div className='spread inspector-title'>
             <h2>{zh ? '一次调用，四项检查' : 'One request, four checks'}</h2>
-            <label>
-              {zh ? '项目密钥' : 'Project key'}{' '}
-              <select
+            <div className='project-picker'>
+              <span>{zh ? '项目密钥' : 'Project key'}</span>
+              <PublicPicker
+                label={zh ? '项目密钥' : 'Project key'}
                 value={chosen}
-                onChange={(e) => pick(Number(e.target.value))}
-              >
-                {keys.map((m, i) => (
-                  <option key={m.key} value={i}>
-                    {m.key} · {m.owner}
-                  </option>
-                ))}
-              </select>
-            </label>
+                change={pick}
+                active={false}
+                showIcon={false}
+                options={keys.map((m, value) => ({
+                  value,
+                  label: `${m.key} · ${m.owner}`,
+                  icon: KeyRound,
+                }))}
+              />
+            </div>
           </div>
           <p className='fine'>
             {zh

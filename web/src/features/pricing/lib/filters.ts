@@ -50,14 +50,19 @@ export function filterBySearch(
 ): PricingModel[] {
   if (!query) return models
 
-  const lowerQuery = query.toLowerCase()
-  return models.filter(
-    (m) =>
-      m.model_name?.toLowerCase().includes(lowerQuery) ||
-      m.description?.toLowerCase().includes(lowerQuery) ||
-      m.tags?.toLowerCase().includes(lowerQuery) ||
-      m.vendor_name?.toLowerCase().includes(lowerQuery)
-  )
+  const words = query.trim().toLowerCase().split(/\s+/)
+  return models.filter((model) => {
+    const text = [
+      model.model_name,
+      model.description,
+      model.tags,
+      model.vendor_name,
+      ...(model.supported_endpoint_types ?? []),
+    ]
+      .join(' ')
+      .toLowerCase()
+    return words.every((word) => text.includes(word))
+  })
 }
 
 /**
@@ -265,18 +270,19 @@ export function parseTags(tagsString?: string): string[] {
  * Extract all unique tags from models
  */
 export function extractAllTags(models: PricingModel[]): string[] {
-  const tagSet = new Set<string>()
+  const tagSet = new Map<string, string>()
 
   models.forEach((model) => {
     if (model.tags) {
       const tags = parseTags(model.tags)
       tags.forEach((tag) => {
-        tagSet.add(tag.toLowerCase())
+        const key = tag.toLowerCase()
+        if (!tagSet.has(key)) tagSet.set(key, tag)
       })
     }
   })
 
-  return [...tagSet].sort((a, b) => a.localeCompare(b))
+  return [...tagSet.values()].sort((a, b) => a.localeCompare(b))
 }
 
 /**

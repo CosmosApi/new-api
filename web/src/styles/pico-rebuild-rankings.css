@@ -164,7 +164,37 @@ html.dark .pico-fusion-public.pico-rebuild-rankings {
   --rank-line: #ffffff1c;
   --rank-muted: #bdb4aa;
   --rank-ink: #f7f1e8;
+  --rank-accent: #f39771;
   --rank-accent-soft: #563529;
+}
+html.dark
+  .pico-rebuild-rankings
+  :is(
+    .rankings-stat-sage .rankings-stat-head svg,
+    .rankings-highlight-sage strong
+  ),
+html.dark
+  .pico-fusion-public.pico-rebuild-rankings
+  .pico-surface-panel
+  :is(.text-emerald-500, .text-emerald-600) {
+  color: #92c6a7;
+}
+html.dark
+  .pico-fusion-public.pico-rebuild-rankings
+  .pico-surface-panel
+  :is(.text-rose-500, .text-rose-600) {
+  color: #f09d8f;
+}
+html.dark
+  .pico-rebuild-rankings
+  :is(
+    .rankings-stat-blue .rankings-stat-head svg,
+    .rankings-highlight-blue strong
+  ) {
+  color: #a5c4e7;
+}
+html.dark .pico-rebuild-rankings .rankings-stat-gold .rankings-stat-head svg {
+  color: #e8bf7f;
 }
 
 /* Rankings information layers */

@@ -87,5 +87,8 @@ it('retains the secure form and legal links in the sign-in and sign-up layout', 
     'href',
     '/user-agreement'
   )
+  expect(
+    screen.getByRole('button', { name: /Switch to (light|dark) theme/ })
+  ).toBeEnabled()
   expect(screen.queryByText('Local preview ready')).not.toBeInTheDocument()
 })

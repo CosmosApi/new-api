@@ -21,6 +21,7 @@ import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 
 export interface SearchBarProps {
@@ -37,52 +38,50 @@ export function SearchBar(props: SearchBarProps) {
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      if (
+        (e.metaKey || e.ctrlKey) &&
+        e.key.toLowerCase() === 'k' &&
+        !document.querySelector('[role=dialog][aria-modal=true]')
+      ) {
         e.preventDefault()
-        inputRef.current?.focus()
-      }
-      if (e.key === 'Escape' && document.activeElement === inputRef.current) {
-        inputRef.current?.blur()
+        inputRef.current?.select()
       }
     }
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [])
 
+  function clear() {
+    props.onClear()
+    inputRef.current?.focus()
+  }
   return (
-    <div className={cn('group relative', props.className)}>
-      <Search className='text-muted-foreground/65 group-focus-within:text-primary pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 transition-colors duration-200' />
-      <input
+    <div className={cn('prm-search', props.className)}>
+      <Search size={17} aria-hidden />
+      <Input
         ref={inputRef}
         type='text'
+        autoComplete='off'
+        aria-label={t('Search models')}
         placeholder={props.placeholder || t('Search models...')}
         value={props.value}
         onChange={(e) => props.onChange(e.target.value)}
-        className={cn(
-          'border-border/80 bg-card/90 placeholder:text-muted-foreground/55 text-foreground backdrop-blur-md',
-          'hover:border-primary/35',
-          'focus:border-primary/60 focus:ring-primary/18 focus:bg-card focus:ring-4',
-          'h-12 w-full rounded-2xl border pr-16 pl-11 text-sm shadow-[0_2px_12px_-6px_rgba(13,22,39,0.12)] transition-all duration-200 outline-none'
-        )}
-        aria-label={t('Search models')}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') clear()
+        }}
       />
-      <div className='absolute top-1/2 right-3 flex -translate-y-1/2 items-center gap-1'>
-        {props.value ? (
-          <Button
-            variant='ghost'
-            size='icon'
-            onClick={props.onClear}
-            className='text-muted-foreground/70 hover:text-foreground size-7 rounded-lg'
-            aria-label={t('Clear search')}
-          >
-            <X className='size-4' />
-          </Button>
-        ) : (
-          <kbd className='border-border/80 bg-muted/70 text-muted-foreground pointer-events-none hidden rounded-md border px-2 py-0.5 font-mono text-[11px] sm:inline-block'>
-            ⌘K
-          </kbd>
-        )}
-      </div>
+      {props.value ? (
+        <Button
+          variant='ghost'
+          className='prm-erase'
+          onClick={clear}
+          aria-label={t('Clear search')}
+        >
+          <X size={15} />
+        </Button>
+      ) : (
+        <kbd className='prm-key'>⌘ K</kbd>
+      )}
     </div>
   )
 }
