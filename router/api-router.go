@@ -388,6 +388,8 @@ func SetApiRouter(router *gin.Engine) {
 		vendorRoute := apiRouter.Group("/vendors")
 		vendorRoute.Use(middleware.AdminAuth())
 		{
+			vendorRoute.GET("/catalog-order", controller.GetCatalogOrder)
+			vendorRoute.PUT("/catalog-order", controller.UpdateCatalogOrder)
 			vendorRoute.POST("/operations/preview", controller.PreviewVendorOperation)
 			vendorRoute.POST("/operations", controller.ApplyVendorOperation)
 			vendorRoute.GET("/", controller.GetAllVendors)

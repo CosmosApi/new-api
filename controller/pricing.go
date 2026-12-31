@@ -64,10 +64,12 @@ func GetPricing(c *gin.Context) {
 		}
 	}
 
+	vendors := model.GetVendors()
 	c.JSON(200, gin.H{
 		"success":            true,
 		"data":               pricing,
-		"vendors":            model.GetVendors(),
+		"vendors":            vendors,
+		"catalog_order":      catalogFor(pricing, vendors, usableGroup).resolve(savedCatalogOrder(), false),
 		"group_ratio":        groupRatio,
 		"usable_group":       usableGroup,
 		"supported_endpoint": model.GetSupportedEndpointMap(),

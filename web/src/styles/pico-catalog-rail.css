@@ -1,0 +1,132 @@
+/* Shared by the live catalog and the standalone pricing preview. */
+.pricing-classic
+  .m-filter
+  .sr-matrix
+  .pw-series:not(:first-child)[aria-pressed='true'] {
+  color: var(--fc-brand);
+  border-color: var(--fc-brand);
+  background: color-mix(in srgb, var(--fc-brand) 9%, var(--prm-field));
+  box-shadow: var(--prm-shadow);
+}
+.pricing-classic
+  .m-filter
+  .pw-series:not(:first-child)[aria-pressed='true']
+  .sr-count {
+  background: color-mix(in srgb, var(--fc-brand) 12%, transparent);
+  color: var(--fc-brand);
+}
+.pricing-classic .fc-branch-head {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.pricing-classic .fc-branch-head .pw-branch {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.pricing-classic
+  .fc-branch[data-selected='true']
+  .fc-branch-head
+  :is(.pw-branch, .fc-fold) {
+  color: var(--fc-brand);
+}
+.pricing-classic .fc-rail .fc-twig {
+  min-width: 0;
+  height: auto;
+  text-align: left;
+  min-height: max(32px, var(--prm-touch));
+  white-space: normal;
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr);
+}
+.pricing-classic .fc-rail .fc-twig .m-rate {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.pricing-classic .fc-rail .fc-twig[data-highlight='true'] {
+  color: var(--fc-brand);
+  background: color-mix(in srgb, var(--sr-hue) 4%, var(--prm-field));
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--sr-hue) 53%, var(--prm-paper));
+}
+.pricing-classic .fc-rail .fc-twig[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--sr-hue) 6%, var(--prm-field));
+}
+.pricing-classic .fc-rail .fc-twig[data-highlight='true'] .m-rate {
+  background: color-mix(in srgb, var(--sr-hue) 80%, #211b17);
+  color: #fffdf9;
+}
+.pricing-classic .fc-rail .fc-notes {
+  margin-left: auto;
+  padding: 4px 0 4px 4px;
+  gap: 3px;
+  color: var(--prm-sub);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.pricing-classic .fc-rail .fc-notes:hover {
+  color: var(--prm-type);
+}
+.pricing-classic .m-scene > aside {
+  overflow: visible;
+}
+.pricing-classic .m-scene .fc-rail {
+  max-height: min(
+    var(--fc-available, 100dvh),
+    calc(100dvh - var(--public-nav-height) - 28px)
+  );
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--prm-rule) transparent;
+}
+.pricing-classic .m-scene .fc-rail .fc-heading {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  margin: 0;
+  padding: 0 3px 11px;
+  background: var(--prm-base);
+}
+@container prm (max-width: 660px) {
+  .pricing-classic .m-scene .fc-rail {
+    max-height: min(var(--fc-available, 100dvh), 46dvh, 420px);
+    padding-top: 0;
+  }
+  .pricing-classic .m-scene .fc-rail .fc-heading {
+    padding: 11px 3px 7px;
+    background: var(--prm-paper);
+  }
+}
+.pricing-classic .fc-rail .fc-fold {
+  width: max(29px, var(--prm-touch));
+  height: max(32px, var(--prm-touch));
+  flex-shrink: 0;
+}
+.pricing-classic .fc-rail .fc-fold:hover {
+  background: color-mix(in srgb, var(--sr-hue) 12%, transparent);
+}
+.pricing-classic .fc-rail button:focus-visible {
+  outline: 2px solid var(--fc-brand, var(--prm-type));
+  outline-offset: 1px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pricing-classic .fc-rail .prm-chevron {
+    transition: transform 0.16s;
+  }
+}
+.pricing-classic .m-scene .m-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.pricing-classic .m-scene .m-tools .prm-pick {
+  max-width: min(170px, 100%);
+}
+.pricing-classic .m-tools .prm-pick .cv-pick-value {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

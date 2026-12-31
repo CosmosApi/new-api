@@ -18,7 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useQueryClient } from '@tanstack/react-query'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import { Plus } from 'lucide-react'
+import { ArrowUpDown, Plus } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -30,6 +30,7 @@ import { requireServerSuccess } from '@/lib/server-error-message'
 import { listDeployments } from './api'
 import { DeploymentAccessGuard } from './components/deployment-access-guard'
 import { DeploymentsTable } from './components/deployments-table'
+import { CatalogOrderDialog } from './components/dialogs/catalog-order-dialog'
 import { CreateDeploymentDrawer } from './components/dialogs/create-deployment-drawer'
 import { ModelsDialogs } from './components/models-dialogs'
 import { ModelsPrimaryButtons } from './components/models-primary-buttons'
@@ -70,6 +71,7 @@ function ModelsContent() {
     MODELS_DEFAULT_SECTION) as ModelsSectionId
 
   // Deployment create dialog state
+  const [ordering, setOrdering] = useState(false)
   const [createDeploymentOpen, setCreateDeploymentOpen] = useState(false)
 
   // keep context state in sync (for components that rely on it)
@@ -96,16 +98,22 @@ function ModelsContent() {
   let content = <ModelsTable />
   if (activeSection === 'vendors') {
     actions = (
-      <Button
-        size='sm'
-        onClick={() => {
-          setCurrentVendor(null)
-          setOpen('create-vendor')
-        }}
-      >
-        <Plus className='size-4' />
-        {t('Add Vendor')}
-      </Button>
+      <>
+        <Button size='sm' variant='outline' onClick={() => setOrdering(true)}>
+          <ArrowUpDown className='size-4' />
+          {t('Model catalog order')}
+        </Button>
+        <Button
+          size='sm'
+          onClick={() => {
+            setCurrentVendor(null)
+            setOpen('create-vendor')
+          }}
+        >
+          <Plus className='size-4' />
+          {t('Add Vendor')}
+        </Button>
+      </>
     )
     content = <VendorsTable />
   } else if (activeSection === 'deployments') {
@@ -122,7 +130,7 @@ function ModelsContent() {
     <>
       <SectionPageLayout
         fixedContent
-        stackActionsOnMobile={activeSection === 'metadata'}
+        stackActionsOnMobile={activeSection !== 'deployments'}
       >
         <SectionPageLayout.Title>{t(meta.titleKey)}</SectionPageLayout.Title>
         <SectionPageLayout.Actions>{actions}</SectionPageLayout.Actions>
@@ -146,6 +154,7 @@ function ModelsContent() {
       </SectionPageLayout>
 
       <ModelsDialogs />
+      {ordering && <CatalogOrderDialog close={() => setOrdering(false)} />}
       <CreateDeploymentDrawer
         open={createDeploymentOpen}
         onOpenChange={setCreateDeploymentOpen}

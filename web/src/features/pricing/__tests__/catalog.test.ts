@@ -18,7 +18,12 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { describe, expect, it } from 'vitest'
 
-import { catalogGroups, catalogMetrics, matchingGroup } from '../lib/catalog'
+import {
+  catalogGroups,
+  catalogMetrics,
+  catalogNavigation,
+  matchingGroup,
+} from '../lib/catalog'
 import { extractAllTags, filterBySearch } from '../lib/filters'
 import { getDisplayGroupRatio } from '../lib/model-helpers'
 import type { PricingModel } from '../types'
@@ -83,4 +88,33 @@ describe('model catalog', () => {
       model,
     ])
   })
+})
+
+it('keeps a complete stable index across price sorts and appends new vendors after ranked entries', () => {
+  const models = [
+    { ...model, vendor_id: 2 },
+    { ...second, vendor_id: -1 },
+    { ...second, model_name: 'new', vendor_id: 3, vendor_name: 'C' },
+  ]
+  const order = {
+    top: [-1, 2],
+    series: [2, -1],
+    groups: { '-1': ['trial', 'shared'] },
+    hidden: [3],
+    follow: false,
+  }
+  const first = catalogNavigation(models, groups, order)
+  const reversed = catalogNavigation([...models].reverse(), groups, {
+    ...order,
+    follow: true,
+  })
+  expect([...first.branches.keys()]).toEqual(['A', 'B', 'C'])
+  expect([...reversed.branches.keys()]).toEqual(['A', 'B', 'C'])
+  expect([...(first.branches.get('B')?.groups.keys() ?? [])]).toEqual([
+    'trial',
+    'shared',
+  ])
+  expect([...first.vendors.keys()]).toEqual(['B', 'A'])
+  expect([...reversed.vendors.keys()]).toEqual(['A', 'B'])
+  expect(first.metrics.vendors.size).toBe(3)
 })

@@ -121,7 +121,16 @@ export type ModelCapability =
   | 'caching'
   | 'embeddings'
 
+export type CatalogOrder = {
+  top: number[]
+  series: number[]
+  groups: Record<number, string[]>
+  hidden: number[]
+  follow: boolean
+}
+
 export type PricingData = {
+  catalog_order?: CatalogOrder
   success: boolean
   message?: string
   data: PricingModel[]

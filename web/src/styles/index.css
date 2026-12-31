@@ -40,6 +40,7 @@ For commercial licensing, please contact support@quantumnous.com
 @import './pico-rebuild-rankings.css';
 @import './pico-rebuild-account.css';
 @import './pico-pricing.css';
+@import './pico-catalog-rail.css';
 @import './pico-public-picker.css';
 
 @layer base {

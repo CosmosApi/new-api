@@ -36,7 +36,11 @@ type AutoGroupOrderItemProps = {
   leading?: ReactNode
   children?: ReactNode
   onMove: (index: number, direction: 'up' | 'down') => void
-  onRemove: (group: string) => void
+  onRemove?: (group: string) => void
+  value?: string
+  actions?: ReactNode
+  childrenBelow?: ReactNode
+  locked?: boolean
 }
 
 export function AutoGroupOrderItem(props: AutoGroupOrderItemProps) {
@@ -60,77 +64,91 @@ export function AutoGroupOrderItem(props: AutoGroupOrderItemProps) {
 
   return (
     <Reorder.Item
-      value={props.group}
+      value={props.value ?? props.group}
       dragListener={false}
       dragMomentum={false}
       dragControls={dragControls}
-      className='bg-background relative flex min-w-0 items-center gap-2 rounded-lg border p-2'
+      className='bg-background relative min-w-0 rounded-lg border p-2'
     >
-      <Button
-        type='button'
-        variant='ghost'
-        size='icon-sm'
-        className='text-muted-foreground cursor-grab touch-none font-mono active:cursor-grabbing'
-        aria-label={t('Drag {{group}} to reorder', { group: props.group })}
-        title={t('Drag {{group}} to reorder', { group: props.group })}
-        onPointerDown={handleDragStart}
-        onKeyDown={handleDragKeyDown}
-      >
-        <HugeiconsIcon icon={Drag01Icon} strokeWidth={2} aria-hidden='true' />
-      </Button>
-      {props.leading}
-      <div className='flex min-w-0 flex-1 flex-wrap items-center gap-2'>
-        <span
-          className='min-w-0 truncate text-sm font-medium'
-          title={props.group}
-        >
-          {props.group}
-        </span>
-        {props.children}
+      <div className='flex min-w-0 items-center gap-2'>
+        {!props.locked && (
+          <Button
+            type='button'
+            variant='ghost'
+            size='icon-sm'
+            className='text-muted-foreground cursor-grab touch-none font-mono active:cursor-grabbing'
+            aria-label={t('Drag {{group}} to reorder', { group: props.group })}
+            title={t('Drag {{group}} to reorder', { group: props.group })}
+            onPointerDown={handleDragStart}
+            onKeyDown={handleDragKeyDown}
+          >
+            <HugeiconsIcon
+              icon={Drag01Icon}
+              strokeWidth={2}
+              aria-hidden='true'
+            />
+          </Button>
+        )}
+        {props.leading}
+        <div className='flex min-w-0 flex-1 flex-wrap items-center gap-2'>
+          <span
+            className='min-w-0 truncate text-sm font-medium'
+            title={props.group}
+          >
+            {props.group}
+          </span>
+          {props.children}
+        </div>
+        {props.actions}
+        {!props.locked && (
+          <div className='flex shrink-0 gap-1'>
+            <Button
+              type='button'
+              variant='ghost'
+              size='icon-sm'
+              disabled={props.index === 0}
+              aria-label={t('Move {{group}} up', { group: props.group })}
+              onClick={() => props.onMove(props.index, 'up')}
+            >
+              <HugeiconsIcon
+                icon={ArrowUp01Icon}
+                strokeWidth={2}
+                aria-hidden='true'
+              />
+            </Button>
+            <Button
+              type='button'
+              variant='ghost'
+              size='icon-sm'
+              disabled={props.index === props.count - 1}
+              aria-label={t('Move {{group}} down', { group: props.group })}
+              onClick={() => props.onMove(props.index, 'down')}
+            >
+              <HugeiconsIcon
+                icon={ArrowDown01Icon}
+                strokeWidth={2}
+                aria-hidden='true'
+              />
+            </Button>
+            {props.onRemove && (
+              <Button
+                type='button'
+                variant='ghost'
+                size='icon-sm'
+                aria-label={t('Remove {{group}}', { group: props.group })}
+                onClick={() => props.onRemove?.(props.group)}
+              >
+                <HugeiconsIcon
+                  icon={Cancel01Icon}
+                  strokeWidth={2}
+                  aria-hidden='true'
+                />
+              </Button>
+            )}
+          </div>
+        )}
       </div>
-      <div className='flex shrink-0 gap-1'>
-        <Button
-          type='button'
-          variant='ghost'
-          size='icon-sm'
-          disabled={props.index === 0}
-          aria-label={t('Move {{group}} up', { group: props.group })}
-          onClick={() => props.onMove(props.index, 'up')}
-        >
-          <HugeiconsIcon
-            icon={ArrowUp01Icon}
-            strokeWidth={2}
-            aria-hidden='true'
-          />
-        </Button>
-        <Button
-          type='button'
-          variant='ghost'
-          size='icon-sm'
-          disabled={props.index === props.count - 1}
-          aria-label={t('Move {{group}} down', { group: props.group })}
-          onClick={() => props.onMove(props.index, 'down')}
-        >
-          <HugeiconsIcon
-            icon={ArrowDown01Icon}
-            strokeWidth={2}
-            aria-hidden='true'
-          />
-        </Button>
-        <Button
-          type='button'
-          variant='ghost'
-          size='icon-sm'
-          aria-label={t('Remove {{group}}', { group: props.group })}
-          onClick={() => props.onRemove(props.group)}
-        >
-          <HugeiconsIcon
-            icon={Cancel01Icon}
-            strokeWidth={2}
-            aria-hidden='true'
-          />
-        </Button>
-      </div>
+      {props.childrenBelow}
     </Reorder.Item>
   )
 }

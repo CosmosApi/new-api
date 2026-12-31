@@ -38,14 +38,16 @@ import { CatalogRail, VendorIcon } from './components/catalog-rail'
 import {
   FILTER_ALL,
   getQuotaTypeLabels,
+  getSortLabels,
   QUOTA_TYPES,
   VIEW_MODES,
 } from './constants'
+import { useCatalogRail } from './hooks/use-catalog-rail'
 import { useFilters } from './hooks/use-filters'
 import { usePricingData } from './hooks/use-pricing-data'
 import {
   catalogGroups,
-  catalogMetrics,
+  catalogNavigation,
   matchingGroup,
   vendorStyle,
   type CatalogSelection,
@@ -62,6 +64,7 @@ export function Pricing() {
   const [choices, setChoices] = useState<Record<string, string>>({})
   const {
     models,
+    catalogOrder,
     groupRatio,
     usableGroup,
     endpointMap,
@@ -74,6 +77,8 @@ export function Pricing() {
   } = usePricingData()
   const {
     searchInput,
+    sortBy,
+    setSortBy,
     vendorFilter,
     groupFilter,
     quotaTypeFilter,
@@ -98,9 +103,9 @@ export function Pricing() {
     groupFilter === FILTER_ALL
       ? undefined
       : { vendor: groupVendor, group: groupFilter }
-  const metrics = useMemo(
-    () => catalogMetrics(models, usableGroup),
-    [models, usableGroup]
+  const { metrics, branches, count, vendors } = useMemo(
+    () => catalogNavigation(models, usableGroup, catalogOrder),
+    [models, usableGroup, catalogOrder]
   )
   const catalog = useMemo(
     () => catalogGroups(filteredModels, usableGroup, ratio),
@@ -131,18 +136,20 @@ export function Pricing() {
     setGroupVendor(next?.vendor)
     setGroupFilter(next?.group ?? FILTER_ALL)
   }
-  function selectVendor(name: string) {
-    const next = vendorFilter === name ? FILTER_ALL : name
-    setVendorFilter(next)
-    if (
-      ratio !== null &&
-      next !== FILTER_ALL &&
-      !metrics.vendors.get(next)?.rates.has(ratio)
-    ) {
-      setRatio(null)
+  const rail = useCatalogRail(
+    vendorFilter === FILTER_ALL ? undefined : vendorFilter,
+    selected,
+    (name, option) => {
+      setVendorFilter(name || FILTER_ALL)
+      if (ratio !== null && name !== undefined) {
+        const compatible = option
+          ? option.ratio === ratio
+          : metrics.vendors.get(name)?.rates.has(ratio)
+        if (!compatible) setRatio(null)
+      }
+      selectGroup(option ? { vendor: name, group: option.value } : undefined)
     }
-    selectGroup()
-  }
+  )
   function reset() {
     clearFilters()
     clearSearch()
@@ -184,14 +191,8 @@ export function Pricing() {
             <div className='cv-find'>
               <SearchBar
                 value={searchInput}
-                onChange={(next) => {
-                  setSearchInput(next)
-                  selectGroup()
-                }}
-                onClear={() => {
-                  clearSearch()
-                  selectGroup()
-                }}
+                onChange={setSearchInput}
+                onClear={clearSearch}
                 placeholder={t(
                   'Search model name, provider, endpoint, or tag...'
                 )}
@@ -202,8 +203,10 @@ export function Pricing() {
                 <Button
                   variant='ghost'
                   className='pw-series'
-                  aria-pressed={vendorFilter === FILTER_ALL}
-                  onClick={() => selectVendor(FILTER_ALL)}
+                  aria-pressed={
+                    vendorFilter === FILTER_ALL || !vendors.has(vendorFilter)
+                  }
+                  onClick={() => rail.chooseVendor()}
                   style={{ '--sr-hue': 'var(--prm-ember)' } as CSSProperties}
                 >
                   <span className='sr-icon'>
@@ -212,15 +215,18 @@ export function Pricing() {
                   <span className='sr-name'>{t('All')}</span>
                   <span className='sr-count'>{models.length}</span>
                 </Button>
-                {Array.from(metrics.vendors, ([name, vendor]) => (
+                {Array.from(vendors, ([name, vendor]) => (
                   <Button
                     variant='ghost'
                     key={name}
                     className='pw-series'
                     aria-pressed={vendorFilter === name}
-                    onClick={() => selectVendor(name)}
+                    onClick={() => rail.chooseVendor(name)}
                     style={
-                      { '--sr-hue': vendorStyle(name).hue } as CSSProperties
+                      {
+                        '--sr-hue': vendorStyle(name).hue,
+                        '--fc-brand': vendorStyle(name).brand,
+                      } as CSSProperties
                     }
                   >
                     <span className='sr-icon'>
@@ -253,8 +259,15 @@ export function Pricing() {
                       }
                       aria-pressed={ratio === r}
                       onClick={() => {
-                        setRatio(r === ratio ? null : r)
-                        selectGroup()
+                        const next = r === ratio ? null : r
+                        setRatio(next)
+                        if (
+                          selected &&
+                          next !== null &&
+                          (groupRatio[selected.group] ?? 1) !== next
+                        ) {
+                          selectGroup()
+                        }
                       }}
                     >
                       {r === null ? t('All') : `${r}×`}
@@ -276,9 +289,11 @@ export function Pricing() {
               <div className='m-content'>
                 <div className='m-scene'>
                   <CatalogRail
-                    catalog={catalog}
-                    selected={selected}
-                    select={selectGroup}
+                    rail={rail}
+                    branches={branches}
+                    matches={catalog.branches}
+                    count={count}
+                    total={models.length}
                   />
                   <section className='m-main' aria-label={t('Models')}>
                     <div className='m-tools'>
@@ -308,10 +323,7 @@ export function Pricing() {
                           })),
                         ]}
                         value={tagFilter}
-                        change={(value) => {
-                          setTagFilter(value)
-                          selectGroup()
-                        }}
+                        change={setTagFilter}
                       />
                       <PublicPicker
                         label={t('Pricing Type')}
@@ -328,10 +340,15 @@ export function Pricing() {
                           rate: String(metrics.pricingCounts[value]),
                         }))}
                         value={quotaTypeFilter}
-                        change={(value) => {
-                          setQuotaTypeFilter(value)
-                          selectGroup()
-                        }}
+                        change={setQuotaTypeFilter}
+                      />
+                      <PublicPicker
+                        label={t('Sort')}
+                        value={sortBy}
+                        options={Object.entries(getSortLabels(t)).map(
+                          ([value, label]) => ({ value, label })
+                        )}
+                        change={setSortBy}
                       />
                       <div
                         className='prm-seg'
@@ -384,7 +401,7 @@ export function Pricing() {
                           onClick={() => selectGroup()}
                         >
                           <VendorIcon
-                            icon={catalog.branches.get(groupVendor ?? '')?.icon}
+                            icon={branches.get(groupVendor ?? '')?.icon}
                           />
                           {selected.group} ·{' '}
                           {(groupRatio[selected.group] ?? 1).toFixed(2)}×{' '}
@@ -409,6 +426,7 @@ export function Pricing() {
                         }
                         filterKey={JSON.stringify([
                           searchInput,
+                          sortBy,
                           vendorFilter,
                           selected,
                           ratio,

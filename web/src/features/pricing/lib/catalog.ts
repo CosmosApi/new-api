@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { EXCLUDED_GROUPS } from '../constants'
-import type { PricingData, PricingModel } from '../types'
+import type { CatalogOrder, PricingData, PricingModel } from '../types'
 import { getModelQuotaType, parseTags } from './filters'
 import { getAvailableGroups, getConfiguredGroupRatio } from './model-helpers'
 
@@ -37,12 +37,22 @@ const series = new Map<string, [string, string]>([
   ['xai', ['Grok', '#646982']],
 ])
 
+const brandColors = new Map([
+  ['openai', 'light-dark(#186b58,#6bd3b9)'],
+  ['anthropic', 'light-dark(#ad4725,#ff9973)'],
+  ['google', 'light-dark(#345ea9,#8eb4ff)'],
+  ['deepseek', 'light-dark(#3557d0,#91a9ff)'],
+])
+
 export function vendorStyle(name?: string) {
   const [family, hue] = series.get(name?.trim().toLowerCase() ?? '') ?? [
     name,
     'var(--prm-ember)',
   ]
-  return { family, hue }
+  const brand =
+    brandColors.get(name?.trim().toLowerCase() ?? '') ??
+    `color-mix(in srgb, ${hue} 65%, var(--prm-ink))`
+  return { family, hue, brand }
 }
 
 export function groupOptions(model: PricingModel, usable?: UsableGroup) {
@@ -67,15 +77,21 @@ export function groupOptions(model: PricingModel, usable?: UsableGroup) {
 export type GroupOption = ReturnType<typeof groupOptions>[number]
 export type CatalogSelection = { vendor?: string; group: string }
 
+export type CatalogBranches = Map<
+  string,
+  {
+    icon?: string
+    groups: Map<string, GroupOption>
+    family?: string
+  }
+>
+
 export function catalogGroups(
   models: PricingModel[],
   usable: UsableGroup,
   rate: number | null
 ) {
-  const branches = new Map<
-    string,
-    { icon?: string; groups: Map<string, GroupOption> }
-  >()
+  const branches: CatalogBranches = new Map()
   const options = new Map<string, GroupOption[]>()
   const names = new Set<string>()
   const eligible = models.filter((model) => {
@@ -154,4 +170,57 @@ export function catalogMetrics(
     tagCounts,
     pricingCounts,
   }
+}
+
+// Keep the independent top order intact when follow mode is turned on.
+export function topVendorIds(order: CatalogOrder) {
+  if (!order.follow) return order.top
+  const top = new Set(order.top)
+  const series = new Set(order.series)
+  return [
+    ...order.series.filter((id) => top.has(id)),
+    ...order.top.filter((id) => !series.has(id)),
+  ]
+}
+
+function orderedMap<T>(items: Map<string, T>, names: string[]) {
+  const rank = new Map(names.map((name, i) => [name, i]))
+  return new Map(
+    [...items].sort(
+      ([a], [b]) =>
+        (rank.get(a) ?? rank.size) - (rank.get(b) ?? rank.size) ||
+        a.localeCompare(b)
+    )
+  )
+}
+
+// Always build the rail from the full, authorized catalog. These display-only
+// preferences must never change which quote is selected on a model card.
+export function catalogNavigation(
+  models: PricingModel[],
+  usable: UsableGroup,
+  order?: CatalogOrder
+) {
+  const all = catalogGroups(models, usable, null)
+  const metrics = catalogMetrics(models, usable)
+  const names = new Map(
+    models.map((m) => [m.vendor_id ?? 0, m.vendor_name ?? ''])
+  )
+  const ids = new Map(
+    models.map((m) => [m.vendor_name ?? '', m.vendor_id ?? 0])
+  )
+  const label = (id: number) => names.get(id) ?? ''
+  const branches = orderedMap(all.branches, order?.series.map(label) ?? [])
+  for (const [name, branch] of branches) {
+    branch.groups = orderedMap(
+      branch.groups,
+      order?.groups[ids.get(name) ?? 0] ?? []
+    )
+  }
+  const vendors = orderedMap(
+    metrics.vendors,
+    order ? topVendorIds(order).map(label) : []
+  )
+  for (const id of order?.hidden ?? []) vendors.delete(label(id))
+  return { branches, count: all.count, metrics, vendors }
 }
