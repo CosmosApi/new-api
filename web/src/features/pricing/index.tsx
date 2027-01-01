@@ -40,6 +40,7 @@ import {
   getQuotaTypeLabels,
   getSortLabels,
   QUOTA_TYPES,
+  SORT_OPTIONS,
   VIEW_MODES,
 } from './constants'
 import { useCatalogRail } from './hooks/use-catalog-rail'
@@ -49,6 +50,7 @@ import {
   catalogGroups,
   catalogNavigation,
   matchingGroup,
+  sortCatalogCards,
   vendorStyle,
   type CatalogSelection,
 } from './lib/catalog'
@@ -99,10 +101,13 @@ export function Pricing() {
     clearSearch,
   } = useFilters(models)
   const grid = viewMode === VIEW_MODES.TABLE
-  const selected =
-    groupFilter === FILTER_ALL
-      ? undefined
-      : { vendor: groupVendor, group: groupFilter }
+  const selected = useMemo(
+    () =>
+      groupFilter === FILTER_ALL
+        ? undefined
+        : { vendor: groupVendor, group: groupFilter },
+    [groupFilter, groupVendor]
+  )
   const { metrics, branches, count, vendors } = useMemo(
     () => catalogNavigation(models, usableGroup, catalogOrder),
     [models, usableGroup, catalogOrder]
@@ -111,15 +116,27 @@ export function Pricing() {
     () => catalogGroups(filteredModels, usableGroup, ratio),
     [filteredModels, usableGroup, ratio]
   )
-  const rows = selected
-    ? catalog.eligible.filter((model) =>
-        matchingGroup(
-          model,
-          selected,
-          catalog.options.get(model.model_name) ?? []
+  const rows = useMemo(() => {
+    const visible = selected
+      ? catalog.eligible.filter((model) =>
+          matchingGroup(
+            model,
+            selected,
+            catalog.options.get(model.model_name) ?? []
+          )
         )
-      )
-    : catalog.eligible
+      : catalog.eligible
+    if (sortBy !== SORT_OPTIONS.GROUP_ORDER) return visible
+    return sortCatalogCards(visible, branches, (model) => ({
+      vendor: model.vendor_name ?? '',
+      name: model.model_name,
+      groups: selected
+        ? [selected.group]
+        : (catalog.options.get(model.model_name) ?? []).map(
+            (group) => group.value
+          ),
+    }))
+  }, [catalog, branches, selected, sortBy])
   const selectedModel = rows.find(
     (model) => model.model_name === selectedModelName
   )

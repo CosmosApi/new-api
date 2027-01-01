@@ -23,6 +23,7 @@ import {
   catalogMetrics,
   catalogNavigation,
   matchingGroup,
+  sortCatalogCards,
 } from '../lib/catalog'
 import { extractAllTags, filterBySearch } from '../lib/filters'
 import { getDisplayGroupRatio } from '../lib/model-helpers'
@@ -117,4 +118,49 @@ it('keeps a complete stable index across price sorts and appends new vendors aft
   expect([...first.vendors.keys()]).toEqual(['B', 'A'])
   expect([...reversed.vendors.keys()]).toEqual(['A', 'B'])
   expect(first.metrics.vendors.size).toBe(3)
+})
+
+describe('catalog card order', () => {
+  const products = [
+    { ...model, vendor_id: 1 },
+    { ...second, vendor_id: 2, model_name: 'zulu' },
+    { ...second, vendor_id: 2, model_name: 'beta', enable_groups: ['shared'] },
+    { ...second, vendor_id: 2, model_name: 'delta', enable_groups: ['trial'] },
+    {
+      ...model,
+      vendor_id: 3,
+      vendor_name: 'C',
+      model_name: 'absent',
+      enable_groups: [],
+    },
+  ]
+  const order = {
+    top: [1, 2],
+    series: [2, 1],
+    groups: { 2: ['trial', 'shared'] },
+    hidden: [2],
+    follow: false,
+  }
+
+  function names(settings = order, ratio: number | null = null) {
+    const { branches } = catalogNavigation(products, groups, settings)
+    const { eligible, options } = catalogGroups(products, groups, ratio)
+    return sortCatalogCards(eligible, branches, (item) => ({
+      vendor: item.vendor_name ?? '',
+      groups: (options.get(item.model_name) ?? []).map((o) => o.value),
+      name: item.model_name,
+    })).map((item) => item.model_name)
+  }
+
+  it('follows series and group priority rather than the top filter order, with unmatched cards last', () => {
+    expect(names()).toEqual(['delta', 'zulu', 'beta', 'alpha', 'absent'])
+    expect(
+      names({ ...order, series: [1, 2], groups: { 2: ['shared', 'trial'] } })
+    ).toEqual(['alpha', 'beta', 'zulu', 'delta', 'absent'])
+  })
+
+  it('ranks a wildcard model once using only groups matching the active multiplier', () => {
+    expect(names(order, 0.5)).toEqual(['beta', 'zulu', 'alpha'])
+    expect(names(order, 0)).toEqual(['delta', 'zulu'])
+  })
 })

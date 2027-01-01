@@ -86,6 +86,39 @@ export type CatalogBranches = Map<
   }
 >
 
+// A card can belong to several groups. Rank it once by its first visible
+// membership in the sidebar, independently of its displayed quote.
+export function sortCatalogCards<T>(
+  rows: readonly T[],
+  branches: CatalogBranches,
+  describe: (row: T) => { vendor: string; groups: string[]; name: string }
+): T[] {
+  const ranks = new Map(
+    Array.from(branches, ([vendor, branch], series) => [
+      vendor,
+      {
+        series,
+        groups: new Map(Array.from(branch.groups.keys(), (key, i) => [key, i])),
+      },
+    ])
+  )
+  return rows
+    .map((row) => {
+      const { vendor, groups, name } = describe(row)
+      const rank = ranks.get(vendor)
+      let group = rank?.groups.size ?? 0
+      for (const key of groups) {
+        group = Math.min(group, rank?.groups.get(key) ?? group)
+      }
+      return { row, name, series: rank?.series ?? ranks.size, group }
+    })
+    .sort(
+      (a, b) =>
+        a.series - b.series || a.group - b.group || a.name.localeCompare(b.name)
+    )
+    .map(({ row }) => row)
+}
+
 export function catalogGroups(
   models: PricingModel[],
   usable: UsableGroup,

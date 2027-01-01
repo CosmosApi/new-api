@@ -26,6 +26,7 @@ import type { TokenUnit } from './types'
 
 /** Sort options for pricing models */
 export const SORT_OPTIONS = {
+  GROUP_ORDER: 'group-order',
   NAME: 'name',
   REQUEST_PRICE_LOW: 'request-price-low',
   REQUEST_PRICE_HIGH: 'request-price-high',
@@ -41,6 +42,7 @@ export function getSortLabels(
   t: TFunction
 ): Partial<Record<SortOption, string>> {
   return {
+    [SORT_OPTIONS.GROUP_ORDER]: t('Group order'),
     [SORT_OPTIONS.NAME]: t('Name'),
     [SORT_OPTIONS.INPUT_PRICE_LOW]: t('Input Price: Low to High'),
     [SORT_OPTIONS.INPUT_PRICE_HIGH]: t('Input Price: High to Low'),
